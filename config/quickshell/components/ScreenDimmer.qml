@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Wayland
 import ".."
 
-// 120 Hz click-through warm night-filter overlay (brightness is controlled in hardware via DDC/CI
-// when ddcutil is available, avoiding double-dimming and any software flashes).
+// 120 Hz click-through per-monitor software brightness & warm-filter overlay.
+// Never touches physical monitor OSD settings.
 Variants {
     model: Quickshell.screens
 
@@ -13,9 +13,7 @@ Variants {
 
         readonly property int bPct: SystemService.brightnessForScreen(modelData.name)
         readonly property int wPct: SystemService.warmthForScreen(modelData.name)
-        readonly property real dimAlpha: SystemService.hardwareBrightness
-            ? 0.0
-            : Math.max(0.0, Math.min(0.85, ((100 - bPct) / 100.0) * 0.85))
+        readonly property real dimAlpha: Math.max(0.0, Math.min(0.85, ((100 - bPct) / 100.0) * 0.85))
         readonly property real warmAlpha: Math.max(0.0, Math.min(0.28, (wPct / 100.0) * 0.28))
 
         screen: modelData
@@ -36,7 +34,7 @@ Variants {
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
 
-        // Software fallback dimmer (only active when ddcutil hardware control is unavailable)
+        // Pure software dimming layer (never touches hardware OSD)
         Rectangle {
             anchors.fill: parent
             visible: dimAlpha > 0.005
