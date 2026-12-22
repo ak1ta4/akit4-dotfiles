@@ -17,16 +17,11 @@ PanelWindow {
 
     anchors {
         top: true
+        bottom: true
+        left: true
         right: true
     }
 
-    margins {
-        top: 6
-        right: 12
-    }
-
-    implicitWidth: 196
-    implicitHeight: powerCol.implicitHeight + 20
     exclusiveZone: 0
     color: "transparent"
 
@@ -41,12 +36,30 @@ PanelWindow {
         { label: "Apagar",     key: "Off",     cmd: ["systemctl", "poweroff"],     danger: true  }
     ]
 
-    Rectangle {
+    MouseArea {
         anchors.fill: parent
+        enabled: powerWin.shown
+        onClicked: powerWin.closeRequested()
+    }
+
+    Rectangle {
+        anchors {
+            top: parent.top
+            right: parent.right
+            topMargin: 6
+            rightMargin: 12
+        }
+        width: 196
+        height: powerCol.implicitHeight + 20
         radius: 14
-        color: Theme.bg
+        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
 
         opacity: powerWin.shown ? 1.0 : 0.0
         transform: Translate {

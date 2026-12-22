@@ -18,14 +18,11 @@ PanelWindow {
 
     anchors {
         top: true
+        bottom: true
+        left: true
+        right: true
     }
 
-    margins {
-        top: 6
-    }
-
-    implicitWidth: 330
-    implicitHeight: mainCol.implicitHeight + 26
     exclusiveZone: 0
     color: "transparent"
 
@@ -62,13 +59,32 @@ PanelWindow {
     ]
     readonly property var today: new Date()
 
-    Rectangle {
+    // Click anywhere outside closes immediately
+    MouseArea {
         anchors.fill: parent
+        enabled: calWin.shown
+        onClicked: calWin.closeRequested()
+    }
+
+    Rectangle {
+        anchors {
+            top: parent.top
+            horizontalCenter: parent.horizontalCenter
+            topMargin: 6
+        }
+        width: 330
+        height: mainCol.implicitHeight + 26
         radius: 14
         clip: true
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
+
+        // Absorb clicks inside card
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
 
         opacity: calWin.shown ? 1.0 : 0.0
         transform: Translate {

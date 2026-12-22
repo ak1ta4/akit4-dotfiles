@@ -15,12 +15,12 @@ ShellRoot {
 
     readonly property var primaryScreen: SystemService.resolvePrimaryScreen(Quickshell.screens)
 
-    // Auto-close open popups whenever user focuses another window or switches workspace
+    // Auto-close popups only on workspace switch (never on mouse hover / follow_mouse activewindow)
     Connections {
         target: Hyprland
         function onRawEvent(event) {
             const n = event.name || "";
-            if (n === "activewindow" || n === "activewindowv2" || n === "workspace" || n === "focusedmon") {
+            if (n === "workspace") {
                 if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen) {
                     root.closeAllPopups();
                 }

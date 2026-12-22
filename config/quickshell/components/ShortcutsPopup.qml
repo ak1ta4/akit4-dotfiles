@@ -17,16 +17,11 @@ PanelWindow {
 
     anchors {
         top: true
+        bottom: true
+        left: true
         right: true
     }
 
-    margins {
-        top: 6
-        right: 12
-    }
-
-    implicitWidth: 440
-    implicitHeight: contentCol.implicitHeight + 28
     exclusiveZone: 0
     color: "transparent"
 
@@ -69,12 +64,30 @@ PanelWindow {
         }
     ]
 
-    Rectangle {
+    MouseArea {
         anchors.fill: parent
+        enabled: helpWin.shown
+        onClicked: helpWin.closeRequested()
+    }
+
+    Rectangle {
+        anchors {
+            top: parent.top
+            right: parent.right
+            topMargin: 6
+            rightMargin: 12
+        }
+        width: 440
+        height: contentCol.implicitHeight + 28
         radius: 14
-        color: Theme.bg
+        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
+
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
 
         opacity: helpWin.shown ? 1.0 : 0.0
         transform: Translate {
