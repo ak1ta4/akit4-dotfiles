@@ -70,26 +70,47 @@ QtObject {
     property bool audioMuted: false
     property string audioSink: "Audio"
 
-    // Per-monitor brightness & warm-filter (120 Hz reactive in QML, persisted via clanker-brightness.sh)
-    property int secBrightness: 45
-    property var displays: [
-        { role: "left",    name: "DP-2", label: "LG Izquierda",         brightness: 45,  warmth: 0 },
-        { role: "primary", name: "DP-1", label: "ASUS ROG 4K (Centro)", brightness: 100, warmth: 0 },
-        { role: "right",   name: "DP-3", label: "AOC Derecha",          brightness: 45,  warmth: 0 }
-    ]
+    // Per-monitor brightness & warm-filter (scalar QML props -> zero Repeater rebuild, zero dimmer flash, 120 Hz drag)
+    property string leftMonitorName: "DP-2"
+    property string rightMonitorName: "DP-3"
+    property int leftBrightness: 45
+    property int leftWarmth: 0
+    property int primaryBrightness: 100
+    property int primaryWarmth: 0
+    property int rightBrightness: 45
+    property int rightWarmth: 0
+    readonly property int secBrightness: Math.round((leftBrightness + rightBrightness) / 2)
 
     function brightnessForScreen(screenName) {
-        for (let i = 0; i < displays.length; i++) {
-            if (displays[i].name === screenName) return displays[i].brightness;
-        }
+        if (screenName === leftMonitorName) return leftBrightness;
+        if (screenName === rightMonitorName) return rightBrightness;
+        if (screenName === primaryMonitorName || screenName === "DP-1") return primaryBrightness;
         return 100;
     }
 
     function warmthForScreen(screenName) {
-        for (let i = 0; i < displays.length; i++) {
-            if (displays[i].name === screenName) return displays[i].warmth;
-        }
+        if (screenName === leftMonitorName) return leftWarmth;
+        if (screenName === rightMonitorName) return rightWarmth;
+        if (screenName === primaryMonitorName || screenName === "DP-1") return primaryWarmth;
         return 0;
+    }
+
+    function roleBrightness(role) {
+        if (role === "left") return leftBrightness;
+        if (role === "right") return rightBrightness;
+        return primaryBrightness;
+    }
+
+    function roleWarmth(role) {
+        if (role === "left") return leftWarmth;
+        if (role === "right") return rightWarmth;
+        return primaryWarmth;
+    }
+
+    function roleMonitorName(role) {
+        if (role === "left") return leftMonitorName;
+        if (role === "right") return rightMonitorName;
+        return primaryMonitorName.length > 0 ? primaryMonitorName : "DP-1";
     }
 
     // Network (scripts/clanker-net.sh)
@@ -162,11 +183,23 @@ QtObject {
         if (!data || data.trim().length === 0) return;
         try {
             const obj = JSON.parse(data);
-            if (obj.sec_pct !== undefined && obj.sec_pct !== null) {
-                svc.secBrightness = Number(obj.sec_pct);
-            }
             if (Array.isArray(obj.monitors)) {
-                svc.displays = obj.monitors;
+                for (let i = 0; i < obj.monitors.length; i++) {
+                    const m = obj.monitors[i];
+                    if (m.role === "left") {
+                        if (m.name) svc.leftMonitorName = String(m.name);
+                        svc.leftBrightness = Number(m.brightness ?? 45);
+                        svc.leftWarmth = Number(m.warmth ?? 0);
+                    } else if (m.role === "primary") {
+                        if (m.name) svc.primaryMonitorName = String(m.name);
+                        svc.primaryBrightness = Number(m.brightness ?? 100);
+                        svc.primaryWarmth = Number(m.warmth ?? 0);
+                    } else if (m.role === "right") {
+                        if (m.name) svc.rightMonitorName = String(m.name);
+                        svc.rightBrightness = Number(m.brightness ?? 45);
+                        svc.rightWarmth = Number(m.warmth ?? 0);
+                    }
+                }
             }
         } catch (e) {}
     }
@@ -341,9 +374,6 @@ QtObject {
     property Process _brightActionProc: Process {
         command: [svc.binDir + "/clanker-brightness.sh", "status"]
         running: false
-        stdout: SplitParser {
-            onRead: data => svc.applyBrightnessJson(data)
-        }
     }
 
     property Process _netProc: Process {
@@ -442,15 +472,15 @@ QtObject {
     }
 
     property Timer _displaySaveTimer: Timer {
-        interval: 350
+        interval: 400
         running: false
         repeat: false
         onTriggered: {
-            const payload = {};
-            for (let i = 0; i < svc.displays.length; i++) {
-                const d = svc.displays[i];
-                payload[d.role] = { brightness: d.brightness, warmth: d.warmth };
-            }
+            const payload = {
+                left:    { brightness: svc.leftBrightness,    warmth: svc.leftWarmth },
+                primary: { brightness: svc.primaryBrightness, warmth: svc.primaryWarmth },
+                right:   { brightness: svc.rightBrightness,   warmth: svc.rightWarmth }
+            };
             _brightActionProc.running = false;
             _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", "save", JSON.stringify(payload)];
             _brightActionProc.running = true;
@@ -460,15 +490,8 @@ QtObject {
     function brightnessCommand(verb) {
         if (verb === "up" || verb === "down") {
             const delta = verb === "up" ? 5 : -5;
-            const next = displays.map(d => {
-                if (d.role === "left" || d.role === "right") {
-                    const b = Math.max(15, Math.min(100, d.brightness + delta));
-                    return { role: d.role, name: d.name, label: d.label, brightness: b, warmth: d.warmth };
-                }
-                return d;
-            });
-            svc.displays = next;
-            _recomputeSecPct();
+            svc.leftBrightness = Math.max(15, Math.min(100, svc.leftBrightness + delta));
+            svc.rightBrightness = Math.max(15, Math.min(100, svc.rightBrightness + delta));
             _displaySaveTimer.restart();
             return;
         }
@@ -477,32 +500,29 @@ QtObject {
         }
     }
 
-    function _recomputeSecPct() {
-        let sum = 0, cnt = 0;
-        for (let i = 0; i < displays.length; i++) {
-            if (displays[i].role === "left" || displays[i].role === "right") {
-                sum += displays[i].brightness;
-                cnt++;
-            }
-        }
-        if (cnt > 0) svc.secBrightness = Math.round(sum / cnt);
-    }
-
     function setDisplayLive(role, brightness, warmth) {
         const b = Math.max(15, Math.min(100, Math.round(brightness)));
         const w = Math.max(0, Math.min(100, Math.round(warmth)));
-        svc.displays = displays.map(d =>
-            d.role === role
-                ? { role: d.role, name: d.name, label: d.label, brightness: b, warmth: w }
-                : d
-        );
-        _recomputeSecPct();
+        if (role === "left") {
+            svc.leftBrightness = b;
+            svc.leftWarmth = w;
+        } else if (role === "right") {
+            svc.rightBrightness = b;
+            svc.rightWarmth = w;
+        } else {
+            svc.primaryBrightness = b;
+            svc.primaryWarmth = w;
+        }
         _displaySaveTimer.restart();
     }
 
     function resetDisplaysLive() {
-        svc.displays = displays.map(d => ({ role: d.role, name: d.name, label: d.label, brightness: 100, warmth: 0 }));
-        _recomputeSecPct();
+        svc.leftBrightness = 100;
+        svc.leftWarmth = 0;
+        svc.primaryBrightness = 100;
+        svc.primaryWarmth = 0;
+        svc.rightBrightness = 100;
+        svc.rightWarmth = 0;
         _displaySaveTimer.restart();
     }
 

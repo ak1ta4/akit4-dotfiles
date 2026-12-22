@@ -29,7 +29,8 @@ Variants {
         exclusiveZone: 0
         color: "transparent"
 
-        WlrLayershell.layer: WlrLayer.Overlay
+        // Keep dimmer on Top layer (above all tiled/floating windows, below Overlay popups/notifications)
+        WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "cachyos-screen-dimmer"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}

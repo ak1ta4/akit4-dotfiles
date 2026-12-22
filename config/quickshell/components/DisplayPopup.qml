@@ -124,12 +124,20 @@ PanelWindow {
                 }
             }
 
-            // Per-monitor cards (Left LG, Center ASUS 4K, Right AOC)
+            // Static 3-monitor list (never rebuilt during drag -> 120 Hz uninterrupted slider grab)
             Repeater {
-                model: SystemService.displays
+                model: [
+                    { role: "left",    label: "LG Izquierda" },
+                    { role: "primary", label: "ASUS ROG 4K (Centro)" },
+                    { role: "right",   label: "AOC Derecha" }
+                ]
 
                 delegate: Rectangle {
                     required property var modelData
+                    readonly property int curB: SystemService.roleBrightness(modelData.role)
+                    readonly property int curW: SystemService.roleWarmth(modelData.role)
+                    readonly property string monName: SystemService.roleMonitorName(modelData.role)
+
                     Layout.fillWidth: true
                     implicitHeight: monCol.implicitHeight + 18
                     radius: 10
@@ -158,14 +166,14 @@ PanelWindow {
                             }
 
                             Text {
-                                text: modelData.name
+                                text: monName
                                 color: Theme.inkDim
                                 font.family: Theme.fontMono
                                 font.pixelSize: 10
                             }
                         }
 
-                        // Brightness slider (15%..100%) — 120 Hz instant live drag
+                        // Brightness slider (15%..100%) — 120 Hz uninterrupted drag
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
@@ -187,23 +195,24 @@ PanelWindow {
                                 Rectangle {
                                     height: parent.height
                                     radius: 7
-                                    width: Math.max(14, parent.width * ((modelData.brightness - 15) / 85.0))
+                                    width: Math.max(14, parent.width * ((curB - 15) / 85.0))
                                     color: Theme.accent
                                 }
 
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
+                                    preventStealing: true
                                     function applyX(mx) {
                                         const frac = Math.max(0, Math.min(1, mx / bTrack.width));
                                         const val = Math.round(15 + frac * 85);
-                                        SystemService.setDisplayLive(modelData.role, val, modelData.warmth);
+                                        SystemService.setDisplayLive(modelData.role, val, curW);
                                     }
                                     onPressed: mouse => applyX(mouse.x)
                                     onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
                                     onWheel: wheel => {
                                         const d = wheel.angleDelta.y > 0 ? 5 : -5;
-                                        SystemService.setDisplayLive(modelData.role, modelData.brightness + d, modelData.warmth);
+                                        SystemService.setDisplayLive(modelData.role, curB + d, curW);
                                     }
                                 }
                             }
@@ -211,14 +220,14 @@ PanelWindow {
                             Text {
                                 Layout.preferredWidth: 34
                                 horizontalAlignment: Text.AlignRight
-                                text: modelData.brightness + "%"
+                                text: curB + "%"
                                 color: Theme.ink
                                 font.family: Theme.fontMono
                                 font.pixelSize: 10
                             }
                         }
 
-                        // Warm / Night Filter slider (0%..100%) — 120 Hz instant live drag
+                        // Warm / Night Filter slider (0%..100%) — 120 Hz uninterrupted drag
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
@@ -240,23 +249,24 @@ PanelWindow {
                                 Rectangle {
                                     height: parent.height
                                     radius: 7
-                                    width: Math.max(modelData.warmth > 0 ? 14 : 0, parent.width * (modelData.warmth / 100.0))
+                                    width: Math.max(curW > 0 ? 14 : 0, parent.width * (curW / 100.0))
                                     color: Theme.warn
                                 }
 
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
+                                    preventStealing: true
                                     function applyX(mx) {
                                         const frac = Math.max(0, Math.min(1, mx / wTrack.width));
                                         const val = Math.round(frac * 100);
-                                        SystemService.setDisplayLive(modelData.role, modelData.brightness, val);
+                                        SystemService.setDisplayLive(modelData.role, curB, val);
                                     }
                                     onPressed: mouse => applyX(mouse.x)
                                     onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
                                     onWheel: wheel => {
                                         const d = wheel.angleDelta.y > 0 ? 5 : -5;
-                                        SystemService.setDisplayLive(modelData.role, modelData.brightness, modelData.warmth + d);
+                                        SystemService.setDisplayLive(modelData.role, curB, curW + d);
                                     }
                                 }
                             }
@@ -264,7 +274,7 @@ PanelWindow {
                             Text {
                                 Layout.preferredWidth: 34
                                 horizontalAlignment: Text.AlignRight
-                                text: modelData.warmth + "%"
+                                text: curW + "%"
                                 color: Theme.inkMuted
                                 font.family: Theme.fontMono
                                 font.pixelSize: 10
