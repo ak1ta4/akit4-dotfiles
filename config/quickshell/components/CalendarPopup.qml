@@ -20,7 +20,7 @@ PanelWindow {
     }
 
     margins {
-        top: 52
+        top: 6
     }
 
     implicitWidth: 268

@@ -21,7 +21,7 @@ PanelWindow {
     }
 
     margins {
-        top: 52
+        top: 6
         right: 12
     }
 
