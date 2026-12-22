@@ -1,0 +1,83 @@
+/* ============================================================================
+ * Rofi Windows-Style Alt+Tab Switcher — Horizontal OLED Cards (No Search Bar)
+ * ============================================================================ */
+
+configuration {
+    modi: "window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    window-format: "{t}";
+    font: "Inter 10";
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+}
+
+@import "theme.rasi"
+
+window {
+    location: center;
+    anchor: center;
+    width: 920px;
+    border: 1px;
+    border-radius: 16px;
+    border-color: @border-active;
+    background-color: @bg;
+    padding: 18px;
+}
+
+mainbox {
+    background-color: transparent;
+    children: [ listview ];
+}
+
+listview {
+    layout: vertical;
+    columns: 5;
+    lines: 1;
+    fixed-height: true;
+    fixed-columns: false;
+    cycle: true;
+    spacing: 12px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    orientation: vertical;
+    padding: 16px 12px;
+    spacing: 10px;
+    border-radius: 12px;
+    border: 1px;
+    border-color: @border;
+    background-color: @surface;
+    text-color: @ink-muted;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: @surface;
+    border-color: @border;
+    text-color: @ink-muted;
+}
+
+element selected.normal {
+    background-color: @surface-hover;
+    border: 2px;
+    border-color: @accent;
+    text-color: @ink;
+}
+
+element-icon {
+    size: 56px;
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    background-color: transparent;
+}
+
+element-text {
+    horizontal-align: 0.5;
+    vertical-align: 0.5;
+    background-color: transparent;
+    text-color: inherit;
+}

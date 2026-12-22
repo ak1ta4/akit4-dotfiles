@@ -334,6 +334,7 @@ QtObject {
         repeat: true
         onTriggered: {
             svc.refreshTintero();
+            svc.refreshQuota(false);
             if (!_netProc.running) _netProc.running = true;
         }
     }

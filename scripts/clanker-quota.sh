@@ -42,7 +42,31 @@ emit_json() {
 }
 
 if [[ -z "${AI_QUOTA_CMD:-}" && -z "${AI_QUOTA_URL:-}" ]]; then
-    emit_json false false "AI Quota" "Not configured" 0
+    # Live local Antigravity (agy) telemetry fallback
+    agy_stats="$(ps -eo comm,%cpu,rss --no-headers 2>/dev/null | awk '
+        $1 == "agy" || $1 ~ /^antigravity/ {
+            n++; cpu += $2; rss_kb += $3
+        }
+        END {
+            if (n > 0) printf "%d %.1f %d", n, cpu, int(rss_kb / 1024)
+            else printf "0 0.0 0"
+        }
+    ')"
+    read -r agy_procs agy_cpu agy_ram_mb <<< "$agy_stats"
+    brain_dir="$HOME/.gemini/antigravity-cli/brain"
+    conv_count=0
+    if [[ -d "$brain_dir" ]]; then
+        conv_count="$(find "$brain_dir" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | wc -l | tr -d ' ')"
+    fi
+    if (( agy_procs > 0 )); then
+        # Bar percentage relative to 4096 MB visual scale
+        ram_pct=$(( agy_ram_mb * 100 / 4096 ))
+        (( ram_pct > 100 )) && ram_pct=100
+        (( ram_pct < 4 )) && ram_pct=4
+        emit_json true true "Antigravity (agy)" "CPU ${agy_cpu}% · RAM ${agy_ram_mb} MB · ${agy_procs} proc · ${conv_count} chats" "$ram_pct"
+    else
+        emit_json true true "Antigravity (agy)" "Inactivo · ${conv_count} chats en caché" 0
+    fi
     exit 0
 fi
 

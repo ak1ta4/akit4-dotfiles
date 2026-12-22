@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # =============================================================================
 # Focus or Move Active Window to Monitor 1 (Left), 2 (Center), 3 (Right)
+# Uses Hyprland 0.57 Lua eval API directly (hyprctl dispatch legacy removed).
 # =============================================================================
 # Usage:
 #   monitor-focus.sh focus <1|2|3>
@@ -38,11 +39,11 @@ fi
 
 case "$action" in
     focus)
-        hyprctl dispatch focusmonitor "$target_mon" >/dev/null 2>&1 || true
+        hyprctl eval "hl.dispatch(hl.dsp.focus({ monitor = '$target_mon' }))" >/dev/null 2>&1 || true
         ;;
     move)
-        hyprctl dispatch movewindow "mon:$target_mon" >/dev/null 2>&1 || true
-        hyprctl dispatch focusmonitor "$target_mon" >/dev/null 2>&1 || true
+        hyprctl eval "hl.dispatch(hl.dsp.window.move({ monitor = '$target_mon' }))" >/dev/null 2>&1 || true
+        hyprctl eval "hl.dispatch(hl.dsp.focus({ monitor = '$target_mon' }))" >/dev/null 2>&1 || true
         ;;
     *)
         exit 1

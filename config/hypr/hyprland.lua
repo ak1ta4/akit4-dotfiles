@@ -232,6 +232,14 @@ hl.animation({ leaf = "layersOut",        enabled = true,  speed = 2.0, bezier =
 -- =============================================================================
 
 hl.window_rule({
+    name = "kitty-gnome-terminal",
+    match = { class = "^(kitty)$" },
+    float = true,
+    size = "1080 680",
+    center = true,
+})
+
+hl.window_rule({
     name = "pavucontrol-popup",
     match = { class = "^(pavucontrol|org\\.pulseaudio\\.pavucontrol)$" },
     float = true,
@@ -322,10 +330,16 @@ hl.bind("ALT + F2",       run("rofi -show drun -show-icons"))
 hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
 hl.bind("SUPER + l",      run("hyprlock"))
 
--- Alt+Tab / Super+Tab Visual Window Switcher (Rofi window tabs)
-hl.bind("ALT + Tab",         run("rofi -show window -show-icons"))
-hl.bind("SUPER + Tab",       run("rofi -show window -show-icons"))
-hl.bind("ALT + SHIFT + Tab", run("hyprctl dispatch cyclenext"))
+-- Windows-Style Alt+Tab / Super+Tab (Hold Alt, tap Tab across horizontal cards, release Alt to switch)
+local alttab_cmd = "rofi -show window -show-icons -theme " .. config_home .. "/rofi/alttab.rasi"
+    .. " -kb-cancel 'Alt+Escape,Escape'"
+    .. " -kb-accept-entry '!Alt-Tab,!Alt+ISO_Left_Tab,!Alt_L,!Super_L,Return'"
+    .. " -kb-row-down 'Alt+Tab,Super+Tab,Right,Tab'"
+    .. " -kb-row-up 'Alt+ISO_Left_Tab,Super+ISO_Left_Tab,Left,Shift+Tab'"
+    .. " -selected-row 1"
+
+hl.bind("ALT + Tab",   run(alttab_cmd))
+hl.bind("SUPER + Tab", run(alttab_cmd))
 
 -- Clanker IA Panel & Shortcuts Cheatsheet (Quickshell IPC)
 hl.bind("SUPER + SHIFT + i", run(scripts .. "/clanker-toggle.sh"))
@@ -355,27 +369,29 @@ hl.bind("SUPER + h",     hl.dsp.focus({ direction = "left" }))
 hl.bind("SUPER + j",     hl.dsp.focus({ direction = "down" }))
 hl.bind("SUPER + k",     hl.dsp.focus({ direction = "up" }))
 
--- Move Window Between Monitors (GNOME: Super+Shift+Left/Right + Direct Monitor 1/2/3)
-hl.bind("SUPER + SHIFT + Left",  run("hyprctl dispatch movewindow mon:l"))
-hl.bind("SUPER + SHIFT + Right", run("hyprctl dispatch movewindow mon:r"))
+-- Move Window Between Monitors (GNOME: Super+Shift+Left/Right + Direct Monitor 1/2/3 via physical keycodes)
+hl.bind("SUPER + SHIFT + Left",  hl.dsp.window.move({ monitor = "l" }))
+hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
 hl.bind("SUPER + SHIFT + Up",    hl.dsp.window.move({ direction = "up" }))
 hl.bind("SUPER + SHIFT + Down",  hl.dsp.window.move({ direction = "down" }))
 
--- Direct Monitor Jump & Send (1 = Left LG, 2 = Center ASUS 4K, 3 = Right AOC)
-for m = 1, 3 do
-    hl.bind("SUPER + " .. m,         run(scripts .. "/monitor-focus.sh focus " .. m))
-    hl.bind("SUPER + SHIFT + " .. m, run(scripts .. "/monitor-focus.sh move " .. m))
+-- Direct Monitor Jump & Send (code:10/11/12 = physical keys 1/2/3, immune to Spanish Shift symbols)
+-- 1 = Left LG, 2 = Center ASUS 4K, 3 = Right AOC
+local monitor_keycodes = { "code:10", "code:11", "code:12" }
+for m, kc in ipairs(monitor_keycodes) do
+    hl.bind("SUPER + " .. kc,         run(scripts .. "/monitor-focus.sh focus " .. m))
+    hl.bind("SUPER + SHIFT + " .. kc, run(scripts .. "/monitor-focus.sh move " .. m))
 end
 
--- Workspaces (Pure GNOME: Ctrl+Alt+Left/Right & Super+PageUp/PageDown)
-hl.bind("CTRL + ALT + Left",          run("hyprctl dispatch workspace r-1"))
-hl.bind("CTRL + ALT + Right",         run("hyprctl dispatch workspace r+1"))
-hl.bind("CTRL + ALT + SHIFT + Left",  run("hyprctl dispatch movetoworkspace r-1"))
-hl.bind("CTRL + ALT + SHIFT + Right", run("hyprctl dispatch movetoworkspace r+1"))
-hl.bind("SUPER + Page_Up",            run("hyprctl dispatch workspace r-1"))
-hl.bind("SUPER + Page_Down",          run("hyprctl dispatch workspace r+1"))
-hl.bind("SUPER + SHIFT + Page_Up",    run("hyprctl dispatch movetoworkspace r-1"))
-hl.bind("SUPER + SHIFT + Page_Down",  run("hyprctl dispatch movetoworkspace r+1"))
+-- Workspaces (Pure GNOME: Ctrl+Alt+Left/Right & Super+PageUp/PageDown using native 0.57 Lua dispatchers)
+hl.bind("CTRL + ALT + Left",          hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("CTRL + ALT + Right",         hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("CTRL + ALT + SHIFT + Left",  hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind("CTRL + ALT + SHIFT + Right", hl.dsp.window.move({ workspace = "r+1" }))
+hl.bind("SUPER + Page_Up",            hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("SUPER + Page_Down",          hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("SUPER + SHIFT + Page_Up",    hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind("SUPER + SHIFT + Page_Down",  hl.dsp.window.move({ workspace = "r+1" }))
 
 -- Screenshots (Print / Super+Shift+S)
 hl.bind("Print",             run(scripts .. "/screenshot.sh area"))
