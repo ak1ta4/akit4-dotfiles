@@ -1,0 +1,389 @@
+-- =============================================================================
+-- Hyprland Main Configuration (Lua API, Hyprland 0.55+/0.57+)
+-- CachyOS / Arch OLED + Subtle Anime
+-- =============================================================================
+
+local home = os.getenv("HOME") or ""
+local config_home = os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")
+local cache_home = os.getenv("XDG_CACHE_HOME") or (home .. "/.cache")
+local cachy_cache = cache_home .. "/cachyos-dotfiles"
+local scripts = home .. "/.local/bin"
+
+local function load_optional_table(path)
+    local ok, res = pcall(dofile, path)
+    if ok and type(res) == "table" then
+        return res
+    end
+    return nil
+end
+
+local function load_optional_chunk(path)
+    local ok = pcall(dofile, path)
+    return ok
+end
+
+-- =============================================================================
+-- Theme (sakura OLED defaults + live override from theme-apply.sh)
+-- =============================================================================
+
+local theme = {
+    bg = "rgb(000000)",
+    surface = "rgb(050507)",
+    ink = "rgb(f2eef0)",
+    ink_muted = "rgb(9c8f96)",
+    accent = "rgb(f03a65)",
+    accent_soft = "rgb(ff9eb5)",
+    border_active = "rgb(f03a65)",
+    border_inactive = "rgb(1c171b)",
+    danger = "rgb(fb7185)",
+}
+
+local live_theme = load_optional_table(cachy_cache .. "/theme-hypr.lua")
+if live_theme then
+    for k, v in pairs(live_theme) do
+        if type(v) == "string" then
+            theme[k] = v
+        end
+    end
+end
+
+-- =============================================================================
+-- Environment Variables (NVIDIA Wayland + Qt/GTK/Electron)
+-- =============================================================================
+
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+
+hl.env("LIBVA_DRIVER_NAME", "nvidia")
+hl.env("GBM_BACKEND", "nvidia-drm")
+hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
+hl.env("NVD_BACKEND", "direct")
+hl.env("__GL_GSYNC_ALLOWED", "1")
+hl.env("__GL_VRR_ALLOWED", "1")
+
+hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
+hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
+hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("SDL_VIDEODRIVER", "wayland")
+hl.env("CLUTTER_BACKEND", "wayland")
+hl.env("MOZ_ENABLE_WAYLAND", "1")
+
+hl.env("XCURSOR_SIZE", "24")
+hl.env("HYPRCURSOR_SIZE", "24")
+
+-- =============================================================================
+-- Monitors (safe fallback + dynamic 3-monitor layout from monitor-detect.sh)
+-- =============================================================================
+
+hl.monitor({
+    output = "",
+    mode = "preferred",
+    position = "auto",
+    scale = 1,
+})
+
+load_optional_chunk(cachy_cache .. "/monitors-auto.lua")
+
+-- =============================================================================
+-- Core Options, Input, Decoration, XWayland & OLED Look
+-- =============================================================================
+
+hl.config({
+    general = {
+        gaps_in = 5,
+        gaps_out = 10,
+        border_size = 1,
+        col = {
+            active_border = theme.border_active,
+            inactive_border = theme.border_inactive,
+        },
+        resize_on_border = true,
+        extend_border_grab_area = 12,
+        allow_tearing = false,
+        layout = "dwindle",
+    },
+
+    dwindle = {
+        preserve_split = true,
+        smart_split = false,
+        smart_resizing = true,
+        force_split = 2,
+    },
+
+    input = {
+        kb_layout = "es",
+        kb_variant = "",
+        kb_model = "",
+        kb_options = "",
+        kb_rules = "",
+
+        numlock_by_default = true,
+        repeat_rate = 35,
+        repeat_delay = 240,
+
+        follow_mouse = 1,
+        mouse_refocus = true,
+        sensitivity = 0.0,
+        accel_profile = "flat",
+
+        touchpad = {
+            natural_scroll = true,
+        },
+    },
+
+    decoration = {
+        rounding = 6,
+        rounding_power = 2,
+        active_opacity = 1.0,
+        inactive_opacity = 0.96,
+        fullscreen_opacity = 1.0,
+        dim_inactive = false,
+
+        blur = {
+            enabled = true,
+            size = 5,
+            passes = 2,
+            new_optimizations = true,
+            ignore_opacity = true,
+            xray = false,
+            noise = 0.01,
+            contrast = 1.05,
+            brightness = 0.95,
+        },
+
+        shadow = {
+            enabled = true,
+            range = 16,
+            render_power = 3,
+            color = "rgba(000000cc)",
+            color_inactive = "rgba(00000066)",
+        },
+    },
+
+    animations = {
+        enabled = true,
+    },
+
+    misc = {
+        force_default_wallpaper = 0,
+        disable_hyprland_logo = true,
+        disable_splash_rendering = true,
+        background_color = theme.bg,
+        vrr = 1,
+        focus_on_activate = true,
+        mouse_move_enables_dpms = true,
+        key_press_enables_dpms = true,
+    },
+
+    cursor = {
+        no_hardware_cursors = true,
+        inactive_timeout = 5,
+    },
+
+    xwayland = {
+        force_zero_scaling = true,
+    },
+
+    ecosystem = {
+        no_update_news = true,
+        no_donation_nag = true,
+    },
+})
+
+-- =============================================================================
+-- 120 Hz Crisp Animations
+-- =============================================================================
+
+hl.curve("outExpo",   { type = "bezier", points = { { 0.16, 1.0 }, { 0.3, 1.0 } } })
+hl.curve("outCubic",  { type = "bezier", points = { { 0.33, 1.0 }, { 0.68, 1.0 } } })
+hl.curve("easeInOut", { type = "bezier", points = { { 0.42, 0.0 }, { 0.58, 1.0 } } })
+hl.curve("linear",    { type = "bezier", points = { { 0.0, 0.0 },  { 1.0, 1.0 } } })
+
+hl.animation({ leaf = "windows",          enabled = true,  speed = 3.2, bezier = "outExpo",  style = "popin 88%" })
+hl.animation({ leaf = "windowsIn",        enabled = true,  speed = 3.0, bezier = "outExpo",  style = "popin 88%" })
+hl.animation({ leaf = "windowsOut",       enabled = true,  speed = 2.4, bezier = "outCubic", style = "popin 90%" })
+hl.animation({ leaf = "windowsMove",      enabled = true,  speed = 3.0, bezier = "outExpo" })
+
+hl.animation({ leaf = "border",           enabled = true,  speed = 4.0, bezier = "outCubic" })
+hl.animation({ leaf = "borderangle",      enabled = false })
+
+hl.animation({ leaf = "fade",             enabled = true,  speed = 2.5, bezier = "outCubic" })
+hl.animation({ leaf = "fadeIn",           enabled = true,  speed = 2.5, bezier = "outCubic" })
+hl.animation({ leaf = "fadeOut",          enabled = true,  speed = 2.0, bezier = "outCubic" })
+hl.animation({ leaf = "fadeDim",          enabled = true,  speed = 2.5, bezier = "outCubic" })
+
+hl.animation({ leaf = "workspaces",       enabled = true,  speed = 3.0, bezier = "outExpo",  style = "slide" })
+hl.animation({ leaf = "specialWorkspace", enabled = true,  speed = 3.0, bezier = "outExpo",  style = "slidevert" })
+
+hl.animation({ leaf = "layers",           enabled = true,  speed = 2.6, bezier = "outExpo",  style = "fade" })
+hl.animation({ leaf = "layersIn",         enabled = true,  speed = 2.6, bezier = "outExpo",  style = "fade" })
+hl.animation({ leaf = "layersOut",        enabled = true,  speed = 2.0, bezier = "outCubic", style = "fade" })
+
+-- =============================================================================
+-- Window Rules
+-- =============================================================================
+
+hl.window_rule({
+    name = "pavucontrol-popup",
+    match = { class = "^(pavucontrol|org\\.pulseaudio\\.pavucontrol)$" },
+    float = true,
+    size = "860 560",
+    center = true,
+})
+
+hl.window_rule({
+    name = "system-dialogs",
+    match = { class = "^(blueman-manager|nm-connection-editor|org\\.kde\\.polkit-kde-authentication-agent-1)$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name = "file-dialogs",
+    match = { title = "^(Open File|Open Files|Save File|Save As|Select Folder|File Upload|Confirm|Abrir archivo|Guardar archivo|Guardar como).*$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name = "portal-gtk-dialogs",
+    match = { class = "^(xdg-desktop-portal-gtk)$" },
+    float = true,
+    center = true,
+})
+
+hl.window_rule({
+    name = "picture-in-picture",
+    match = { title = "^(Picture-in-Picture|Imagen en imagen)$" },
+    float = true,
+    pin = true,
+    keep_aspect_ratio = true,
+    size = "480 270",
+    move = "monitor_w-500 monitor_h-290",
+})
+
+hl.window_rule({
+    name = "idle-inhibit-fullscreen",
+    match = { class = ".*" },
+    idle_inhibit = "fullscreen",
+})
+
+hl.window_rule({
+    name = "games-tearing",
+    match = { class = "^(steam_app_.*|gamescope|cs2|dota2)$" },
+    immediate = true,
+})
+
+hl.window_rule({
+    name = "games-fullscreen",
+    match = { class = "^(steam_app_.*|gamescope)$" },
+    fullscreen = true,
+    no_blur = true,
+    no_shadow = true,
+})
+
+hl.window_rule({
+    name = "opaque-fullscreen",
+    match = { fullscreen = true },
+    opaque = true,
+})
+
+hl.window_rule({
+    name = "opaque-media",
+    match = { class = "^(mpv|vlc|firefox)$" },
+    opaque = true,
+})
+
+-- =============================================================================
+-- Keybinds (GlazeWM / Mado Mirrored Ergonomics)
+-- =============================================================================
+
+-- Applications & System
+hl.bind("ALT + Return", hl.dsp.exec_cmd("kitty"))
+hl.bind("CTRL + Q",     hl.dsp.exec_cmd("rofi -show drun -show-icons"))
+hl.bind("SUPER + L",    hl.dsp.exec_cmd("hyprlock"))
+
+-- Clanker IA Panel (Quickshell IPC)
+hl.bind("ALT + Q",           hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
+hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
+
+-- Window Management
+hl.bind("ALT + SHIFT + Q", hl.dsp.window.close())
+hl.bind("ALT + F",         hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind("ALT + SHIFT + Space", function()
+    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
+    hl.dispatch(hl.dsp.window.center())
+end)
+hl.bind("ALT + T",         hl.dsp.layout("togglesplit"))
+
+-- Focus (Alt + HJKL / Arrows)
+hl.bind("ALT + H",     hl.dsp.focus({ direction = "left" }))
+hl.bind("ALT + J",     hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + K",     hl.dsp.focus({ direction = "up" }))
+hl.bind("ALT + L",     hl.dsp.focus({ direction = "right" }))
+hl.bind("ALT + left",  hl.dsp.focus({ direction = "left" }))
+hl.bind("ALT + down",  hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + up",    hl.dsp.focus({ direction = "up" }))
+hl.bind("ALT + right", hl.dsp.focus({ direction = "right" }))
+
+-- Move Windows (Alt + Shift + HJKL / Arrows)
+hl.bind("ALT + SHIFT + H",     hl.dsp.window.move({ direction = "left" }))
+hl.bind("ALT + SHIFT + J",     hl.dsp.window.move({ direction = "down" }))
+hl.bind("ALT + SHIFT + K",     hl.dsp.window.move({ direction = "up" }))
+hl.bind("ALT + SHIFT + L",     hl.dsp.window.move({ direction = "right" }))
+hl.bind("ALT + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind("ALT + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
+hl.bind("ALT + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
+hl.bind("ALT + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+
+-- Move Window Across Monitors (Super + Shift + Left/Right)
+hl.bind("SUPER + SHIFT + left",  hl.dsp.window.move({ monitor = "l" }))
+hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ monitor = "r" }))
+
+-- Workspaces (1-4 pinned per monitor via workspace-smart.sh, 5-9 global)
+for i = 1, 9 do
+    hl.bind("ALT + " .. i,         hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh switch " .. i))
+    hl.bind("ALT + SHIFT + " .. i, hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh move " .. i))
+end
+
+-- Screenshots (grim + slurp + swappy + wl-copy)
+hl.bind("SUPER + SHIFT + S",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
+hl.bind("CTRL + SUPER + SHIFT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
+
+-- Theme, Wallpaper & Audio Output
+hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(scripts .. "/theme-apply.sh next"))
+hl.bind("CTRL + ALT + W", hl.dsp.exec_cmd(scripts .. "/wallpaper-next.sh"))
+hl.bind("CTRL + ALT + Z", hl.dsp.exec_cmd(scripts .. "/audio-cycle.sh"))
+
+-- Media & Volume Keys
+hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),        { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { locked = true })
+hl.bind("XF86AudioPlay",        hl.dsp.exec_cmd("playerctl play-pause"),                             { locked = true })
+hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"),                                   { locked = true })
+hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"),                               { locked = true })
+
+-- Mouse Move / Resize
+hl.bind("ALT + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind("ALT + mouse:273", hl.dsp.window.resize(), { mouse = true })
+
+-- =============================================================================
+-- Autostart
+-- =============================================================================
+
+hl.on("hyprland.start", function()
+    hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
+    hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
+    hl.exec_cmd(scripts .. "/monitor-detect.sh")
+    hl.exec_cmd("swww-daemon")
+    hl.exec_cmd("mako")
+    hl.exec_cmd("hypridle")
+    hl.exec_cmd("wl-paste --type text --watch cliphist store")
+    hl.exec_cmd("wl-paste --type image --watch cliphist store")
+    hl.exec_cmd(scripts .. "/theme-apply.sh restore")
+    hl.exec_cmd("sh -c 'command -v quickshell >/dev/null 2>&1 && exec quickshell -c " .. config_home .. "/quickshell || exec qs -c " .. config_home .. "/quickshell'")
+end)

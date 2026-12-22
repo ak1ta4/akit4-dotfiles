@@ -35,7 +35,7 @@ PanelWindow {
     readonly property var actions: [
         { label: "Bloquear",   key: "Lock",    cmd: ["hyprlock"],                  danger: false },
         { label: "Suspender",  key: "Sleep",   cmd: ["systemctl", "suspend"],      danger: false },
-        { label: "Cerrar ses.",key: "Exit",    cmd: ["hyprctl", "dispatch", "exit"], danger: false },
+        { label: "Cerrar ses.",key: "Exit",    cmd: ["sh", "-c", "hyprctl dispatch 'hl.dsp.exit()' >/dev/null 2>&1 || hyprctl dispatch exit"], danger: false },
         { label: "Reiniciar",  key: "Reboot",  cmd: ["systemctl", "reboot"],       danger: true  },
         { label: "Apagar",     key: "Off",     cmd: ["systemctl", "poweroff"],     danger: true  }
     ]

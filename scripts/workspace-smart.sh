@@ -41,10 +41,12 @@ fi
 
 case "$mode" in
     switch)
-        hyprctl dispatch workspace "$target_ws" >/dev/null
+        hyprctl dispatch "hl.dsp.focus({ workspace = \"$target_ws\" })" >/dev/null 2>&1 \
+            || hyprctl dispatch workspace "$target_ws" >/dev/null
         ;;
     move)
-        hyprctl dispatch movetoworkspace "$target_ws" >/dev/null
+        hyprctl dispatch "hl.dsp.window.move({ workspace = \"$target_ws\" })" >/dev/null 2>&1 \
+            || hyprctl dispatch movetoworkspace "$target_ws" >/dev/null
         ;;
     *)
         exit 1

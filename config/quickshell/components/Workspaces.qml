@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Hyprland
 import ".."
 
@@ -88,7 +89,7 @@ RowLayout {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: Hyprland.dispatch("workspace " + modelData)
+                onClicked: Quickshell.execDetached(["sh", "-c", "hyprctl dispatch \"hl.dsp.focus({ workspace = '" + modelData + "' })\" >/dev/null 2>&1 || hyprctl dispatch workspace " + modelData])
             }
         }
     }
