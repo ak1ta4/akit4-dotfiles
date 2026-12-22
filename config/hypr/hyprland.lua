@@ -322,11 +322,13 @@ local function run(cmd)
     end
 end
 
+local rofi_primary = "sh -c 'mon=$(cat \"" .. cachy_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
+
 -- Applications & System (Debian GNOME standard)
 hl.bind("CTRL + ALT + t", run("kitty"))
 hl.bind("SUPER + Return", run("kitty"))
-hl.bind("SUPER + space",  run("rofi -show drun -show-icons"))
-hl.bind("ALT + F2",       run("rofi -show drun -show-icons"))
+hl.bind("SUPER + space",  run(rofi_primary))
+hl.bind("ALT + F2",       run(rofi_primary))
 hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
 hl.bind("SUPER + l",      run("hyprlock"))
 

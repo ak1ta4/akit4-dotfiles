@@ -94,7 +94,7 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Quickshell.execDetached(["rofi", "-show", "drun", "-show-icons"])
+                        onClicked: Quickshell.execDetached(["rofi", "-m", SystemService.primaryMonitorName || "DP-1", "-show", "drun", "-show-icons"])
                     }
                 }
 
