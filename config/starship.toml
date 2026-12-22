@@ -2,10 +2,11 @@
 # Starship Prompt — Minimal OLED Contrast
 # =============================================================================
 
-add_newline = true
+add_newline = false
 command_timeout = 800
 
 format = """
+$username\
 $directory\
 $git_branch\
 $git_status\
@@ -13,13 +14,18 @@ $python\
 $rust\
 $nodejs\
 $cmd_duration\
-$line_break\
 $character"""
+
+[username]
+show_always = true
+style_user = "bold magenta"
+format = "[$user]($style) "
 
 [directory]
 style = "bold cyan"
-truncation_length = 3
-truncate_to_repo = true
+truncation_length = 4
+truncate_to_repo = false
+format = "[$path]($style) "
 
 [git_branch]
 symbol = " "

@@ -19,6 +19,8 @@ WORKSPACES_PER_MONITOR="false"
 RIGHT_MONITOR_OFFSET_Y="-240"
 # Rotation transform for the right vertical monitor (3 = 270 deg CCW / standard portrait, 1 = 90 deg)
 RIGHT_MONITOR_TRANSFORM="3"
+# Compositor brightness (0.20 - 1.0) for secondary monitors (left LG + right AOC)
+SECONDARY_BRIGHTNESS="0.45"
 # Optional explicit connector overrides (leave empty for automatic resolution/refresh detection)
 MONITOR_PRIMARY_OVERRIDE=""
 MONITOR_LEFT_OVERRIDE=""
