@@ -71,6 +71,7 @@ cd ~/akit4-dotfiles
 | `Super + E` | Gestor de archivos (`thunar` / fallback `yazi`) |
 | `Alt + F4` / `Super + Q` | Cerrar ventana activa |
 | `Alt + F10` / `Super + F` | Maximizar / Pantalla completa |
+| `Super + M` / `Super + Shift + M` | Minimizar ventana (`special:minimized`) / Mostrar minimizadas |
 | `Super + Shift + Space` | Alternar ventana flotante centrada |
 | `Super + Flechas` (`← → ↑ ↓`) | Redimensionar ventana activa (`±80 px`) |
 | `Super + Shift + Flechas` | Mover/intercambiar ventana en el layout (y cruzar entre monitores) |

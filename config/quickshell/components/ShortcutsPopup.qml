@@ -45,6 +45,7 @@ PanelWindow {
             items: [
                 { k: "Super + Flechas",          d: "Redimensionar ventana (mantener)" },
                 { k: "Alt + F10 / Super + F",    d: "Maximizar / Pantalla completa" },
+                { k: "Super + M / Shift + M",    d: "Minimizar / Ver minimizadas" },
                 { k: "Super + 1 / 2 / 3",        d: "Ir a pantalla Izq / Centro / Der" },
                 { k: "Super + Shift + 1 / 2 / 3", d: "Mover ventana a pantalla 1 / 2 / 3" },
                 { k: "Super + Shift + ← / →",    d: "Mover ventana a monitor izq / der" },
