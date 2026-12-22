@@ -15,11 +15,13 @@ TS="$(date +%Y%m%d-%H%M%S)"
 BACKUP_DIR="$CACHY_STATE_DIR/$TS"
 MANIFEST_FILE="$BACKUP_DIR/manifest.tsv"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
 BIN_HOME="$HOME/.local/bin"
 
 if [[ "$DRY_RUN" != "1" ]]; then
     mkdir -p "$BACKUP_DIR/files" "$CONFIG_HOME" "$CONFIG_HOME/rofi" "$CONFIG_HOME/mako" \
-        "$BIN_HOME" "$CACHY_CONFIG_DIR" "$CACHY_CACHE_DIR"
+        "$CACHE_HOME" "$BIN_HOME" "$HOME/.local/share/applications" \
+        "$CACHY_CONFIG_DIR" "$CACHY_CACHE_DIR"
     printf '# action\tdest_path\tbackup_rel\n' > "$MANIFEST_FILE"
 fi
 
@@ -94,9 +96,10 @@ for sc in "${helper_scripts[@]}"; do
     fi
 done
 
-# Ensure installer & rollback scripts are executable too
+# Ensure installer, bootstrap & rollback scripts are executable too
 if [[ "$DRY_RUN" != "1" ]]; then
     chmod +x "$CACHY_REPO_ROOT/install.sh" "$CACHY_REPO_ROOT/rollback.sh" "$CACHY_REPO_ROOT"/scripts/install/*.sh
+    [[ -f "$CACHY_REPO_ROOT/bootstrap.sh" ]] && chmod +x "$CACHY_REPO_ROOT/bootstrap.sh"
 fi
 
 # 3. Copy local.conf.example -> ~/.config/cachyos-dotfiles/local.conf ONLY if missing
@@ -111,21 +114,30 @@ else
     log_info "Conservando $CACHY_LOCAL_CONF existente."
 fi
 
-# 4. Generate initial theme files (sakura default)
+# 4. Ensure media/screenshot directories exist (matching screenshot.sh & wallpaper-next.sh)
+load_local_conf
 if [[ "$DRY_RUN" == "1" ]]; then
-    log_info "[DRY-RUN] Aplicaria tema inicial 'sakura' via theme-apply.sh"
+    log_info "[DRY-RUN] Crearia carpetas de usuario: $SCREENSHOT_DIR y $WALLPAPER_ROOT/{sakura,cyan,amber}"
+else
+    mkdir -p "$SCREENSHOT_DIR" "$WALLPAPER_ROOT/sakura" "$WALLPAPER_ROOT/cyan" "$WALLPAPER_ROOT/amber"
+    log_ok "Carpetas de capturas y fondos listas: $SCREENSHOT_DIR"
+fi
+
+# 5. Generate initial theme files (restores saved/default theme; sakura on fresh install)
+if [[ "$DRY_RUN" == "1" ]]; then
+    log_info "[DRY-RUN] Aplicaria tema inicial '${DEFAULT_THEME:-sakura}' via theme-apply.sh"
 else
     if command -v jq >/dev/null 2>&1; then
-        THEME_SILENT=1 "$BIN_HOME/theme-apply.sh" sakura
-        log_ok "Tema inicial 'sakura' generado."
+        THEME_SILENT=1 "$BIN_HOME/theme-apply.sh" restore
+        log_ok "Tema inicial aplicado (${DEFAULT_THEME:-sakura})."
     else
         log_warn "jq no esta disponible todavia; copiando fallbacks de Rofi/Mako hasta instalar fase 02."
-        cp -n "$CACHY_REPO_ROOT/config/rofi/theme.rasi" "$CONFIG_HOME/rofi/theme.rasi" || true
-        cp -n "$CACHY_REPO_ROOT/config/mako/config" "$CONFIG_HOME/mako/config" || true
+        [[ ! -e "$CONFIG_HOME/rofi/theme.rasi" ]] && cp "$CACHY_REPO_ROOT/config/rofi/theme.rasi" "$CONFIG_HOME/rofi/theme.rasi" || true
+        [[ ! -e "$CONFIG_HOME/mako/config" ]] && cp "$CACHY_REPO_ROOT/config/mako/config" "$CONFIG_HOME/mako/config" || true
     fi
 fi
 
-# 5. Clear post-install notes (dual-boot safety, NTFS fstab example, SSH, rollback)
+# 6. Clear post-install notes (dual-boot safety, NTFS fstab example, SSH, rollback)
 cat <<EOF
 
 ===============================================================================

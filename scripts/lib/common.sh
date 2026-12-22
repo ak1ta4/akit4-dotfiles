@@ -85,8 +85,73 @@ detect_aur_helper() {
     fi
 }
 
+# Bootstrap paru-bin automatically if neither paru nor yay is installed (e.g. vanilla Arch)
+ensure_aur_helper() {
+    local existing
+    existing="$(detect_aur_helper)"
+    if [[ -n "$existing" ]]; then
+        return 0
+    fi
+
+    if [[ "${EUID:-$(id -u)}" -eq 0 ]]; then
+        log_err "No se puede instalar paru-bin como root (makepkg requiere usuario normal)."
+        return 1
+    fi
+
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log_info "No se encontro paru ni yay; se instalaria paru-bin automaticamente:"
+        run_cmd sudo pacman -S --needed --noconfirm base-devel git
+        run_cmd git clone --depth 1 https://aur.archlinux.org/paru-bin.git /tmp/paru-bootstrap.XXXXXX/paru-bin
+        run_cmd makepkg -si --noconfirm
+        run_cmd rm -rf /tmp/paru-bootstrap.XXXXXX
+        return 0
+    fi
+
+    if ! command -v pacman >/dev/null 2>&1; then
+        log_warn "pacman no encontrado; no se puede instalar paru-bin automaticamente."
+        return 1
+    fi
+
+    log_info "No se encontro paru ni yay; instalando paru-bin desde AUR..."
+    sudo pacman -S --needed --noconfirm base-devel git
+
+    local tmpdir rc=0
+    tmpdir="$(mktemp -d -t paru-bootstrap.XXXXXX)"
+    if git clone --depth 1 https://aur.archlinux.org/paru-bin.git "$tmpdir/paru-bin"; then
+        (
+            cd "$tmpdir/paru-bin"
+            makepkg -si --noconfirm
+        ) || rc=$?
+    else
+        rc=1
+    fi
+    rm -rf "$tmpdir"
+
+    if (( rc != 0 )) || ! command -v paru >/dev/null 2>&1; then
+        log_warn "No se pudo compilar/instalar paru-bin automaticamente (codigo: $rc)."
+        return 1
+    fi
+
+    log_ok "paru instalado correctamente."
+    return 0
+}
+
 # Install packages preferring official repos (pacman), falling back to AUR helper
 install_pkgs() {
+    if (( $# == 0 )); then
+        return 0
+    fi
+
+    if ! command -v pacman >/dev/null 2>&1; then
+        if [[ "$DRY_RUN" == "1" ]]; then
+            log_info "Paquetes previstos (pacman/AUR): $*"
+            run_cmd sudo pacman -S --needed --noconfirm "$@"
+            return 0
+        fi
+        log_err "pacman no encontrado; no se pueden instalar paquetes: $*"
+        return 1
+    fi
+
     local official=()
     local aur=()
     local pkg
@@ -107,28 +172,124 @@ install_pkgs() {
     if (( ${#aur[@]} > 0 )); then
         local helper
         helper="$(detect_aur_helper)"
+        if [[ -z "$helper" ]]; then
+            ensure_aur_helper || true
+            helper="$(detect_aur_helper)"
+        fi
         if [[ -n "$helper" ]]; then
             log_info "Instalando desde AUR ($helper): ${aur[*]}"
             run_cmd "$helper" -S --needed --noconfirm "${aur[@]}"
+        elif [[ "$DRY_RUN" == "1" ]]; then
+            log_info "Instalando desde AUR (paru tras bootstrap): ${aur[*]}"
+            run_cmd paru -S --needed --noconfirm "${aur[@]}"
         else
             log_warn "No se encontro paru ni yay; omitiendo paquetes AUR: ${aur[*]}"
         fi
     fi
 }
 
-# Best-effort single package install (never aborts entire stage on optional AUR package)
+# Best-effort single package install (never aborts entire stage on optional/renamed package)
 install_pkg_optional() {
     local pkg="$1"
+
+    if ! command -v pacman >/dev/null 2>&1; then
+        if [[ "$DRY_RUN" == "1" ]]; then
+            log_info "Paquete opcional previsto: $pkg"
+            run_cmd sudo pacman -S --needed --noconfirm "$pkg"
+            return 0
+        fi
+        log_warn "pacman no encontrado; omitiendo paquete opcional: $pkg"
+        return 0
+    fi
+
     if pacman -Si "$pkg" >/dev/null 2>&1; then
         run_cmd sudo pacman -S --needed --noconfirm "$pkg" || log_warn "No se pudo instalar $pkg"
         return 0
     fi
+
     local helper
     helper="$(detect_aur_helper)"
+    if [[ -z "$helper" ]]; then
+        ensure_aur_helper || true
+        helper="$(detect_aur_helper)"
+    fi
     if [[ -n "$helper" ]]; then
         run_cmd "$helper" -S --needed --noconfirm "$pkg" || log_warn "No se pudo instalar $pkg desde AUR"
+    elif [[ "$DRY_RUN" == "1" ]]; then
+        run_cmd paru -S --needed --noconfirm "$pkg"
     else
         log_warn "Sin helper AUR para paquete opcional: $pkg"
+    fi
+}
+
+# Batch-install optional packages/fonts safely: fast pacman batch for available repos,
+# per-package best-effort fallback so one renamed package never aborts the installer.
+install_pkgs_resilient() {
+    if (( $# == 0 )); then
+        return 0
+    fi
+
+    if ! command -v pacman >/dev/null 2>&1; then
+        if [[ "$DRY_RUN" == "1" ]]; then
+            log_info "Paquetes opcionales/fuentes previstos: $*"
+            run_cmd sudo pacman -S --needed --noconfirm "$@"
+            return 0
+        fi
+        log_warn "pacman no encontrado; omitiendo paquetes opcionales: $*"
+        return 0
+    fi
+
+    local official=()
+    local fallback=()
+    local pkg
+
+    for pkg in "$@"; do
+        if pacman -Si "$pkg" >/dev/null 2>&1; then
+            official+=("$pkg")
+        else
+            fallback+=("$pkg")
+        fi
+    done
+
+    if (( ${#official[@]} > 0 )); then
+        log_info "Instalando utilidades/fuentes opcionales (pacman): ${official[*]}"
+        if ! run_cmd sudo pacman -S --needed --noconfirm "${official[@]}"; then
+            log_warn "Fallo en lote opcional de pacman; reintentando paquete a paquete..."
+            for pkg in "${official[@]}"; do
+                install_pkg_optional "$pkg"
+            done
+        fi
+    fi
+
+    if (( ${#fallback[@]} > 0 )); then
+        for pkg in "${fallback[@]}"; do
+            log_info "Intentando paquete opcional/AUR: $pkg"
+            install_pkg_optional "$pkg"
+        done
+    fi
+}
+
+# Enable a systemd unit cleanly only if it exists on the system
+enable_service_if_installed() {
+    local svc="$1"
+
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log_info "Habilitando servicio systemd (si esta instalado): $svc"
+        run_cmd sudo systemctl enable "$svc"
+        return 0
+    fi
+
+    if ! command -v systemctl >/dev/null 2>&1; then
+        log_warn "systemctl no encontrado; omitiendo servicio $svc"
+        return 0
+    fi
+
+    if systemctl list-unit-files "$svc" --no-legend 2>/dev/null | grep -q . \
+        || [[ -f "/usr/lib/systemd/system/$svc" || -f "/etc/systemd/system/$svc" ]]; then
+        log_info "Habilitando servicio systemd: $svc"
+        sudo systemctl enable "$svc" || log_warn "No se pudo habilitar $svc"
+    else
+        log_info "Servicio $svc no esta instalado; omitiendo."
     fi
 }
 

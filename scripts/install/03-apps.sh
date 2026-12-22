@@ -11,6 +11,9 @@ source "$SCRIPT_DIR/../lib/common.sh"
 
 log_stage "Fase 03: Aplicaciones de escritorio"
 
+# Ensure AUR helper is ready before optional AUR apps (Spotify / Spicetify)
+ensure_aur_helper || log_warn "Continuando sin helper AUR; Spotify/Spicetify pueden omitirse si solo estan en AUR."
+
 install_pkgs firefox discord
 install_pkg_optional spotify
 

@@ -11,6 +11,9 @@ source "$SCRIPT_DIR/../lib/common.sh"
 
 log_stage "Fase 04: Kit CTF nativo (ligero)"
 
+# Ensure AUR helper is ready before AUR CTF packages (burpsuite, impacket, enum4linux-ng, seclists)
+ensure_aur_helper || log_warn "Continuando sin helper AUR; paquetes exclusivamente AUR pueden omitirse."
+
 core_ctf_pkgs=(
     nmap
     ffuf
@@ -46,7 +49,7 @@ fi
 # enum4linux-ng (best-effort AUR or pipx fallback)
 if command -v pacman >/dev/null 2>&1 && pacman -Si enum4linux-ng >/dev/null 2>&1; then
     install_pkgs enum4linux-ng
-elif [[ -n "$(detect_aur_helper)" ]]; then
+elif [[ -n "$(detect_aur_helper)" || "$DRY_RUN" == "1" ]]; then
     install_pkg_optional enum4linux-ng
 elif command -v pipx >/dev/null 2>&1; then
     log_info "Instalando enum4linux-ng via pipx..."

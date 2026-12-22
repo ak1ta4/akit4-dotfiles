@@ -1,13 +1,51 @@
 # cachyos-dotfiles
 
-Dotfiles modulares para **CachyOS + Hyprland + Quickshell** con estética **OLED puro + anime sutil**, animaciones fluidas a 120 Hz, barra superior plana (sin notch) y panel desplegable **Clanker IA** para telemetría GPU, IA local (Tintero) y lectura opcional de homelab.
+Instalador automático en un comando y dotfiles modulares para **Arch Linux (`archinstall` minimal) / CachyOS + Hyprland + Quickshell** con estética **OLED puro + anime sutil**, animaciones fluidas a 120 Hz, pantalla de inicio **SDDM OLED** (o **Ly**), barra superior plana (sin notch) y panel desplegable **Clanker IA** para telemetría GPU, IA local (Tintero) y lectura opcional de homelab.
 
 Diseñado para instalación limpia en dual-boot (SSD dedicado junto a Windows 11 + BitLocker intacto) con CPU Ryzen 9, GPU NVIDIA RTX serie 40 (Wayland) y configuración de 3 monitores.
 
 ---
 
+## Instalación rápida en 1 comando (`bootstrap.sh`)
+
+Recién terminado un `archinstall` minimal o una instalación limpia de CachyOS (iniciando sesión con tu **usuario normal con `sudo`**, nunca como `root`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash
+```
+
+Pasando opciones al instalador (por ejemplo con Spicetify, Ly en lugar de SDDM o simulación `--dry-run`):
+
+```bash
+# Simulación completa sin tocar el sistema
+curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash -s -- --dry-run
+
+# Instalación completa con Spicetify
+curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash -s -- --with-spicetify
+
+# Usar Ly (TUI) en lugar de SDDM OLED
+curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash -s -- --dm ly
+```
+
+`bootstrap.sh` instala `git` si falta, clona (o actualiza por fast-forward sin tocar cambios locales) `~/cachyos-dotfiles` y lanza `install.sh` restaurando la entrada interactiva del terminal (`/dev/tty`). Además, si estás en Arch vanilla sin `paru` ni `yay`, el instalador compila e instala **`paru-bin`** automáticamente.
+
+### Qué elegir en `archinstall` (instalación limpia)
+
+Si partes de la ISO oficial de Arch Linux con `archinstall`, usa estos ajustes mínimos:
+
+- **Discos / Particiones:** selecciona **solo el SSD dedicado para Linux**. **NO** toques, formatees ni montes el NVMe de Windows 11 / BitLocker.
+- **Profile (Perfil):** **Minimal** (sin escritorio ni display manager; este instalador configura Hyprland, SDDM/Ly, NVIDIA y PipeWire).
+- **User account (Usuario):** crea tu usuario normal y marca **Should user be a superuser (`sudo`)? -> Yes**. No ejecutes el instalador como `root`.
+- **Network configuration (Red):** **Use NetworkManager** (el instalador lo habilita automáticamente si está presente).
+- **Kernels:** `linux`, `linux-zen` o `linux-lts` en Arch (`linux-cachyos` en CachyOS). La fase 01 detecta el kernel en ejecución (`uname -r` + `pkgbase`) e instala las cabeceras `-headers` exactas.
+- **Opcional (Arch vanilla):** si vas a usar Steam o juegos 32-bit, habilita `[multilib]` en `/etc/pacman.conf` (o en *Optional repositories* de `archinstall`) para instalar `lib32-nvidia-utils`. Si no está habilitado, el instalador lo omite con un aviso sin fallar.
+
+---
+
 ## Características principales
 
+- **Instalador 1-comando (`bootstrap.sh`) + auto-`paru`:** funciona directamente tras `archinstall` minimal o CachyOS limpio, detectando el kernel activo, instalando `paru-bin` si falta y sin sobrescribir otro Display Manager ya habilitado.
+- **Pantalla de login OLED integrada (`--dm sddm|ly|none`):** por defecto instala **SDDM** con greeter X11 (la configuración más estable en NVIDIA multi-monitor 4K para evitar pantallas negras), tema integrado minimalista `#000000` + acento `#f03a65` sin descargas externas y sesión **Hyprland** preseleccionada.
 - **Barra superior plana en Quickshell (QML):** solo en el monitor principal 4K, fondo OLED puro (`#000000` / `#050507`), borde de 1 px acentuado según tema, etiquetas de escritorios minimalistas en kanji (`一 二 三 四`), reloj con calendario desplegable, volumen/cambio de salida PipeWire, red, bandeja del sistema, cambio de tema en 1 clic y menú de energía.
 - **Panel desplegable Clanker IA (`Alt + Q` / `Super + Shift + I`):**
   - Telemetría NVIDIA en directo (`nvidia-smi`: VRAM, utilización, temperatura y consumo).
@@ -22,7 +60,7 @@ Diseñado para instalación limpia en dual-boot (SSD dedicado junto a Windows 11
 
 ---
 
-## Inicio rápido
+## Instalación manual (si prefieres clonar primero)
 
 ```bash
 git clone https://github.com/ak1ta4/cachyos-dotfiles.git ~/cachyos-dotfiles
@@ -31,7 +69,7 @@ cd ~/cachyos-dotfiles
 # 1. Revisa qué hará antes de tocar nada
 ./install.sh --dry-run
 
-# 2. Instalación completa (drivers, desktop, apps, CTF y dotfiles)
+# 2. Instalación completa (drivers, desktop + SDDM OLED, apps, CTF y dotfiles)
 ./install.sh
 ```
 
@@ -48,7 +86,8 @@ Si ya tienes todos los paquetes instalados y solo quieres enlazar los dotfiles:
 | Flag | Descripción |
 | :--- | :--- |
 | `--dry-run` | Muestra todos los pasos y comandos sin realizar ningún cambio en el sistema. |
-| `--only-dotfiles` | Ejecuta únicamente la fase `05-dotfiles.sh` (backup, symlinks, `local.conf` y tema inicial). |
+| `--dm sddm\|ly\|none` | Gestor de sesiones a instalar y habilitar (`sddm` por defecto con tema OLED oscuro, `ly` TUI o `none` para arrancar desde TTY). Nunca sobrescribe otro DM ya activo (`gdm`, `lightdm`, etc.) sin avisar. |
+| `--only-dotfiles` | Ejecuta únicamente la fase `05-dotfiles.sh` (backup, symlinks, carpetas de usuario, `local.conf` y tema inicial). |
 | `--skip-apps` | Omite la fase `03-apps.sh` (Firefox, Discord, Spotify/Spicetify, wrapper de Orca). |
 | `--skip-ctf` | Omite la fase `04-ctf-tools.sh` (toolkit CTF nativo). |
 | `--with-seclists` | Incluye `seclists` en la fase 04 (omitido por defecto para cuidar el espacio en SSD). |
@@ -57,11 +96,11 @@ Si ya tienes todos los paquetes instalados y solo quieres enlazar los dotfiles:
 
 ### Fases del instalador (`scripts/install/`)
 
-1. **`01-drivers.sh`:** `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils`, `nvidia-settings`, headers del kernel activo (`linux-cachyos-headers` o fallback), PipeWire/WirePlumber/`pavucontrol`, BlueZ/`blueman`, `ntfs-3g`, `openssh`, servicios `nvidia-suspend`/`hibernate`/`resume` y `/etc/modprobe.d/nvidia.conf` (`modeset=1 fbdev=1`) con copia previa.
-2. **`02-desktop.sh`:** `hyprland`, `quickshell`, portales XDG, Qt5/Qt6 Wayland, `swww`, `rofi-wayland`/`rofi`, `mako`, `hyprlock`, `hypridle`, `kitty`, `grim`, `slurp`, `swappy`, `wl-clipboard`, `cliphist`, `polkit-kde-agent`, `playerctl`, `pamixer`, `btop`, `yazi`, `ripgrep`, `fd`, `fzf`, `jq`, `starship`, `fastfetch`, `python` y fuentes (`JetBrainsMono Nerd Font`, `Noto Sans CJK`, `Inter`).
-3. **`03-apps.sh`:** Firefox, Discord, Spotify (con Spicetify opcional), wrapper `~/.local/bin/orca` (hereda `SSH_AUTH_SOCK` + entrada `.desktop` apuntando al AppImage oficial en `~/.local/share/orca/orca.AppImage`) y comprobación opcional de Obsidian.
-4. **`04-ctf-tools.sh`:** Kit CTF nativo ligero y adición al grupo `wireshark`.
-5. **`05-dotfiles.sh`:** Backup con timestamp en `~/.local/state/cachyos-dotfiles-backups/<ts>/`, symlinks en `~/.config/` y `~/.local/bin/`, inicialización de `~/.config/cachyos-dotfiles/local.conf` y generación del tema `sakura`.
+1. **`01-drivers.sh`:** detecta el kernel en ejecución (`uname -r` + `/usr/lib/modules/*/pkgbase`) e instala los `-headers` exactos (`linux-cachyos-headers`, `linux-headers`, `linux-zen-headers`, `linux-lts-headers`...), `nvidia-open-dkms`, `nvidia-utils`, `lib32-nvidia-utils` (si `[multilib]` está activo), `nvidia-settings`, PipeWire/WirePlumber/`pavucontrol`, BlueZ/`blueman`, `ntfs-3g`, `openssh`, servicios `nvidia-suspend`/`hibernate`/`resume`, `bluetooth`, `NetworkManager` y `/etc/modprobe.d/nvidia.conf` (`modeset=1 fbdev=1`) con copia previa.
+2. **`02-desktop.sh`:** auto-bootstrap de `paru-bin` (si no existe `paru` ni `yay`), `hyprland`, `quickshell` (con fallback a `quickshell-git`), portales XDG, Qt5/Qt6 Wayland, `swww`, `rofi-wayland`/`rofi`, `mako`, `hyprlock`, `hypridle`, `kitty`, `grim`, `slurp`, `swappy`, `wl-clipboard`, `cliphist`, `polkit-kde-agent`, utilidades CLI, fuentes (`JetBrainsMono Nerd Font`, `Noto Sans CJK`, `Inter` con instalación tolerante a renombres), configuración de **SDDM OLED** (`DisplayServer=x11` + tema en `/usr/share/sddm/themes/cachyos-oled/` + Hyprland preseleccionado) o **Ly**, y activación limpia de `NetworkManager` y `bluetooth`.
+3. **`03-apps.sh`:** garantiza `paru`/`yay`, instala Firefox, Discord, Spotify (con Spicetify opcional), wrapper `~/.local/bin/orca` (hereda `SSH_AUTH_SOCK` + entrada `.desktop` apuntando al AppImage oficial en `~/.local/share/orca/orca.AppImage`) y comprobación opcional de Obsidian.
+4. **`04-ctf-tools.sh`:** garantiza `paru`/`yay`, instala el kit CTF nativo ligero y añade el usuario al grupo `wireshark`.
+5. **`05-dotfiles.sh`:** crea directorios base (`~/.config`, `~/.local/bin`, `~/.cache`, `~/Pictures/Screenshots`, `~/Pictures/Wallpapers/{sakura,cyan,amber}`), backup con timestamp en `~/.local/state/cachyos-dotfiles-backups/<ts>/`, symlinks en `~/.config/` y `~/.local/bin/`, inicialización de `~/.config/cachyos-dotfiles/local.conf` y generación del tema inicial (`sakura`).
 
 ---
 

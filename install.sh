@@ -17,22 +17,24 @@ SKIP_CTF=0
 SKIP_APPS=0
 WITH_SECLISTS=0
 WITH_SPICETIFY=0
+DISPLAY_MANAGER="sddm"
 
 usage() {
     cat <<'EOF'
 Uso: ./install.sh [opciones]
 
-Instalador modular para CachyOS + Hyprland + Quickshell (OLED + subtle anime).
+Instalador modular para CachyOS / Arch Linux + Hyprland + Quickshell (OLED + subtle anime).
 No modifica particiones, arranque de Windows ni discos con BitLocker.
 
 Opciones:
-  --dry-run         Muestra que comandos se ejecutarian sin realizar cambios
-  --only-dotfiles   Ejecuta unicamente la fase 05 (backups, symlinks y tema)
-  --skip-apps       Omite la fase 03 (Firefox, Discord, Spotify, Orca)
-  --skip-ctf        Omite la fase 04 (herramientas nativas de CTF)
-  --with-seclists   Incluye el paquete seclists en la fase 04 (ocupa ~1 GB)
-  --with-spicetify  Instala Spicetify junto con Spotify en la fase 03
-  -h, --help        Muestra esta ayuda
+  --dry-run            Muestra que comandos se ejecutarian sin realizar cambios
+  --dm sddm|ly|none    Gestor de sesiones (por defecto: sddm con tema OLED oscuro)
+  --only-dotfiles      Ejecuta unicamente la fase 05 (backups, symlinks y tema)
+  --skip-apps          Omite la fase 03 (Firefox, Discord, Spotify, Orca)
+  --skip-ctf           Omite la fase 04 (herramientas nativas de CTF)
+  --with-seclists      Incluye el paquete seclists en la fase 04 (ocupa ~1 GB)
+  --with-spicetify     Instala Spicetify junto con Spotify en la fase 03
+  -h, --help           Muestra esta ayuda
 EOF
 }
 
@@ -44,6 +46,18 @@ while (( $# > 0 )); do
         --skip-apps)      SKIP_APPS=1 ;;
         --with-seclists)  WITH_SECLISTS=1 ;;
         --with-spicetify) WITH_SPICETIFY=1 ;;
+        --dm)
+            if (( $# < 2 )); then
+                log_err "Falta el valor para --dm (usa: sddm, ly o none)"
+                usage
+                exit 1
+            fi
+            DISPLAY_MANAGER="$2"
+            shift
+            ;;
+        --dm=*)
+            DISPLAY_MANAGER="${1#--dm=}"
+            ;;
         -h|--help)        usage; exit 0 ;;
         *)
             log_err "Opcion desconocida: $1"
@@ -54,7 +68,16 @@ while (( $# > 0 )); do
     shift
 done
 
-export DRY_RUN ONLY_DOTFILES SKIP_CTF SKIP_APPS WITH_SECLISTS WITH_SPICETIFY
+case "$DISPLAY_MANAGER" in
+    sddm|ly|none) ;;
+    *)
+        log_err "Valor invalido para --dm: '$DISPLAY_MANAGER' (opciones validas: sddm, ly, none)"
+        usage
+        exit 1
+        ;;
+esac
+
+export DRY_RUN ONLY_DOTFILES SKIP_CTF SKIP_APPS WITH_SECLISTS WITH_SPICETIFY DISPLAY_MANAGER
 
 if [[ "$EUID" -eq 0 ]]; then
     log_err "No ejecutes install.sh como root. El script pedira sudo solo cuando haga falta."
@@ -63,7 +86,12 @@ fi
 
 log_stage "Iniciando instalador cachyos-dotfiles"
 log_info "Repositorio: $CACHY_REPO_ROOT"
+log_info "Gestor de sesiones (--dm): $DISPLAY_MANAGER"
 [[ "$DRY_RUN" == "1" ]] && log_warn "Modo DRY-RUN activo: no se aplicaran cambios en el sistema."
+
+if [[ "$DRY_RUN" != "1" ]]; then
+    mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}" "${XDG_CACHE_HOME:-$HOME/.cache}" "$HOME/.local/bin"
+fi
 
 if [[ "$ONLY_DOTFILES" == "1" ]]; then
     log_info "Modo --only-dotfiles: ejecutando unicamente fase 05."
