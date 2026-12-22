@@ -91,6 +91,7 @@ optional_pkgs=(
     thunar-archive-plugin
     gvfs
     github-cli
+    ddcutil
 )
 
 install_pkgs_resilient "${optional_pkgs[@]}"
