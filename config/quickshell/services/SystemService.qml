@@ -70,9 +70,27 @@ QtObject {
     property bool audioMuted: false
     property string audioSink: "Audio"
 
-    // Per-monitor brightness & contrast (scripts/clanker-brightness.sh)
+    // Per-monitor brightness & warm-filter (120 Hz reactive in QML, persisted via clanker-brightness.sh)
     property int secBrightness: 45
-    property var displays: []
+    property var displays: [
+        { role: "left",    name: "DP-2", label: "LG Izquierda",         brightness: 45,  warmth: 0 },
+        { role: "primary", name: "DP-1", label: "ASUS ROG 4K (Centro)", brightness: 100, warmth: 0 },
+        { role: "right",   name: "DP-3", label: "AOC Derecha",          brightness: 45,  warmth: 0 }
+    ]
+
+    function brightnessForScreen(screenName) {
+        for (let i = 0; i < displays.length; i++) {
+            if (displays[i].name === screenName) return displays[i].brightness;
+        }
+        return 100;
+    }
+
+    function warmthForScreen(screenName) {
+        for (let i = 0; i < displays.length; i++) {
+            if (displays[i].name === screenName) return displays[i].warmth;
+        }
+        return 0;
+    }
 
     // Network (scripts/clanker-net.sh)
     property bool netOnline: false
@@ -423,19 +441,69 @@ QtObject {
         _audioActionProc.running = true;
     }
 
-    function brightnessCommand(verb) {
-        _brightActionProc.running = false;
-        _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", verb];
-        _brightActionProc.running = true;
+    property Timer _displaySaveTimer: Timer {
+        interval: 350
+        running: false
+        repeat: false
+        onTriggered: {
+            const payload = {};
+            for (let i = 0; i < svc.displays.length; i++) {
+                const d = svc.displays[i];
+                payload[d.role] = { brightness: d.brightness, warmth: d.warmth };
+            }
+            _brightActionProc.running = false;
+            _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", "save", JSON.stringify(payload)];
+            _brightActionProc.running = true;
+        }
     }
 
-    function setDisplay(role, brightness, contrast) {
-        _brightActionProc.running = false;
-        _brightActionProc.command = [
-            svc.binDir + "/clanker-brightness.sh", "set",
-            String(role), String(Math.round(brightness)), String(Math.round(contrast))
-        ];
-        _brightActionProc.running = true;
+    function brightnessCommand(verb) {
+        if (verb === "up" || verb === "down") {
+            const delta = verb === "up" ? 5 : -5;
+            const next = displays.map(d => {
+                if (d.role === "left" || d.role === "right") {
+                    const b = Math.max(15, Math.min(100, d.brightness + delta));
+                    return { role: d.role, name: d.name, label: d.label, brightness: b, warmth: d.warmth };
+                }
+                return d;
+            });
+            svc.displays = next;
+            _recomputeSecPct();
+            _displaySaveTimer.restart();
+            return;
+        }
+        if (verb === "status") {
+            if (!_brightProc.running) _brightProc.running = true;
+        }
+    }
+
+    function _recomputeSecPct() {
+        let sum = 0, cnt = 0;
+        for (let i = 0; i < displays.length; i++) {
+            if (displays[i].role === "left" || displays[i].role === "right") {
+                sum += displays[i].brightness;
+                cnt++;
+            }
+        }
+        if (cnt > 0) svc.secBrightness = Math.round(sum / cnt);
+    }
+
+    function setDisplayLive(role, brightness, warmth) {
+        const b = Math.max(15, Math.min(100, Math.round(brightness)));
+        const w = Math.max(0, Math.min(100, Math.round(warmth)));
+        svc.displays = displays.map(d =>
+            d.role === role
+                ? { role: d.role, name: d.name, label: d.label, brightness: b, warmth: w }
+                : d
+        );
+        _recomputeSecPct();
+        _displaySaveTimer.restart();
+    }
+
+    function resetDisplaysLive() {
+        svc.displays = displays.map(d => ({ role: d.role, name: d.name, label: d.label, brightness: 100, warmth: 0 }));
+        _recomputeSecPct();
+        _displaySaveTimer.restart();
     }
 
     function runPowerAction(cmdList) {

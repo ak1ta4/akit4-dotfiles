@@ -53,13 +53,13 @@ PanelWindow {
 
         opacity: dispWin.shown ? 1.0 : 0.0
         transform: Translate {
-            y: dispWin.shown ? 0 : -12
+            y: dispWin.shown ? 0 : -10
             Behavior on y {
-                NumberAnimation { id: slideAnim; duration: 200; easing.type: Easing.OutExpo }
+                NumberAnimation { id: slideAnim; duration: 160; easing.type: Easing.OutExpo }
             }
         }
         Behavior on opacity {
-            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: 130; easing.type: Easing.OutCubic }
         }
 
         // Absorb clicks inside card
@@ -90,7 +90,7 @@ PanelWindow {
                 }
 
                 Text {
-                    text: "PANTALLAS · BRILLO Y CONTRASTE"
+                    text: "PANTALLAS · BRILLO Y FILTRO"
                     color: Theme.ink
                     font.family: Theme.fontMono
                     font.pixelSize: 11
@@ -119,7 +119,7 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: SystemService.brightnessCommand("reset")
+                        onClicked: SystemService.resetDisplaysLive()
                     }
                 }
             }
@@ -165,7 +165,7 @@ PanelWindow {
                             }
                         }
 
-                        // Brightness slider row (20..100)
+                        // Brightness slider (15%..100%) — 120 Hz instant live drag
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
@@ -187,7 +187,7 @@ PanelWindow {
                                 Rectangle {
                                     height: parent.height
                                     radius: 7
-                                    width: Math.max(12, parent.width * ((modelData.brightness - 20) / 80.0))
+                                    width: Math.max(14, parent.width * ((modelData.brightness - 15) / 85.0))
                                     color: Theme.accent
                                 }
 
@@ -196,14 +196,14 @@ PanelWindow {
                                     cursorShape: Qt.PointingHandCursor
                                     function applyX(mx) {
                                         const frac = Math.max(0, Math.min(1, mx / bTrack.width));
-                                        const val = Math.round((20 + frac * 80) / 5) * 5;
-                                        SystemService.setDisplay(modelData.role, val, modelData.contrast);
+                                        const val = Math.round(15 + frac * 85);
+                                        SystemService.setDisplayLive(modelData.role, val, modelData.warmth);
                                     }
                                     onPressed: mouse => applyX(mouse.x)
                                     onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
                                     onWheel: wheel => {
                                         const d = wheel.angleDelta.y > 0 ? 5 : -5;
-                                        SystemService.setDisplay(modelData.role, modelData.brightness + d, modelData.contrast);
+                                        SystemService.setDisplayLive(modelData.role, modelData.brightness + d, modelData.warmth);
                                     }
                                 }
                             }
@@ -218,20 +218,20 @@ PanelWindow {
                             }
                         }
 
-                        // Contrast / Saturation slider row (50..130)
+                        // Warm / Night Filter slider (0%..100%) — 120 Hz instant live drag
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
 
                             Text {
-                                text: "󰆗"
+                                text: "󰖔"
                                 color: Theme.inkMuted
                                 font.family: Theme.fontMono
                                 font.pixelSize: 12
                             }
 
                             Rectangle {
-                                id: cTrack
+                                id: wTrack
                                 Layout.fillWidth: true
                                 height: 14
                                 radius: 7
@@ -240,23 +240,23 @@ PanelWindow {
                                 Rectangle {
                                     height: parent.height
                                     radius: 7
-                                    width: Math.max(12, parent.width * ((modelData.contrast - 50) / 80.0))
-                                    color: Theme.accentSoft
+                                    width: Math.max(modelData.warmth > 0 ? 14 : 0, parent.width * (modelData.warmth / 100.0))
+                                    color: Theme.warn
                                 }
 
                                 MouseArea {
                                     anchors.fill: parent
                                     cursorShape: Qt.PointingHandCursor
                                     function applyX(mx) {
-                                        const frac = Math.max(0, Math.min(1, mx / cTrack.width));
-                                        const val = Math.round((50 + frac * 80) / 5) * 5;
-                                        SystemService.setDisplay(modelData.role, modelData.brightness, val);
+                                        const frac = Math.max(0, Math.min(1, mx / wTrack.width));
+                                        const val = Math.round(frac * 100);
+                                        SystemService.setDisplayLive(modelData.role, modelData.brightness, val);
                                     }
                                     onPressed: mouse => applyX(mouse.x)
                                     onPositionChanged: mouse => { if (pressed) applyX(mouse.x); }
                                     onWheel: wheel => {
                                         const d = wheel.angleDelta.y > 0 ? 5 : -5;
-                                        SystemService.setDisplay(modelData.role, modelData.brightness, modelData.contrast + d);
+                                        SystemService.setDisplayLive(modelData.role, modelData.brightness, modelData.warmth + d);
                                     }
                                 }
                             }
@@ -264,7 +264,7 @@ PanelWindow {
                             Text {
                                 Layout.preferredWidth: 34
                                 horizontalAlignment: Text.AlignRight
-                                text: modelData.contrast + "%"
+                                text: modelData.warmth + "%"
                                 color: Theme.inkMuted
                                 font.family: Theme.fontMono
                                 font.pixelSize: 10

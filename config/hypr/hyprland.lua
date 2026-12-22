@@ -182,7 +182,7 @@ hl.config({
     render = {
         direct_scanout = 0,
         cm_auto_hdr = 0,
-        cm_enabled = true,
+        cm_enabled = false,
     },
 
     cursor = {

@@ -116,6 +116,9 @@ ShellRoot {
         }
     }
 
+    // 120 Hz click-through per-monitor brightness & warm-filter overlay
+    ScreenDimmer {}
+
     // Flat OLED top bar — strictly on primary 4K monitor only (NO notch)
     Bar {
         targetScreen: root.primaryScreen
