@@ -17,6 +17,10 @@ configuration {
     sorting-method: "fzf";
     disable-history: false;
     click-to-exit: true;
+    hover-select: true;
+    me-select-entry: "";
+    me-accept-entry: "MousePrimary";
+    kb-cancel: "Escape,Control+g,Control+bracketleft,MouseSecondary,MousePrimary";
     kb-row-tab: "";
     kb-element-next: "";
     kb-element-prev: "";
@@ -29,20 +33,50 @@ configuration {
 @import "theme.rasi"
 
 window {
-    location: center;
-    anchor: center;
-    y-offset: -90px;
+    fullscreen: true;
+    background-color: rgba(0, 0, 0, 0.38);
+    border: 0px;
+    padding: 0px;
+    children: [ dummy-top, middle-row, dummy-bottom ];
+}
+
+dummy-top {
+    expand: true;
+    background-color: transparent;
+}
+
+dummy-bottom {
+    expand: true;
+    background-color: transparent;
+}
+
+middle-row {
+    orientation: horizontal;
+    expand: false;
+    background-color: transparent;
+    children: [ dummy-left, mainbox, dummy-right ];
+}
+
+dummy-left {
+    expand: true;
+    background-color: transparent;
+}
+
+dummy-right {
+    expand: true;
+    background-color: transparent;
+}
+
+mainbox {
+    expand: false;
     width: 640px;
+    spacing: 12px;
+    padding: 16px;
+    margin: 0px 0px 140px 0px;
     border: 1px;
     border-radius: 14px;
     border-color: @border-active;
     background-color: @bg;
-    padding: 16px;
-}
-
-mainbox {
-    spacing: 12px;
-    background-color: transparent;
     children: [ mode-switcher, inputbar, listview ];
 }
 
@@ -92,7 +126,8 @@ entry {
 listview {
     lines: 8;
     columns: 1;
-    fixed-height: false;
+    fixed-height: true;
+    dynamic: false;
     spacing: 5px;
     scrollbar: false;
     background-color: transparent;

@@ -322,7 +322,7 @@ local function run(cmd)
     end
 end
 
-local rofi_primary = "sh -c 'mon=$(cat \"" .. cachy_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
+local rofi_primary = "sh -c 'if pkill -x rofi 2>/dev/null; then exit 0; fi; mon=$(cat \"" .. cachy_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
 
 -- Applications & System (Debian GNOME standard)
 hl.bind("CTRL + ALT + t", run("kitty"))
