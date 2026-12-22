@@ -327,7 +327,7 @@ local rofi_primary = "sh -c 'if pkill -x rofi 2>/dev/null; then exit 0; fi; mon=
 -- Applications & System (Debian GNOME standard)
 hl.bind("CTRL + ALT + t", run("kitty"))
 hl.bind("SUPER + Return", run("kitty"))
-hl.bind("SUPER + space",  run(rofi_primary))
+hl.bind("CTRL + q",       run(rofi_primary))
 hl.bind("ALT + F2",       run(rofi_primary))
 hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
 hl.bind("SUPER + l",      run("hyprlock"))

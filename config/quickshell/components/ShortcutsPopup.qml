@@ -37,7 +37,7 @@ PanelWindow {
         {
             title: "ESENCIALES (DEBIAN GNOME)",
             items: [
-                { k: "Super + Space / Alt + F2", d: "Lanzador de apps (Rofi)" },
+                { k: "Ctrl + Q / Alt + F2",      d: "Lanzador de apps (Rofi)" },
                 { k: "Alt + Tab / Super + Tab",  d: "Selector visual de ventanas" },
                 { k: "Ctrl + Alt + T / Super + ↵", d: "Abrir terminal (Kitty)" },
                 { k: "Super + E",                d: "Gestor de archivos" },

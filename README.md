@@ -65,7 +65,7 @@ cd ~/akit4-dotfiles
 
 | Atajo | Acción |
 | :--- | :--- |
-| `Super + Space` / `Alt + F2` | Lanzador de apps Rofi (siempre en monitor primario; clic fuera cierra) |
+| `Ctrl + Q` / `Alt + F2` | Lanzador de apps Rofi (siempre en monitor primario; clic fuera cierra) |
 | `Alt + Tab` / `Super + Tab` | Selector visual de ventanas estilo Windows (mantén `Alt`, cicla con `Tab`, suelta `Alt`) |
 | `Ctrl + Alt + T` / `Super + Enter` | Abrir terminal (`kitty`) |
 | `Super + E` | Gestor de archivos (`thunar` / fallback `yazi`) |
