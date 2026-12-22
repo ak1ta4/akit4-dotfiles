@@ -361,38 +361,178 @@ PanelWindow {
                         }
                     }
 
+                    // Live Gen / Prefill / MTP metrics pills
                     RowLayout {
+                        visible: SystemService.tinteroActive
                         Layout.fillWidth: true
+                        spacing: 6
 
-                        Text {
-                            Layout.fillWidth: true
-                            elide: Text.ElideMiddle
-                            text: SystemService.tinteroInstalled
-                                ? ("Unit: " + SystemService.tinteroService + " (" + SystemService.tinteroState + ") · :" + SystemService.tinteroPort)
-                                : ("Unit " + SystemService.tinteroService + " not installed")
-                            color: Theme.inkMuted
-                            font.family: Theme.fontMono
-                            font.pixelSize: 10
-                        }
-
-                        // Live tok/s badge
                         Rectangle {
-                            visible: SystemService.tinteroActive
-                            implicitWidth: tpsTxt.implicitWidth + 12
-                            implicitHeight: 19
+                            Layout.fillWidth: true
+                            implicitHeight: 36
                             radius: 6
-                            color: SystemService.tinteroBusy ? Theme.accentDim : Theme.surfaceAlt
+                            color: Theme.surfaceAlt
                             border.width: 1
                             border.color: SystemService.tinteroBusy ? Theme.accent : Theme.border
 
-                            Text {
-                                id: tpsTxt
+                            Column {
                                 anchors.centerIn: parent
-                                text: SystemService.tinteroGenTps + " tok/s"
-                                color: SystemService.tinteroBusy ? Theme.accentSoft : Theme.ok
-                                font.family: Theme.fontMono
-                                font.pixelSize: 10
-                                font.bold: true
+                                spacing: 1
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "GEN"
+                                    color: Theme.inkDim
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: SystemService.tinteroGenTps + " t/s"
+                                    color: Theme.accent
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.fillWidth: true
+                            implicitHeight: 36
+                            radius: 6
+                            color: Theme.surfaceAlt
+                            border.width: 1
+                            border.color: Theme.border
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 1
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "PREFILL"
+                                    color: Theme.inkDim
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: SystemService.tinteroPromptTps + " t/s"
+                                    color: Theme.ok
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                        }
+
+                        Rectangle {
+                            Layout.preferredWidth: 70
+                            implicitHeight: 36
+                            radius: 6
+                            color: Theme.surfaceAlt
+                            border.width: 1
+                            border.color: Theme.border
+
+                            Column {
+                                anchors.centerIn: parent
+                                spacing: 1
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: "MTP"
+                                    color: Theme.inkDim
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 8
+                                    font.bold: true
+                                }
+                                Text {
+                                    anchors.horizontalCenter: parent.horizontalCenter
+                                    text: SystemService.tinteroMtpPct + "%"
+                                    color: Theme.accentSoft
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 11
+                                    font.bold: true
+                                }
+                            }
+                        }
+                    }
+
+                    // Live Dual Sparkline Graph (Gen tok/s in accent + Prefill tok/s in green)
+                    Rectangle {
+                        visible: SystemService.tinteroActive
+                        Layout.fillWidth: true
+                        implicitHeight: 48
+                        radius: 6
+                        color: Theme.surfaceAlt
+                        border.width: 1
+                        border.color: Theme.border
+                        clip: true
+
+                        Canvas {
+                            id: tpsChart
+                            anchors.fill: parent
+                            anchors.margins: 4
+
+                            property var genData: SystemService.tinteroGenHist
+                            property var preData: SystemService.tinteroPrefillHist
+                            property color accentCol: Theme.accent
+                            property color okCol: Theme.ok
+                            property color gridCol: Theme.border
+
+                            onGenDataChanged: requestPaint()
+                            onPreDataChanged: requestPaint()
+                            onAccentColChanged: requestPaint()
+
+                            onPaint: {
+                                const ctx = getContext("2d");
+                                ctx.clearRect(0, 0, width, height);
+
+                                // Subtle horizontal grid lines
+                                ctx.strokeStyle = gridCol;
+                                ctx.lineWidth = 1;
+                                for (let g = 1; g <= 2; g++) {
+                                    const gy = Math.round((height / 3) * g) + 0.5;
+                                    ctx.beginPath();
+                                    ctx.moveTo(0, gy);
+                                    ctx.lineTo(width, gy);
+                                    ctx.stroke();
+                                }
+
+                                function drawSeries(arr, strokeColor, fillAlpha) {
+                                    if (!arr || arr.length === 0) return;
+                                    let maxVal = 10;
+                                    for (let i = 0; i < arr.length; i++) {
+                                        if (arr[i] > maxVal) maxVal = arr[i];
+                                    }
+                                    maxVal = maxVal * 1.15;
+
+                                    const pts = arr.length === 1 ? [arr[0], arr[0]] : arr;
+                                    const stepX = width / Math.max(1, pts.length - 1);
+
+                                    ctx.beginPath();
+                                    for (let i = 0; i < pts.length; i++) {
+                                        const x = i * stepX;
+                                        const y = height - Math.max(2, (pts[i] / maxVal) * (height - 4));
+                                        if (i === 0) ctx.moveTo(x, y);
+                                        else ctx.lineTo(x, y);
+                                    }
+                                    ctx.strokeStyle = strokeColor;
+                                    ctx.lineWidth = 1.8;
+                                    ctx.stroke();
+
+                                    if (fillAlpha > 0) {
+                                        ctx.lineTo(width, height);
+                                        ctx.lineTo(0, height);
+                                        ctx.closePath();
+                                        ctx.fillStyle = Qt.rgba(strokeColor.r, strokeColor.g, strokeColor.b, fillAlpha);
+                                        ctx.fill();
+                                    }
+                                }
+
+                                // Prefill curve (subtle green) + Gen curve (accent + area fill)
+                                drawSeries(preData, okCol, 0.08);
+                                drawSeries(genData, accentCol, 0.22);
                             }
                         }
                     }
@@ -400,10 +540,7 @@ PanelWindow {
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideMiddle
-                        text: "Model: " + SystemService.tinteroModel
-                            + (SystemService.tinteroActive && SystemService.tinteroPromptTps !== "0.0"
-                                ? (" · prefill " + SystemService.tinteroPromptTps + " tok/s")
-                                : (SystemService.tinteroModelExists ? "" : " (missing)"))
+                        text: SystemService.tinteroModel + " · :" + SystemService.tinteroPort
                         color: Theme.inkDim
                         font.family: Theme.fontMono
                         font.pixelSize: 10

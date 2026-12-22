@@ -36,10 +36,13 @@ QtObject {
     property string tinteroModel: "Not configured"
     property string tinteroProfile: "q4"
     property bool tinteroModelExists: false
-    property string tinteroPort: "8080"
+    property string tinteroPort: "8085"
     property string tinteroGenTps: "0.0"
     property string tinteroPromptTps: "0.0"
+    property int tinteroMtpPct: 0
     property bool tinteroBusy: false
+    property var tinteroGenHist: []
+    property var tinteroPrefillHist: []
 
     // AI Quota (scripts/clanker-quota.sh — Antigravity agy)
     property bool quotaConfigured: false
@@ -159,10 +162,13 @@ QtObject {
             svc.tinteroModel = String(obj.model || "Not configured");
             svc.tinteroProfile = String(obj.profile || "q4");
             svc.tinteroModelExists = !!obj.model_exists;
-            svc.tinteroPort = String(obj.port || "8080");
+            svc.tinteroPort = String(obj.port || "8085");
             svc.tinteroGenTps = String(obj.gen_tps || "0.0");
             svc.tinteroPromptTps = String(obj.prompt_tps || "0.0");
+            svc.tinteroMtpPct = Number(obj.mtp_pct || 0);
             svc.tinteroBusy = !!obj.busy;
+            if (Array.isArray(obj.gen_hist)) svc.tinteroGenHist = obj.gen_hist;
+            if (Array.isArray(obj.prefill_hist)) svc.tinteroPrefillHist = obj.prefill_hist;
         } catch (e) {}
     }
 
@@ -562,6 +568,7 @@ QtObject {
         repeat: true
         onTriggered: {
             svc.refreshGpu();
+            svc.refreshTintero();
             if (!_audioProc.running) _audioProc.running = true;
             if (!_mediaProc.running) _mediaProc.running = true;
             svc.refreshActiveWindow();
