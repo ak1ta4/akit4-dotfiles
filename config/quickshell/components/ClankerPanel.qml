@@ -273,7 +273,7 @@ PanelWindow {
                         }
 
                         Text {
-                            text: "Modelo Local (llama.cpp)"
+                            text: "Tintero CUDA (Qwen4)"
                             color: Theme.ink
                             font.family: Theme.fontMono
                             font.pixelSize: 11

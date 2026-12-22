@@ -107,7 +107,30 @@ prefill_hist="[]"
 
 if [[ "$active" == "true" ]] && command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
     metrics="$(curl -fsS --max-time 0.7 "http://127.0.0.1:${port}/metrics" 2>/dev/null || true)"
-    if [[ -n "$metrics" ]]; then
+    if [[ -n "$metrics" ]] && echo "$metrics" | jq -e '.live and .requests' >/dev/null 2>&1; then
+        # Native GodGMN/tintero JSON /metrics (live streaming + per-request history)
+        read -r gen_tps prompt_tps mtp_pct busy < <(
+            echo "$metrics" | jq -r '
+                (.requests // []) as $reqs
+                | (if ($reqs | length) > 0 then $reqs[-1] else {} end) as $last
+                | (.live.tok_s // .live.tok_s_mean // $last.decode_tok_s // 0) as $g
+                | (.live.prefill_tok_s_mean // $last.prefill_tok_s // 0) as $p
+                | ([$reqs[] | .drafts_offered // 0] | add // 0) as $doff
+                | ([$reqs[] | .drafts_accepted // 0] | add // 0) as $dacc
+                | (if $doff > 0 then (($dacc / $doff) * 100 | round) else 0 end) as $mtp
+                | (if ((.live.active // 0) > 0 or (.live.state // "idle") != "idle") then "true" else "false" end) as $b
+                | "\(($g * 10 | round) / 10) \(($p * 10 | round) / 10) \($mtp) \($b)"
+            '
+        )
+        gen_hist="$(echo "$metrics" | jq -c '
+            ([(.requests // [])[-24:][] | (.decode_tok_s // 0)] + (if (.live.tok_s // 0) > 0 then [.live.tok_s] else [] end))
+            | if length > 24 then .[-24:] else . end
+        ')"
+        prefill_hist="$(echo "$metrics" | jq -c '
+            ([(.requests // [])[-24:][] | (.prefill_tok_s // 0)] + (if (.live.prefill_tok_s_mean // 0) > 0 then [.live.prefill_tok_s_mean] else [] end))
+            | if length > 24 then .[-24:] else . end
+        ')"
+    elif [[ -n "$metrics" ]]; then
         read -r pr_tok pr_sec gen_tok gen_sec draft_tok acc_tok req_proc < <(
             awk '
                 /^llamacpp:prompt_tokens_total /            { pr_t=$2 }
