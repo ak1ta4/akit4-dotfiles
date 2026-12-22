@@ -68,9 +68,9 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 8
 
-                // Clickable Launcher Pill (opens Rofi Apps)
+                // Clickable Launcher Pill (Akita kanji — opens Rofi Apps on primary monitor)
                 Rectangle {
-                    implicitWidth: 30
+                    implicitWidth: 38
                     implicitHeight: 26
                     radius: 11
                     color: launcherMouse.containsMouse ? Theme.accent : Theme.accentDim
@@ -82,10 +82,10 @@ PanelWindow {
 
                     Text {
                         anchors.centerIn: parent
-                        text: Theme.kanji
+                        text: "秋田"
                         color: launcherMouse.containsMouse ? Theme.bg : Theme.accentSoft
                         font.family: Theme.fontCjk
-                        font.pixelSize: 13
+                        font.pixelSize: 12
                         font.bold: true
 
                         Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
