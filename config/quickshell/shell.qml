@@ -75,6 +75,22 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "alttab"
+        function next(): void {
+            alttabOverlay.step(1);
+        }
+        function prev(): void {
+            alttabOverlay.step(-1);
+        }
+        function accept(): void {
+            alttabOverlay.accept();
+        }
+        function cancel(): void {
+            alttabOverlay.cancel();
+        }
+    }
+
     // Flat OLED top bar — strictly on primary 4K monitor only (NO notch)
     Bar {
         targetScreen: root.primaryScreen
@@ -114,5 +130,11 @@ ShellRoot {
         targetScreen: root.primaryScreen
         shown: root.powerOpen
         onCloseRequested: root.powerOpen = false
+    }
+
+    // Native 120 Hz Windows-style Alt+Tab overlay
+    AltTabOverlay {
+        id: alttabOverlay
+        targetScreen: root.primaryScreen
     }
 }

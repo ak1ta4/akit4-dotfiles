@@ -330,11 +330,16 @@ hl.bind("ALT + F2",       run("rofi -show drun -show-icons"))
 hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
 hl.bind("SUPER + l",      run("hyprlock"))
 
--- Windows-Style Alt+Tab / Super+Tab (Hold Alt, tap Tab across horizontal cards, release Alt to switch)
-local alttab_cmd = "rofi -config " .. config_home .. "/rofi/alttab.rasi -show window -selected-row 1"
-
-hl.bind("ALT + Tab",   run(alttab_cmd))
-hl.bind("SUPER + Tab", run(alttab_cmd))
+-- Native 120 Hz Windows-Style Alt+Tab / Super+Tab (Quickshell IPC: hold Alt, tap Tab cyclically including current window, release Alt to switch)
+local qs_alttab = "sh -c 'qs ipc call alttab %s >/dev/null 2>&1 || quickshell ipc call alttab %s >/dev/null 2>&1 || true'"
+hl.bind("ALT + Tab",           run(string.format(qs_alttab, "next", "next")))
+hl.bind("ALT + SHIFT + Tab",   run(string.format(qs_alttab, "prev", "prev")))
+hl.bind("ALT + Alt_L",         run(string.format(qs_alttab, "accept", "accept")), { release = true })
+hl.bind("ALT + Alt_R",         run(string.format(qs_alttab, "accept", "accept")), { release = true })
+hl.bind("ALT + Escape",        run(string.format(qs_alttab, "cancel", "cancel")))
+hl.bind("SUPER + Tab",         run(string.format(qs_alttab, "next", "next")))
+hl.bind("SUPER + SHIFT + Tab", run(string.format(qs_alttab, "prev", "prev")))
+hl.bind("SUPER + Super_L",     run(string.format(qs_alttab, "accept", "accept")), { release = true })
 
 -- Clanker IA Panel & Shortcuts Cheatsheet (Quickshell IPC)
 hl.bind("SUPER + SHIFT + i", run(scripts .. "/clanker-toggle.sh"))

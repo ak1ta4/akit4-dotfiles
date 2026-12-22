@@ -1,0 +1,284 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Hyprland
+import ".."
+
+PanelWindow {
+    id: overlay
+
+    property var targetScreen: null
+    property bool shown: false
+    property var windows: []
+    property int selectedIndex: 0
+
+    screen: targetScreen
+    visible: targetScreen !== null && (shown || fadeAnim.running)
+
+    anchors {
+        top: true
+        bottom: true
+        left: true
+        right: true
+    }
+
+    color: "transparent"
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "cachyos-alttab"
+    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+
+    function appGlyph(cls) {
+        const c = (cls || "").toLowerCase();
+        if (c.indexOf("firefox") !== -1) return "󰈹";
+        if (c.indexOf("chrom") !== -1 || c.indexOf("brave") !== -1) return "󰊯";
+        if (c.indexOf("kitty") !== -1 || c.indexOf("alacritty") !== -1 || c.indexOf("foot") !== -1) return "󰆍";
+        if (c.indexOf("discord") !== -1 || c.indexOf("vesktop") !== -1) return "󰙯";
+        if (c.indexOf("spotify") !== -1) return "󰓇";
+        if (c.indexOf("code") !== -1 || c.indexOf("orca") !== -1 || c.indexOf("cursor") !== -1) return "󰨞";
+        if (c.indexOf("thunar") !== -1 || c.indexOf("dolphin") !== -1 || c.indexOf("nautilus") !== -1) return "󰉋";
+        if (c.indexOf("obsidian") !== -1) return "󱓧";
+        if (c.indexOf("steam") !== -1) return "󰓓";
+        if (c.indexOf("mpv") !== -1 || c.indexOf("vlc") !== -1) return "󰕼";
+        return "󰖯";
+    }
+
+    property Process _clientsProc: Process {
+        command: ["hyprctl", "clients", "-j"]
+        running: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const raw = JSON.parse(data);
+                    const list = raw
+                        .filter(w => w && w.mapped && !w.hidden && w.address)
+                        .sort((a, b) => (a.focusHistoryID ?? 999) - (b.focusHistoryID ?? 999))
+                        .map((w, idx) => ({
+                            address: String(w.address),
+                            cls: String(w.class || w.initialClass || "App"),
+                            title: String(w.title || w.class || "Ventana"),
+                            ws: w.workspace ? String(w.workspace.name || w.workspace.id) : "",
+                            isCurrent: idx === 0
+                        }));
+                    overlay.windows = list;
+                    if (overlay.selectedIndex >= list.length) {
+                        overlay.selectedIndex = list.length > 0 ? 0 : 0;
+                    }
+                } catch (e) {}
+            }
+        }
+    }
+
+    function refreshClients() {
+        if (!_clientsProc.running) {
+            _clientsProc.running = true;
+        }
+    }
+
+    function step(delta) {
+        if (windows.length === 0) {
+            refreshClients();
+            return;
+        }
+        if (!shown) {
+            // First tap: highlight previous window (index 1) if >1 windows, else current (0)
+            selectedIndex = windows.length > 1
+                ? (delta >= 0 ? 1 : windows.length - 1)
+                : 0;
+            shown = true;
+        } else {
+            selectedIndex = (selectedIndex + delta + windows.length) % windows.length;
+        }
+    }
+
+    function focusAt(idx) {
+        if (idx >= 0 && idx < windows.length) {
+            const addr = windows[idx].address;
+            if (addr && addr.length > 0) {
+                Quickshell.execDetached([
+                    "hyprctl", "eval",
+                    "hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))"
+                ]);
+            }
+        }
+        shown = false;
+        refreshClients();
+    }
+
+    function accept() {
+        if (!shown) return;
+        focusAt(selectedIndex);
+    }
+
+    function cancel() {
+        shown = false;
+    }
+
+    // Keep cached client list always fresh on Hyprland window events (0ms open latency)
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            const n = event.name || "";
+            if (!overlay.shown && (n === "activewindow" || n === "activewindowv2" || n === "openwindow" || n === "closewindow" || n === "movewindow")) {
+                overlay.refreshClients();
+            }
+        }
+    }
+
+    Component.onCompleted: {
+        refreshClients();
+    }
+
+    // Click outside backdrop to cancel
+    MouseArea {
+        anchors.fill: parent
+        enabled: overlay.shown
+        onClicked: overlay.cancel()
+    }
+
+    // Centered Windows-style horizontal card strip
+    Rectangle {
+        id: container
+        anchors.centerIn: parent
+        width: Math.min(parent.width - 120, grid.implicitWidth + 32)
+        height: grid.implicitHeight + 32
+        radius: 18
+        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.94)
+        border.width: 1
+        border.color: Theme.borderActive
+
+        opacity: overlay.shown ? 1.0 : 0.0
+        scale: overlay.shown ? 1.0 : 0.96
+
+        Behavior on opacity {
+            NumberAnimation { id: fadeAnim; duration: 120; easing.type: Easing.OutCubic }
+        }
+        Behavior on scale {
+            NumberAnimation { duration: 140; easing.type: Easing.OutExpo }
+        }
+
+        GridLayout {
+            id: grid
+            anchors.centerIn: parent
+            columns: Math.min(6, Math.max(1, overlay.windows.length))
+            columnSpacing: 12
+            rowSpacing: 12
+
+            Repeater {
+                model: overlay.windows
+
+                delegate: Rectangle {
+                    required property var modelData
+                    required property int index
+
+                    readonly property bool isSelected: index === overlay.selectedIndex
+
+                    implicitWidth: 196
+                    implicitHeight: 132
+                    radius: 14
+                    color: isSelected ? Theme.surfaceHover : (cardMouse.containsMouse ? Theme.surfaceAlt : Theme.surface)
+                    border.width: isSelected ? 2 : 1
+                    border.color: isSelected ? Theme.accent : Theme.border
+
+                    Behavior on color { ColorAnimation { duration: 100; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 100; easing.type: Easing.OutCubic } }
+
+                    ColumnLayout {
+                        anchors {
+                            fill: parent
+                            margins: 12
+                        }
+                        spacing: 8
+
+                        // Top row: WS pill + "ACTUAL" badge on index 0
+                        RowLayout {
+                            Layout.fillWidth: true
+
+                            Rectangle {
+                                implicitWidth: wsLbl.implicitWidth + 10
+                                implicitHeight: 18
+                                radius: 6
+                                color: Theme.surfaceAlt
+                                border.width: 1
+                                border.color: Theme.border
+
+                                Text {
+                                    id: wsLbl
+                                    anchors.centerIn: parent
+                                    text: "WS " + modelData.ws
+                                    color: Theme.inkMuted
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 9
+                                }
+                            }
+
+                            Item { Layout.fillWidth: true }
+
+                            Rectangle {
+                                visible: modelData.isCurrent
+                                implicitWidth: curLbl.implicitWidth + 10
+                                implicitHeight: 18
+                                radius: 6
+                                color: Theme.accentDim
+                                border.width: 1
+                                border.color: Theme.accent
+
+                                Text {
+                                    id: curLbl
+                                    anchors.centerIn: parent
+                                    text: "ACTUAL"
+                                    color: Theme.accentSoft
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 9
+                                    font.bold: true
+                                }
+                            }
+                        }
+
+                        // App icon badge
+                        Rectangle {
+                            Layout.alignment: Qt.AlignHCenter
+                            implicitWidth: 46
+                            implicitHeight: 46
+                            radius: 14
+                            color: isSelected ? Theme.accentDim : Theme.surfaceAlt
+                            border.width: 1
+                            border.color: isSelected ? Theme.accent : Theme.border
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: overlay.appGlyph(modelData.cls)
+                                color: isSelected ? Theme.accentSoft : Theme.ink
+                                font.family: Theme.fontMono
+                                font.pixelSize: 24
+                            }
+                        }
+
+                        // Window title
+                        Text {
+                            Layout.fillWidth: true
+                            horizontalAlignment: Text.AlignHCenter
+                            text: modelData.title
+                            color: isSelected ? Theme.ink : Theme.inkMuted
+                            font.family: Theme.fontSans
+                            font.pixelSize: 11
+                            font.bold: isSelected
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    MouseArea {
+                        id: cardMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: overlay.focusAt(index)
+                    }
+                }
+            }
+        }
+    }
+}
