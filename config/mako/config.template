@@ -16,6 +16,7 @@ default-timeout=4500
 ignore-timeout=0
 layer=overlay
 anchor=top-right
+output=__PRIMARY_MONITOR__
 
 [urgency=low]
 border-color=__BORDER__

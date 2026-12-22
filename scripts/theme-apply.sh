@@ -228,9 +228,15 @@ EOF
 }
 EOF
 
-    # 4. Mako notification config
+    # 4. Mako notification config (pinned to primary 4K monitor)
     local mako_tpl="$CACHY_REPO_ROOT/config/mako/config.template"
     local mako_out="${XDG_CONFIG_HOME:-$HOME/.config}/mako/config"
+    local primary_mon="DP-1"
+    if [[ -f "$CACHY_CACHE_DIR/primary-monitor" ]]; then
+        local detected_mon
+        detected_mon="$(tr -d '[:space:]' < "$CACHY_CACHE_DIR/primary-monitor")"
+        [[ -n "$detected_mon" ]] && primary_mon="$detected_mon"
+    fi
     if [[ -f "$mako_tpl" ]]; then
         mkdir -p "$(dirname "$mako_out")"
         sed \
@@ -240,6 +246,7 @@ EOF
             -e "s|__ACCENT_DIM__|$accent_dim|g" \
             -e "s|__BORDER__|$border|g" \
             -e "s|__DANGER__|$danger|g" \
+            -e "s|__PRIMARY_MONITOR__|$primary_mon|g" \
             "$mako_tpl" > "$mako_out"
         if command -v makoctl >/dev/null 2>&1; then
             makoctl reload >/dev/null 2>&1 || true
