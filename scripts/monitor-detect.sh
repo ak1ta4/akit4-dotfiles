@@ -113,7 +113,7 @@ right_transform="${RIGHT_MONITOR_TRANSFORM:-3}"
     fi
 
     echo ""
-    if [[ "${WORKSPACES_PER_MONITOR:-true}" == "true" ]]; then
+    if [[ "${WORKSPACES_PER_MONITOR:-false}" == "true" ]]; then
         if [[ -n "$mon_primary" ]]; then
             echo "workspace = 1, monitor:$mon_primary, default:true, persistent:true"
             echo "workspace = 2, monitor:$mon_primary, persistent:true"
@@ -171,7 +171,7 @@ lua_escape() {
     fi
 
     echo ""
-    if [[ "${WORKSPACES_PER_MONITOR:-true}" == "true" ]]; then
+    if [[ "${WORKSPACES_PER_MONITOR:-false}" == "true" ]]; then
         if [[ -n "$mon_primary" ]]; then
             mp="$(lua_escape "$mon_primary")"
             printf 'hl.workspace_rule({ workspace = "1", monitor = "%s", default = true, persistent = true })\n' "$mp"

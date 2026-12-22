@@ -45,14 +45,14 @@ PanelWindow {
             ]
         },
         {
-            title: "VENTANAS Y ESCRITORIOS",
+            title: "VENTANAS, MONITORES Y ESCRITORIOS",
             items: [
-                { k: "Alt + F10 / Super + F",    d: "Maximizar / Pantalla completa" },
-                { k: "Super + Shift + Space",    d: "Flotante centrada" },
-                { k: "Super + Flechas",          d: "Mover foco entre ventanas" },
-                { k: "Super + Shift + Flechas",  d: "Mover ventana (cruza monitores)" },
-                { k: "Super + 1..9 / Shift+1..9", d: "Cambiar / mover a escritorio" },
-                { k: "Ctrl + Alt + ← / →",       d: "Escritorio anterior / siguiente" }
+                { k: "Super + ↑ / Alt + F10",    d: "Maximizar ventana" },
+                { k: "Super + ↓",                d: "Restaurar / Flotante centrada" },
+                { k: "Super + 1 / 2 / 3",        d: "Ir a pantalla Izq / Centro / Der" },
+                { k: "Super + Shift + 1 / 2 / 3", d: "Mover ventana a pantalla 1 / 2 / 3" },
+                { k: "Super + Shift + ← / →",    d: "Mover ventana a monitor izq / der" },
+                { k: "Ctrl + Alt + ← / →",       d: "Cambiar escritorio (+Shift mueve)" }
             ]
         },
         {

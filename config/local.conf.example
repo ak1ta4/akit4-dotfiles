@@ -12,9 +12,8 @@ DEFAULT_THEME="sakura"
 WALLPAPER_ROOT="$HOME/Pictures/Wallpapers"
 
 # --- Monitor layout tuning ---
-# Pin workspaces 1-4 per monitor (GlazeWM-style) while keeping 5-9 global.
-# Set to "false" for standard global workspaces 1-9.
-WORKSPACES_PER_MONITOR="true"
+# Pin workspaces 1-4 per monitor (GlazeWM-style) or "false" for GNOME-style global workspaces.
+WORKSPACES_PER_MONITOR="false"
 # Vertical Y offset for the right vertical monitor (1920x1080 rotated -> 1080x1920).
 # -240 centers it vertically relative to the 2560x1440 logical center monitor; 0 aligns top edges.
 RIGHT_MONITOR_OFFSET_Y="-240"
