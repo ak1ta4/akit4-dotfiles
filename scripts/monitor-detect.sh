@@ -121,6 +121,12 @@ right_transform="${RIGHT_MONITOR_TRANSFORM:-3}"
             echo "workspace = 4, monitor:$mon_primary, persistent:true"
         fi
         if [[ -n "$mon_left" ]]; then
+            echo "workspace = name:L, monitor:$mon_left, default:true, persistent:true"
+        fi
+        if [[ -n "$mon_right" ]]; then
+            echo "workspace = name:R, monitor:$mon_right, default:true, persistent:true"
+        fi
+        if [[ -n "$mon_left" ]]; then
             echo "workspace = 11, monitor:$mon_left, default:true, persistent:true"
             echo "workspace = 12, monitor:$mon_left, persistent:true"
             echo "workspace = 13, monitor:$mon_left, persistent:true"
@@ -138,6 +144,12 @@ right_transform="${RIGHT_MONITOR_TRANSFORM:-3}"
             echo "workspace = 2, monitor:$mon_primary, persistent:true"
             echo "workspace = 3, monitor:$mon_primary, persistent:true"
             echo "workspace = 4, monitor:$mon_primary, persistent:true"
+        fi
+        if [[ -n "$mon_left" ]]; then
+            echo "workspace = name:L, monitor:$mon_left, default:true, persistent:true"
+        fi
+        if [[ -n "$mon_right" ]]; then
+            echo "workspace = name:R, monitor:$mon_right, default:true, persistent:true"
         fi
     fi
 } > "$OUT_CONF"
@@ -181,6 +193,14 @@ lua_escape() {
         fi
         if [[ -n "$mon_left" ]]; then
             ml="$(lua_escape "$mon_left")"
+            printf 'hl.workspace_rule({ workspace = "name:L", monitor = "%s", default = true, persistent = true })\n' "$ml"
+        fi
+        if [[ -n "$mon_right" ]]; then
+            mr="$(lua_escape "$mon_right")"
+            printf 'hl.workspace_rule({ workspace = "name:R", monitor = "%s", default = true, persistent = true })\n' "$mr"
+        fi
+        if [[ -n "$mon_left" ]]; then
+            ml="$(lua_escape "$mon_left")"
             printf 'hl.workspace_rule({ workspace = "11", monitor = "%s", default = true, persistent = true })\n' "$ml"
             printf 'hl.workspace_rule({ workspace = "12", monitor = "%s", persistent = true })\n' "$ml"
             printf 'hl.workspace_rule({ workspace = "13", monitor = "%s", persistent = true })\n' "$ml"
@@ -200,6 +220,14 @@ lua_escape() {
             printf 'hl.workspace_rule({ workspace = "2", monitor = "%s", persistent = true })\n' "$mp"
             printf 'hl.workspace_rule({ workspace = "3", monitor = "%s", persistent = true })\n' "$mp"
             printf 'hl.workspace_rule({ workspace = "4", monitor = "%s", persistent = true })\n' "$mp"
+        fi
+        if [[ -n "$mon_left" ]]; then
+            ml="$(lua_escape "$mon_left")"
+            printf 'hl.workspace_rule({ workspace = "name:L", monitor = "%s", default = true, persistent = true })\n' "$ml"
+        fi
+        if [[ -n "$mon_right" ]]; then
+            mr="$(lua_escape "$mon_right")"
+            printf 'hl.workspace_rule({ workspace = "name:R", monitor = "%s", default = true, persistent = true })\n' "$mr"
         fi
     fi
 } > "$OUT_LUA"

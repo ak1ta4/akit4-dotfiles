@@ -18,9 +18,9 @@ RowLayout {
         return false;
     }
 
-    // Workspaces 1-4 always visible (pinned on primary), plus 5-9 when active or occupied
+    // Primary 4K monitor workspaces 1-4 only (GNOME primary-display style; side monitors L/R stay fixed)
     Repeater {
-        model: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+        model: [1, 2, 3, 4]
 
         delegate: Rectangle {
             id: pill
