@@ -52,12 +52,9 @@ esac
 
 if [[ -f "$out_file" ]]; then
     if command -v wl-copy >/dev/null 2>&1; then
-        wl-copy < "$out_file"
+        wl-copy --type image/png < "$out_file"
     fi
     if command -v notify-send >/dev/null 2>&1; then
         notify-send -a "Screenshot" -t 2200 "Captura copiada" "$(basename "$out_file")" || true
-    fi
-    if command -v swappy >/dev/null 2>&1; then
-        swappy -f "$out_file" -o "$out_file" >/dev/null 2>&1 &
     fi
 fi
