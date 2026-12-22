@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Stage 05: Backup, Symlinks, local.conf Init & Initial Sakura Theme
+# =============================================================================
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -P "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=../lib/common.sh
+source "$SCRIPT_DIR/../lib/common.sh"
+
+log_stage "Fase 05: Backup, enlaces simbolicos y configuracion inicial"
+
+TS="$(date +%Y%m%d-%H%M%S)"
+BACKUP_DIR="$CACHY_STATE_DIR/$TS"
+MANIFEST_FILE="$BACKUP_DIR/manifest.tsv"
+CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+BIN_HOME="$HOME/.local/bin"
+
+if [[ "$DRY_RUN" != "1" ]]; then
+    mkdir -p "$BACKUP_DIR/files" "$CONFIG_HOME" "$CONFIG_HOME/rofi" "$CONFIG_HOME/mako" \
+        "$BIN_HOME" "$CACHY_CONFIG_DIR" "$CACHY_CACHE_DIR"
+    printf '# action\tdest_path\tbackup_rel\n' > "$MANIFEST_FILE"
+fi
+
+# Safely backup existing path (if not already symlinked to the exact target) and create symlink
+link_item() {
+    local src="$1"
+    local dst="$2"
+
+    if [[ -L "$dst" ]]; then
+        local current_target
+        current_target="$(readlink -f "$dst" || true)"
+        if [[ "$current_target" == "$(readlink -f "$src")" ]]; then
+            log_info "Ya enlazado: $dst"
+            return 0
+        fi
+    fi
+
+    if [[ "$DRY_RUN" == "1" ]]; then
+        if [[ -e "$dst" || -L "$dst" ]]; then
+            log_info "[DRY-RUN] Backup $dst -> $BACKUP_DIR/files/"
+        fi
+        log_info "[DRY-RUN] ln -s $src -> $dst"
+        return 0
+    fi
+
+    mkdir -p "$(dirname "$dst")"
+
+    if [[ -e "$dst" || -L "$dst" ]]; then
+        local rel_name
+        rel_name="$(echo "$dst" | sed "s|^$HOME/||; s|/|__|g")"
+        mv "$dst" "$BACKUP_DIR/files/$rel_name"
+        printf 'restore\t%s\t%s\n' "$dst" "$rel_name" >> "$MANIFEST_FILE"
+        log_info "Backup creado: $dst -> $BACKUP_DIR/files/$rel_name"
+    else
+        printf 'remove\t%s\t-\n' "$dst" >> "$MANIFEST_FILE"
+    fi
+
+    ln -s "$src" "$dst"
+    log_ok "Enlazado: $dst -> $src"
+}
+
+# 1. Symlink config directories & individual files (rofi/mako keep generated theme files outside repo)
+link_item "$CACHY_REPO_ROOT/config/hypr"          "$CONFIG_HOME/hypr"
+link_item "$CACHY_REPO_ROOT/config/quickshell"    "$CONFIG_HOME/quickshell"
+link_item "$CACHY_REPO_ROOT/config/kitty"         "$CONFIG_HOME/kitty"
+link_item "$CACHY_REPO_ROOT/config/fastfetch"     "$CONFIG_HOME/fastfetch"
+link_item "$CACHY_REPO_ROOT/config/starship.toml" "$CONFIG_HOME/starship.toml"
+link_item "$CACHY_REPO_ROOT/config/rofi/config.rasi" "$CONFIG_HOME/rofi/config.rasi"
+
+# 2. Mark scripts executable & symlink helper scripts into ~/.local/bin
+helper_scripts=(
+    theme-apply.sh
+    monitor-detect.sh
+    workspace-smart.sh
+    wallpaper-next.sh
+    audio-cycle.sh
+    screenshot.sh
+    clanker-toggle.sh
+    clanker-gpu.sh
+    clanker-tintero.sh
+    clanker-homelab.sh
+    clanker-quota.sh
+    clanker-audio.sh
+    clanker-net.sh
+)
+
+for sc in "${helper_scripts[@]}"; do
+    src_script="$CACHY_REPO_ROOT/scripts/$sc"
+    if [[ -f "$src_script" ]]; then
+        [[ "$DRY_RUN" != "1" ]] && chmod +x "$src_script"
+        link_item "$src_script" "$BIN_HOME/$sc"
+    fi
+done
+
+# Ensure installer & rollback scripts are executable too
+if [[ "$DRY_RUN" != "1" ]]; then
+    chmod +x "$CACHY_REPO_ROOT/install.sh" "$CACHY_REPO_ROOT/rollback.sh" "$CACHY_REPO_ROOT"/scripts/install/*.sh
+fi
+
+# 3. Copy local.conf.example -> ~/.config/cachyos-dotfiles/local.conf ONLY if missing
+if [[ ! -f "$CACHY_LOCAL_CONF" ]]; then
+    if [[ "$DRY_RUN" == "1" ]]; then
+        log_info "[DRY-RUN] Copiaria config/local.conf.example -> $CACHY_LOCAL_CONF"
+    else
+        cp "$CACHY_REPO_ROOT/config/local.conf.example" "$CACHY_LOCAL_CONF"
+        log_ok "Creado archivo local editable: $CACHY_LOCAL_CONF"
+    fi
+else
+    log_info "Conservando $CACHY_LOCAL_CONF existente."
+fi
+
+# 4. Generate initial theme files (sakura default)
+if [[ "$DRY_RUN" == "1" ]]; then
+    log_info "[DRY-RUN] Aplicaria tema inicial 'sakura' via theme-apply.sh"
+else
+    if command -v jq >/dev/null 2>&1; then
+        THEME_SILENT=1 "$BIN_HOME/theme-apply.sh" sakura
+        log_ok "Tema inicial 'sakura' generado."
+    else
+        log_warn "jq no esta disponible todavia; copiando fallbacks de Rofi/Mako hasta instalar fase 02."
+        cp -n "$CACHY_REPO_ROOT/config/rofi/theme.rasi" "$CONFIG_HOME/rofi/theme.rasi" || true
+        cp -n "$CACHY_REPO_ROOT/config/mako/config" "$CONFIG_HOME/mako/config" || true
+    fi
+fi
+
+# 5. Clear post-install notes (dual-boot safety, NTFS fstab example, SSH, rollback)
+cat <<EOF
+
+===============================================================================
+  Siguientes pasos manuales recomendados
+===============================================================================
+  1. Backup y Rollback:
+     Tu copia de seguridad esta en: $BACKUP_DIR
+     Para deshacer todos los symlinks y restaurar archivos previos:
+       $CACHY_REPO_ROOT/rollback.sh
+
+  2. Personalizacion local (sin ensuciar Git):
+     Edita: $CACHY_LOCAL_CONF
+     Ahi puedes configurar:
+       - TINTERO_SERVICE / TINTERO_MODEL_PATH (IA local)
+       - HOMELAB_SSH_TARGET / HOMELAB_SNAPSHOT_CMD (requiere ~/.ssh/config + clave SSH)
+       - AI_QUOTA_CMD / AI_QUOTA_URL (opcional)
+       - WALLPAPER_ROOT (subcarpetas sakura/, cyan/, amber/)
+
+  3. Dual-boot y discos de datos NTFS (IMPORTANTE):
+     - NO montes ni modifiques el NVMe de Windows 11 con BitLocker.
+     - Si tienes un disco secundario NTFS de datos (sin BitLocker), busca su UUID
+       con 'lsblk -f' y añade una linea segura con 'nofail' en /etc/fstab:
+       UUID=<TU_UUID_NTFS>  /mnt/datos  ntfs-3g  defaults,nofail,uid=1000,gid=1000,dmask=022,fmask=133  0  0
+
+  4. Starship en tu shell (~/.bashrc o ~/.zshrc):
+     Añade:  eval "\$(starship init bash)"   (o zsh / fish)
+     Y asegura ~/.local/bin en PATH:  export PATH="\$HOME/.local/bin:\$PATH"
+===============================================================================
+EOF

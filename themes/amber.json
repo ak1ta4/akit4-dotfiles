@@ -1,0 +1,42 @@
+{
+  "name": "amber",
+  "label": "Amber OLED",
+  "kanji": "琥",
+  "colors": {
+    "bg": "#000000",
+    "surface": "#050507",
+    "surface_alt": "#110d08",
+    "surface_hover": "#1c150d",
+    "ink": "#f5efe6",
+    "ink_muted": "#a89984",
+    "ink_dim": "#63584b",
+    "accent": "#dd9958",
+    "accent_soft": "#f3c68f",
+    "accent_dim": "#472e14",
+    "border": "#2e2114",
+    "border_active": "#dd9958",
+    "border_inactive": "#1e1a15",
+    "ok": "#8ec07c",
+    "warn": "#fabd2f",
+    "danger": "#fb4934"
+  },
+  "terminal": {
+    "black": "#0c0a08",
+    "red": "#fb4934",
+    "green": "#8ec07c",
+    "yellow": "#dd9958",
+    "blue": "#83a598",
+    "magenta": "#d3869b",
+    "cyan": "#8ec07c",
+    "white": "#f5efe6",
+    "bright_black": "#52463a",
+    "bright_red": "#ff6e5e",
+    "bright_green": "#b8bb26",
+    "bright_yellow": "#f3c68f",
+    "bright_blue": "#a8c7bc",
+    "bright_magenta": "#e6a5b7",
+    "bright_cyan": "#a9d49a",
+    "bright_white": "#ffffff"
+  },
+  "wallpaper_dir": "amber"
+}

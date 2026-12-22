@@ -1,0 +1,19 @@
+# Local user overrides (never commit personal hosts, IPs, or tokens)
+config/local.conf
+local.conf
+*.local.conf
+
+# Runtime caches & generated state
+.cache/
+*.bak
+*.tmp
+*.swp
+*~
+
+# OS artifacts
+.DS_Store
+Thumbs.db
+
+# Wallpapers (keep personal media outside git unless added intentionally)
+wallpapers/*
+!wallpapers/.gitkeep

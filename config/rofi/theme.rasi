@@ -1,0 +1,12 @@
+/* Default Rofi theme colors (sakura OLED fallback) */
+* {
+    bg:             #000000;
+    surface:        #050507;
+    surface-hover:  #17121a;
+    ink:            #f2eef0;
+    ink-muted:      #9c8f96;
+    accent:         #f03a65;
+    accent-soft:    #ff9eb5;
+    border:         #2a1620;
+    border-active:  #f03a65;
+}

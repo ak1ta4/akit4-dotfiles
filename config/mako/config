@@ -1,0 +1,26 @@
+# Mako notification daemon default config (sakura OLED)
+font=JetBrainsMono Nerd Font 10
+background-color=#050507
+text-color=#f2eef0
+border-color=#f03a65
+progress-color=over #4d1223
+
+width=340
+height=120
+margin=12,12,0,0
+padding=12
+border-size=1
+border-radius=6
+max-icon-size=40
+default-timeout=4500
+ignore-timeout=0
+layer=overlay
+anchor=top-right
+
+[urgency=low]
+border-color=#2a1620
+default-timeout=3000
+
+[urgency=high]
+border-color=#fb7185
+default-timeout=0

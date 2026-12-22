@@ -1,0 +1,123 @@
+import QtQuick
+import QtQuick.Layouts
+import Quickshell
+import Quickshell.Wayland
+import ".."
+
+PanelWindow {
+    id: powerWin
+
+    property var targetScreen: null
+    property bool shown: false
+
+    signal closeRequested()
+
+    screen: targetScreen
+    visible: targetScreen !== null && (shown || powerSlide.running)
+
+    anchors {
+        top: true
+        right: true
+    }
+
+    margins {
+        top: 44
+        right: 12
+    }
+
+    implicitWidth: 190
+    implicitHeight: powerCol.implicitHeight + 20
+    color: "transparent"
+
+    WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "cachyos-power-menu"
+
+    readonly property var actions: [
+        { label: "Bloquear",   key: "Lock",    cmd: ["hyprlock"],                  danger: false },
+        { label: "Suspender",  key: "Sleep",   cmd: ["systemctl", "suspend"],      danger: false },
+        { label: "Cerrar ses.",key: "Exit",    cmd: ["hyprctl", "dispatch", "exit"], danger: false },
+        { label: "Reiniciar",  key: "Reboot",  cmd: ["systemctl", "reboot"],       danger: true  },
+        { label: "Apagar",     key: "Off",     cmd: ["systemctl", "poweroff"],     danger: true  }
+    ]
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 8
+        color: Theme.bg
+        border.width: 1
+        border.color: Theme.borderActive
+
+        opacity: powerWin.shown ? 1.0 : 0.0
+        transform: Translate {
+            y: powerWin.shown ? 0 : -12
+            Behavior on y {
+                NumberAnimation { id: powerSlide; duration: 200; easing.type: Easing.OutExpo }
+            }
+        }
+        Behavior on opacity {
+            NumberAnimation { duration: 160; easing.type: Easing.OutCubic }
+        }
+
+        ColumnLayout {
+            id: powerCol
+            anchors {
+                top: parent.top
+                left: parent.left
+                right: parent.right
+                margins: 10
+            }
+            spacing: 4
+
+            Repeater {
+                model: powerWin.actions
+
+                delegate: Rectangle {
+                    required property var modelData
+                    Layout.fillWidth: true
+                    implicitHeight: 30
+                    radius: 5
+                    color: itemMouse.containsMouse ? Theme.surfaceHover : Theme.surface
+                    border.width: 1
+                    border.color: itemMouse.containsMouse
+                        ? (modelData.danger ? Theme.danger : Theme.accent)
+                        : Theme.border
+
+                    Behavior on color { ColorAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 120; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 10
+                        anchors.rightMargin: 10
+
+                        Text {
+                            text: modelData.label
+                            color: modelData.danger && itemMouse.containsMouse ? Theme.danger : Theme.ink
+                            font.family: Theme.fontSans
+                            font.pixelSize: 12
+                            Layout.fillWidth: true
+                        }
+
+                        Text {
+                            text: modelData.key
+                            color: Theme.inkDim
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                        }
+                    }
+
+                    MouseArea {
+                        id: itemMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            powerWin.closeRequested();
+                            SystemService.runPowerAction(modelData.cmd);
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,100 @@
+/* ============================================================================
+ * Rofi Launcher — Pure OLED Flat Minimal
+ * ============================================================================ */
+
+configuration {
+    modi: "drun,run,window";
+    show-icons: true;
+    icon-theme: "Papirus-Dark";
+    display-drun: "Apps";
+    display-run: "Run";
+    display-window: "Win";
+    drun-display-format: "{name}";
+    font: "JetBrainsMono Nerd Font 11";
+    terminal: "kitty";
+    matching: "fuzzy";
+    sorting-method: "fzf";
+    disable-history: false;
+    click-to-exit: true;
+}
+
+@import "theme.rasi"
+
+window {
+    width: 540px;
+    border: 1px;
+    border-radius: 8px;
+    border-color: @border-active;
+    background-color: @bg;
+    padding: 14px;
+}
+
+mainbox {
+    spacing: 10px;
+    background-color: transparent;
+    children: [ inputbar, listview ];
+}
+
+inputbar {
+    spacing: 10px;
+    padding: 10px 12px;
+    border: 1px;
+    border-radius: 6px;
+    border-color: @border;
+    background-color: @surface;
+    children: [ prompt, entry ];
+}
+
+prompt {
+    background-color: transparent;
+    text-color: @accent;
+}
+
+entry {
+    background-color: transparent;
+    text-color: @ink;
+    placeholder: "Search...";
+    placeholder-color: @ink-muted;
+    cursor: text;
+}
+
+listview {
+    lines: 7;
+    columns: 1;
+    fixed-height: false;
+    spacing: 4px;
+    scrollbar: false;
+    background-color: transparent;
+}
+
+element {
+    padding: 8px 10px;
+    spacing: 10px;
+    border-radius: 6px;
+    background-color: transparent;
+    text-color: @ink;
+}
+
+element normal.normal,
+element alternate.normal {
+    background-color: transparent;
+    text-color: @ink;
+}
+
+element selected.normal {
+    background-color: @surface-hover;
+    border: 1px;
+    border-color: @accent;
+    text-color: @ink;
+}
+
+element-icon {
+    size: 22px;
+    background-color: transparent;
+}
+
+element-text {
+    vertical-align: 0.5;
+    background-color: transparent;
+    text-color: inherit;
+}

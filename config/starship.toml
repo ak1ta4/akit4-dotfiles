@@ -1,0 +1,56 @@
+# =============================================================================
+# Starship Prompt — Minimal OLED Contrast
+# =============================================================================
+
+add_newline = true
+command_timeout = 800
+
+format = """
+$directory\
+$git_branch\
+$git_status\
+$python\
+$rust\
+$nodejs\
+$cmd_duration\
+$line_break\
+$character"""
+
+[directory]
+style = "bold cyan"
+truncation_length = 3
+truncate_to_repo = true
+
+[git_branch]
+symbol = " "
+style = "bold magenta"
+format = "[$symbol$branch]($style) "
+
+[git_status]
+style = "red"
+format = '([$all_status$ahead_behind]($style) )'
+
+[cmd_duration]
+min_time = 2000
+style = "dimmed white"
+format = "[$duration]($style) "
+
+[python]
+symbol = "py "
+style = "yellow"
+format = "[$symbol$version]($style) "
+
+[rust]
+symbol = "rs "
+style = "red"
+format = "[$symbol$version]($style) "
+
+[nodejs]
+symbol = "node "
+style = "green"
+format = "[$symbol$version]($style) "
+
+[character]
+success_symbol = "[❯](bold magenta)"
+error_symbol = "[❯](bold red)"
+vimcmd_symbol = "[❮](bold cyan)"

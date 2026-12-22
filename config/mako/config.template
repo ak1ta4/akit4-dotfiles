@@ -1,0 +1,26 @@
+# Mako notification daemon template (rendered by scripts/theme-apply.sh)
+font=JetBrainsMono Nerd Font 10
+background-color=__SURFACE__
+text-color=__INK__
+border-color=__BORDER_ACTIVE__
+progress-color=over __ACCENT_DIM__
+
+width=340
+height=120
+margin=12,12,0,0
+padding=12
+border-size=1
+border-radius=6
+max-icon-size=40
+default-timeout=4500
+ignore-timeout=0
+layer=overlay
+anchor=top-right
+
+[urgency=low]
+border-color=__BORDER__
+default-timeout=3000
+
+[urgency=high]
+border-color=__DANGER__
+default-timeout=0

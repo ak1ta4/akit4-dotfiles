@@ -1,0 +1,49 @@
+# =============================================================================
+# Local configuration for cachyos-dotfiles
+# =============================================================================
+# Copied on install to: ~/.config/cachyos-dotfiles/local.conf
+# Edit this file on your machine. Never commit private IPs, tokens, or hosts.
+# =============================================================================
+
+# --- Theme & Wallpapers ---
+# Default theme name matching themes/<name>.json (sakura, cyan, amber, ...)
+DEFAULT_THEME="sakura"
+# Base directory containing per-theme wallpaper subfolders (e.g. ~/Pictures/Wallpapers/sakura)
+WALLPAPER_ROOT="$HOME/Pictures/Wallpapers"
+
+# --- Monitor layout tuning ---
+# Pin workspaces 1-4 per monitor (GlazeWM-style) while keeping 5-9 global.
+# Set to "false" for standard global workspaces 1-9.
+WORKSPACES_PER_MONITOR="true"
+# Vertical Y offset for the right vertical monitor (1920x1080 rotated -> 1080x1920).
+# -240 centers it vertically relative to the 2560x1440 logical center monitor; 0 aligns top edges.
+RIGHT_MONITOR_OFFSET_Y="-240"
+# Optional explicit connector overrides (leave empty for automatic resolution/refresh detection)
+MONITOR_PRIMARY_OVERRIDE=""
+MONITOR_LEFT_OVERRIDE=""
+MONITOR_RIGHT_OVERRIDE=""
+
+# --- Local AI (Tintero / llama.cpp systemd --user service) ---
+TINTERO_SERVICE="tintero.service"
+TINTERO_MODEL_PATH="$HOME/models/model.gguf"
+TINTERO_PORT="8085"
+
+# --- Optional AI Quota / Activity endpoint ---
+# Leave empty to show "Not configured" in the Clanker IA panel.
+# Example: a local script or JSON endpoint returning {"provider":"...","used":42,"limit":100,"unit":"%","note":"..."}
+AI_QUOTA_CMD=""
+AI_QUOTA_URL=""
+AI_QUOTA_CACHE_TTL="120"
+
+# --- Optional Homelab snapshot reader (SSH) ---
+# Leave HOMELAB_SSH_TARGET empty to show "Not configured" in the Clanker IA panel.
+# Example: HOMELAB_SSH_TARGET="user@homelab.example.internal" (or an SSH Host alias from ~/.ssh/config)
+HOMELAB_SSH_TARGET=""
+# Remote command that outputs a single-line JSON or short status summary
+# Example: "cat /var/local/homelab-snapshot.json"
+HOMELAB_SNAPSHOT_CMD=""
+HOMELAB_SSH_TIMEOUT="4"
+HOMELAB_CACHE_TTL="60"
+
+# --- Screenshots ---
+SCREENSHOT_DIR="$HOME/Pictures/Screenshots"

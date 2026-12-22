@@ -1,0 +1,264 @@
+#!/usr/bin/env bash
+# =============================================================================
+# Single-Source-of-Truth Theme Switcher & Generator
+# =============================================================================
+# Usage:
+#   theme-apply.sh <name>     Apply themes/<name>.json
+#   theme-apply.sh next       Cycle to the next available theme JSON
+#   theme-apply.sh restore    Re-apply saved theme (~/.cache/cachyos-theme)
+#   theme-apply.sh list       List available themes
+#
+# Adding a new theme only requires dropping a valid JSON file into themes/.
+# =============================================================================
+
+set -euo pipefail
+
+SCRIPT_DIR="$(cd -P "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
+# shellcheck source=lib/common.sh
+source "$SCRIPT_DIR/lib/common.sh"
+
+ensure_runtime_dirs
+load_local_conf
+
+THEMES_DIR="$CACHY_REPO_ROOT/themes"
+STATE_FILE="${XDG_CACHE_HOME:-$HOME/.cache}/cachyos-theme"
+
+list_themes() {
+    local files=()
+    shopt -s nullglob
+    files=("$THEMES_DIR"/*.json)
+    shopt -u nullglob
+    for f in "${files[@]}"; do
+        basename "$f" .json
+    done | sort
+}
+
+get_current_theme() {
+    if [[ -f "$STATE_FILE" ]]; then
+        tr -d '[:space:]' < "$STATE_FILE"
+    else
+        echo "${DEFAULT_THEME:-sakura}"
+    fi
+}
+
+pick_next_theme() {
+    local current
+    current="$(get_current_theme)"
+    mapfile -t available < <(list_themes)
+    if (( ${#available[@]} == 0 )); then
+        log_err "No theme JSON files found in $THEMES_DIR"
+        exit 1
+    fi
+
+    local i next_idx=0
+    for i in "${!available[@]}"; do
+        if [[ "${available[$i]}" == "$current" ]]; then
+            next_idx=$(( (i + 1) % ${#available[@]} ))
+            break
+        fi
+    done
+    echo "${available[$next_idx]}"
+}
+
+hex_strip() {
+    echo "${1#\#}"
+}
+
+apply_theme() {
+    local theme_name="$1"
+    local theme_file="$THEMES_DIR/${theme_name}.json"
+
+    if [[ ! -f "$theme_file" ]]; then
+        log_warn "Theme '$theme_name' not found; falling back to sakura"
+        theme_name="sakura"
+        theme_file="$THEMES_DIR/sakura.json"
+    fi
+
+    if [[ ! -f "$theme_file" ]]; then
+        log_err "Fallback theme $theme_file is missing."
+        exit 1
+    fi
+
+    if ! command -v jq >/dev/null 2>&1; then
+        log_err "jq is required by theme-apply.sh"
+        exit 1
+    fi
+
+    # Persist selected theme name and compact JSON for Quickshell
+    printf '%s\n' "$theme_name" > "$STATE_FILE"
+    jq -c '.' "$theme_file" > "$CACHY_CACHE_DIR/theme.json"
+
+    # Extract palette fields
+    local label kanji wallpaper_dir
+    local bg surface surface_alt surface_hover ink ink_muted ink_dim
+    local accent accent_soft accent_dim border border_active border_inactive ok warn danger
+    local c0 c1 c2 c3 c4 c5 c6 c7 c8 c9 c10 c11 c12 c13 c14 c15
+
+    label="$(jq -r '.label // .name' "$theme_file")"
+    kanji="$(jq -r '.kanji // "桜"' "$theme_file")"
+    wallpaper_dir="$(jq -r '.wallpaper_dir // .name' "$theme_file")"
+
+    bg="$(jq -r '.colors.bg' "$theme_file")"
+    surface="$(jq -r '.colors.surface' "$theme_file")"
+    surface_alt="$(jq -r '.colors.surface_alt' "$theme_file")"
+    surface_hover="$(jq -r '.colors.surface_hover' "$theme_file")"
+    ink="$(jq -r '.colors.ink' "$theme_file")"
+    ink_muted="$(jq -r '.colors.ink_muted' "$theme_file")"
+    ink_dim="$(jq -r '.colors.ink_dim' "$theme_file")"
+    accent="$(jq -r '.colors.accent' "$theme_file")"
+    accent_soft="$(jq -r '.colors.accent_soft' "$theme_file")"
+    accent_dim="$(jq -r '.colors.accent_dim' "$theme_file")"
+    border="$(jq -r '.colors.border' "$theme_file")"
+    border_active="$(jq -r '.colors.border_active' "$theme_file")"
+    border_inactive="$(jq -r '.colors.border_inactive' "$theme_file")"
+    ok="$(jq -r '.colors.ok' "$theme_file")"
+    warn="$(jq -r '.colors.warn' "$theme_file")"
+    danger="$(jq -r '.colors.danger' "$theme_file")"
+
+    c0="$(jq -r '.terminal.black' "$theme_file")"
+    c1="$(jq -r '.terminal.red' "$theme_file")"
+    c2="$(jq -r '.terminal.green' "$theme_file")"
+    c3="$(jq -r '.terminal.yellow' "$theme_file")"
+    c4="$(jq -r '.terminal.blue' "$theme_file")"
+    c5="$(jq -r '.terminal.magenta' "$theme_file")"
+    c6="$(jq -r '.terminal.cyan' "$theme_file")"
+    c7="$(jq -r '.terminal.white' "$theme_file")"
+    c8="$(jq -r '.terminal.bright_black' "$theme_file")"
+    c9="$(jq -r '.terminal.bright_red' "$theme_file")"
+    c10="$(jq -r '.terminal.bright_green' "$theme_file")"
+    c11="$(jq -r '.terminal.bright_yellow' "$theme_file")"
+    c12="$(jq -r '.terminal.bright_blue' "$theme_file")"
+    c13="$(jq -r '.terminal.bright_magenta' "$theme_file")"
+    c14="$(jq -r '.terminal.bright_cyan' "$theme_file")"
+    c15="$(jq -r '.terminal.bright_white' "$theme_file")"
+
+    # 1. Hyprland & Hyprlock theme include
+    cat > "$CACHY_CACHE_DIR/theme-hypr.conf" <<EOF
+# Generated by theme-apply.sh ($theme_name)
+\$theme_bg = rgb($(hex_strip "$bg"))
+\$theme_surface = rgb($(hex_strip "$surface"))
+\$theme_ink = rgb($(hex_strip "$ink"))
+\$theme_ink_muted = rgb($(hex_strip "$ink_muted"))
+\$theme_accent = rgb($(hex_strip "$accent"))
+\$theme_accent_soft = rgb($(hex_strip "$accent_soft"))
+\$theme_border_active = rgb($(hex_strip "$border_active"))
+\$theme_border_inactive = rgb($(hex_strip "$border_inactive"))
+\$theme_danger = rgb($(hex_strip "$danger"))
+EOF
+
+    # Apply borders live if inside Hyprland
+    if command -v hyprctl >/dev/null 2>&1 && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        hyprctl keyword general:col.active_border "rgb($(hex_strip "$border_active"))" >/dev/null 2>&1 || true
+        hyprctl keyword general:col.inactive_border "rgb($(hex_strip "$border_inactive"))" >/dev/null 2>&1 || true
+        hyprctl keyword misc:background_color "rgb($(hex_strip "$bg"))" >/dev/null 2>&1 || true
+    fi
+
+    # 2. Kitty theme include + live reload
+    cat > "$CACHY_CACHE_DIR/theme-kitty.conf" <<EOF
+# Generated by theme-apply.sh ($theme_name)
+foreground              $ink
+background              $bg
+selection_foreground    $bg
+selection_background    $accent_soft
+cursor                  $accent
+cursor_text_color       $bg
+url_color               $accent_soft
+active_border_color     $border_active
+inactive_border_color   $border_inactive
+active_tab_foreground   $bg
+active_tab_background   $accent
+inactive_tab_foreground $ink_muted
+inactive_tab_background $surface
+tab_bar_background      $bg
+color0  $c0
+color1  $c1
+color2  $c2
+color3  $c3
+color4  $c4
+color5  $c5
+color6  $c6
+color7  $c7
+color8  $c8
+color9  $c9
+color10 $c10
+color11 $c11
+color12 $c12
+color13 $c13
+color14 $c14
+color15 $c15
+EOF
+    pkill -USR1 kitty >/dev/null 2>&1 || true
+
+    # 3. Rofi theme include
+    mkdir -p "${XDG_CONFIG_HOME:-$HOME/.config}/rofi"
+    cat > "${XDG_CONFIG_HOME:-$HOME/.config}/rofi/theme.rasi" <<EOF
+/* Generated by theme-apply.sh ($theme_name) */
+* {
+    bg:             $bg;
+    surface:        $surface;
+    surface-hover:  $surface_hover;
+    ink:            $ink;
+    ink-muted:      $ink_muted;
+    accent:         $accent;
+    accent-soft:    $accent_soft;
+    border:         $border;
+    border-active:  $border_active;
+}
+EOF
+
+    # 4. Mako notification config
+    local mako_tpl="$CACHY_REPO_ROOT/config/mako/config.template"
+    local mako_out="${XDG_CONFIG_HOME:-$HOME/.config}/mako/config"
+    if [[ -f "$mako_tpl" ]]; then
+        mkdir -p "$(dirname "$mako_out")"
+        sed \
+            -e "s|__SURFACE__|$surface|g" \
+            -e "s|__INK__|$ink|g" \
+            -e "s|__BORDER_ACTIVE__|$border_active|g" \
+            -e "s|__ACCENT_DIM__|$accent_dim|g" \
+            -e "s|__BORDER__|$border|g" \
+            -e "s|__DANGER__|$danger|g" \
+            "$mako_tpl" > "$mako_out"
+        if command -v makoctl >/dev/null 2>&1; then
+            makoctl reload >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # 5. Notify Quickshell via IPC for instant 120 Hz color transition
+    if command -v qs >/dev/null 2>&1; then
+        qs ipc call theme reload >/dev/null 2>&1 || true
+    elif command -v quickshell >/dev/null 2>&1; then
+        quickshell ipc call theme reload >/dev/null 2>&1 || true
+    fi
+
+    # 6. Optional wallpaper update for theme folder (if swww is running and files exist)
+    local wp_dir="$WALLPAPER_ROOT/$wallpaper_dir"
+    if [[ -d "$wp_dir" ]] && command -v swww >/dev/null 2>&1 && pgrep -x swww-daemon >/dev/null 2>&1; then
+        local first_wp
+        first_wp="$(find "$wp_dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | sort | head -n 1 || true)"
+        if [[ -n "$first_wp" ]]; then
+            swww img "$first_wp" --transition-type fade --transition-fps 120 --transition-duration 0.45 >/dev/null 2>&1 || true
+        fi
+    fi
+
+    # 7. Subtle toast notification (skipped during non-interactive install)
+    if [[ "${THEME_SILENT:-0}" != "1" ]] && command -v notify-send >/dev/null 2>&1 && [[ -n "${WAYLAND_DISPLAY:-}" ]]; then
+        notify-send -a "Theme" -t 2200 "$kanji  $label" "Tema activo: $theme_name" || true
+    fi
+}
+
+action="${1:-restore}"
+case "$action" in
+    list)
+        list_themes
+        ;;
+    next)
+        apply_theme "$(pick_next_theme)"
+        ;;
+    restore)
+        apply_theme "$(get_current_theme)"
+        ;;
+    *)
+        apply_theme "$action"
+        ;;
+esac

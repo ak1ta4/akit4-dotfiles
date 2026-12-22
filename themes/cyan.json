@@ -1,0 +1,42 @@
+{
+  "name": "cyan",
+  "label": "Cyber Cyan OLED",
+  "kanji": "電",
+  "colors": {
+    "bg": "#000000",
+    "surface": "#050507",
+    "surface_alt": "#080f14",
+    "surface_hover": "#0f1c24",
+    "ink": "#edf6f9",
+    "ink_muted": "#8aa3b0",
+    "ink_dim": "#4d616b",
+    "accent": "#22d3ee",
+    "accent_soft": "#67e8f9",
+    "accent_dim": "#0e3a45",
+    "border": "#122c36",
+    "border_active": "#22d3ee",
+    "border_inactive": "#151c20",
+    "ok": "#34d399",
+    "warn": "#fbbf24",
+    "danger": "#f87171"
+  },
+  "terminal": {
+    "black": "#070b0e",
+    "red": "#f87171",
+    "green": "#34d399",
+    "yellow": "#fbbf24",
+    "blue": "#38bdf8",
+    "magenta": "#c084fc",
+    "cyan": "#22d3ee",
+    "white": "#edf6f9",
+    "bright_black": "#3b4c57",
+    "bright_red": "#fca5a5",
+    "bright_green": "#6ee7b7",
+    "bright_yellow": "#fde68a",
+    "bright_blue": "#7dd3fc",
+    "bright_magenta": "#d8b4fe",
+    "bright_cyan": "#67e8f9",
+    "bright_white": "#ffffff"
+  },
+  "wallpaper_dir": "cyan"
+}

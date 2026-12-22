@@ -1,0 +1,42 @@
+{
+  "name": "sakura",
+  "label": "Sakura OLED",
+  "kanji": "桜",
+  "colors": {
+    "bg": "#000000",
+    "surface": "#050507",
+    "surface_alt": "#0d0b10",
+    "surface_hover": "#17121a",
+    "ink": "#f2eef0",
+    "ink_muted": "#9c8f96",
+    "ink_dim": "#5c5258",
+    "accent": "#f03a65",
+    "accent_soft": "#ff9eb5",
+    "accent_dim": "#4d1223",
+    "border": "#2a1620",
+    "border_active": "#f03a65",
+    "border_inactive": "#1c171b",
+    "ok": "#4ade80",
+    "warn": "#fbbf24",
+    "danger": "#fb7185"
+  },
+  "terminal": {
+    "black": "#0a080c",
+    "red": "#f03a65",
+    "green": "#4ade80",
+    "yellow": "#f6c177",
+    "blue": "#7aa2f7",
+    "magenta": "#ff9eb5",
+    "cyan": "#67e8f9",
+    "white": "#f2eef0",
+    "bright_black": "#4a3f46",
+    "bright_red": "#ff5c82",
+    "bright_green": "#6ee7b7",
+    "bright_yellow": "#fde68a",
+    "bright_blue": "#93c5fd",
+    "bright_magenta": "#fbcfe8",
+    "bright_cyan": "#a5f3fc",
+    "bright_white": "#ffffff"
+  },
+  "wallpaper_dir": "sakura"
+}
