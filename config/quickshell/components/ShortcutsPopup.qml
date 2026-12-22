@@ -34,36 +34,36 @@ PanelWindow {
 
     readonly property var sections: [
         {
-            title: "ESENCIALES",
+            title: "ESENCIALES (DEBIAN GNOME)",
             items: [
-                { k: "Ctrl + Q / Super + Space", d: "Lanzador de apps (Rofi)" },
-                { k: "Alt + Tab",                d: "Selector visual de ventanas" },
-                { k: "Alt + Enter",              d: "Abrir terminal (Kitty)" },
+                { k: "Super + Space / Alt + F2", d: "Lanzador de apps (Rofi)" },
+                { k: "Alt + Tab / Super + Tab",  d: "Selector visual de ventanas" },
+                { k: "Ctrl + Alt + T / Super + ↵", d: "Abrir terminal (Kitty)" },
                 { k: "Super + E",                d: "Gestor de archivos" },
-                { k: "Alt + Shift + Q / Super + W", d: "Cerrar ventana activa" },
-                { k: "Super + F1 / Alt + F1",    d: "Mostrar / ocultar atajos" }
+                { k: "Alt + F4 / Super + Q",     d: "Cerrar ventana activa" },
+                { k: "Ctrl + C / Ctrl + V",      d: "Copiar / Pegar (también en Kitty)" }
             ]
         },
         {
-            title: "VENTANAS Y MONITORES",
+            title: "VENTANAS Y ESCRITORIOS",
             items: [
-                { k: "Alt + F",                  d: "Pantalla completa" },
-                { k: "Alt + Shift + Space",      d: "Flotante centrada" },
-                { k: "Alt + Flechas / HJKL",     d: "Mover foco" },
-                { k: "Alt + Shift + Flechas",    d: "Mover ventana" },
-                { k: "Super + Shift + ← / →",    d: "Enviar ventana a otro monitor" },
-                { k: "Alt + 1..4 / 5..9",        d: "Escritorios del monitor / globales" }
+                { k: "Alt + F10 / Super + F",    d: "Maximizar / Pantalla completa" },
+                { k: "Super + Shift + Space",    d: "Flotante centrada" },
+                { k: "Super + Flechas",          d: "Mover foco entre ventanas" },
+                { k: "Super + Shift + Flechas",  d: "Mover ventana (cruza monitores)" },
+                { k: "Super + 1..9 / Shift+1..9", d: "Cambiar / mover a escritorio" },
+                { k: "Ctrl + Alt + ← / →",       d: "Escritorio anterior / siguiente" }
             ]
         },
         {
             title: "SISTEMA Y OLED",
             items: [
-                { k: "Alt + Q / Super + Shift + I", d: "Panel Clanker IA (GPU/Tintero)" },
-                { k: "Ctrl + Alt + T",           d: "Cambiar tema OLED (sakura/cyan/amber)" },
-                { k: "Ctrl + Alt + W",           d: "Siguiente fondo de pantalla" },
-                { k: "Ctrl + Alt + Z",           d: "Cambiar salida de audio" },
-                { k: "Super + Shift + S",        d: "Captura de área (copia + edita)" },
-                { k: "Super + L",                d: "Bloquear pantalla" }
+                { k: "Super + Shift + I / Alt + Q", d: "Panel Clanker IA (GPU/Tintero)" },
+                { k: "Super + Shift + T",        d: "Cambiar tema OLED (sakura/cyan/amber)" },
+                { k: "Super + Shift + W",        d: "Siguiente fondo de pantalla" },
+                { k: "Super + Shift + A",        d: "Cambiar salida de audio" },
+                { k: "Print / Super + Shift + S", d: "Captura de área (copia + edita)" },
+                { k: "Super + L / Super + F1",   d: "Bloquear pantalla / Esta ayuda" }
             ]
         }
     ]

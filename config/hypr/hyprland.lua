@@ -299,76 +299,76 @@ hl.window_rule({
 })
 
 -- =============================================================================
--- Keybinds (GlazeWM / Mado Mirrored + Intuitive Desktop Ergonomics)
+-- Keybinds (Debian GNOME Ergonomics + Hyprland Multi-Monitor)
 -- Note: Hyprland 0.57 Lua uses exact XKB keysym names (lowercase for letters).
 -- =============================================================================
 
--- Applications & System
-hl.bind("ALT + Return",   hl.dsp.exec_cmd("kitty"))
+-- Applications & System (Debian GNOME standard)
+hl.bind("CTRL + ALT + t", hl.dsp.exec_cmd("kitty"))
 hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
-hl.bind("CTRL + q",       hl.dsp.exec_cmd("rofi -show drun -show-icons"))
 hl.bind("SUPER + space",  hl.dsp.exec_cmd("rofi -show drun -show-icons"))
+hl.bind("ALT + F2",       hl.dsp.exec_cmd("rofi -show drun -show-icons"))
 hl.bind("SUPER + e",      hl.dsp.exec_cmd("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
 hl.bind("SUPER + l",      hl.dsp.exec_cmd("hyprlock"))
 
--- Alt+Tab Visual Window Switcher (Rofi window tabs) + Quick Cycle
+-- Alt+Tab / Super+Tab Visual Window Switcher (Rofi window tabs)
 hl.bind("ALT + Tab",         hl.dsp.exec_cmd("rofi -show window -show-icons"))
+hl.bind("SUPER + Tab",       hl.dsp.exec_cmd("rofi -show window -show-icons"))
 hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("hyprctl dispatch cyclenext"))
 
 -- Clanker IA Panel & Shortcuts Cheatsheet (Quickshell IPC)
-hl.bind("ALT + q",           hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
 hl.bind("SUPER + SHIFT + i", hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
+hl.bind("ALT + q",           hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
 hl.bind("SUPER + F1",        hl.dsp.exec_cmd("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
-hl.bind("ALT + F1",          hl.dsp.exec_cmd("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
 
--- Window Management
-hl.bind("ALT + SHIFT + q",     hl.dsp.window.close())
-hl.bind("SUPER + w",           hl.dsp.window.close())
-hl.bind("ALT + f",             hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind("ALT + SHIFT + space", function()
+-- Window Management (Debian GNOME standard: Alt+F4 / Super+Q close, Alt+F10 / Super+F maximize)
+hl.bind("ALT + F4",              hl.dsp.window.close())
+hl.bind("SUPER + q",             hl.dsp.window.close())
+hl.bind("ALT + F10",             hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
+hl.bind("SUPER + f",             hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind("SUPER + SHIFT + space", function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     hl.dispatch(hl.dsp.window.center())
 end)
-hl.bind("ALT + t",             hl.dsp.layout("togglesplit"))
+hl.bind("SUPER + t",             hl.dsp.layout("togglesplit"))
 
--- Focus (Alt + HJKL / Arrows)
-hl.bind("ALT + h",     hl.dsp.focus({ direction = "left" }))
-hl.bind("ALT + j",     hl.dsp.focus({ direction = "down" }))
-hl.bind("ALT + k",     hl.dsp.focus({ direction = "up" }))
-hl.bind("ALT + l",     hl.dsp.focus({ direction = "right" }))
-hl.bind("ALT + Left",  hl.dsp.focus({ direction = "left" }))
-hl.bind("ALT + Down",  hl.dsp.focus({ direction = "down" }))
-hl.bind("ALT + Up",    hl.dsp.focus({ direction = "up" }))
-hl.bind("ALT + Right", hl.dsp.focus({ direction = "right" }))
+-- Focus Windows (Super + Arrows / HJKL)
+hl.bind("SUPER + Left",  hl.dsp.focus({ direction = "left" }))
+hl.bind("SUPER + Down",  hl.dsp.focus({ direction = "down" }))
+hl.bind("SUPER + Up",    hl.dsp.focus({ direction = "up" }))
+hl.bind("SUPER + Right", hl.dsp.focus({ direction = "right" }))
+hl.bind("SUPER + h",     hl.dsp.focus({ direction = "left" }))
+hl.bind("SUPER + j",     hl.dsp.focus({ direction = "down" }))
+hl.bind("SUPER + k",     hl.dsp.focus({ direction = "up" }))
 
--- Move Windows (Alt + Shift + HJKL / Arrows)
-hl.bind("ALT + SHIFT + h",     hl.dsp.window.move({ direction = "left" }))
-hl.bind("ALT + SHIFT + j",     hl.dsp.window.move({ direction = "down" }))
-hl.bind("ALT + SHIFT + k",     hl.dsp.window.move({ direction = "up" }))
-hl.bind("ALT + SHIFT + l",     hl.dsp.window.move({ direction = "right" }))
-hl.bind("ALT + SHIFT + Left",  hl.dsp.window.move({ direction = "left" }))
-hl.bind("ALT + SHIFT + Down",  hl.dsp.window.move({ direction = "down" }))
-hl.bind("ALT + SHIFT + Up",    hl.dsp.window.move({ direction = "up" }))
-hl.bind("ALT + SHIFT + Right", hl.dsp.window.move({ direction = "right" }))
+-- Move Windows (Super + Shift + Arrows / HJKL — crosses monitors naturally)
+hl.bind("SUPER + SHIFT + Left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind("SUPER + SHIFT + Down",  hl.dsp.window.move({ direction = "down" }))
+hl.bind("SUPER + SHIFT + Up",    hl.dsp.window.move({ direction = "up" }))
+hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ direction = "right" }))
+hl.bind("SUPER + SHIFT + h",     hl.dsp.window.move({ direction = "left" }))
+hl.bind("SUPER + SHIFT + j",     hl.dsp.window.move({ direction = "down" }))
+hl.bind("SUPER + SHIFT + k",     hl.dsp.window.move({ direction = "up" }))
 
--- Move Window Across Monitors (Super + Shift + Left/Right)
-hl.bind("SUPER + SHIFT + Left",  hl.dsp.window.move({ monitor = "l" }))
-hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
-
--- Workspaces (1-4 pinned per monitor via workspace-smart.sh, 5-9 global)
+-- Workspaces: Super + 1..9 (1-4 per monitor, 5-9 global) + GNOME Ctrl+Alt+Left/Right
 for i = 1, 9 do
-    hl.bind("ALT + " .. i,         hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh switch " .. i))
-    hl.bind("ALT + SHIFT + " .. i, hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh move " .. i))
+    hl.bind("SUPER + " .. i,         hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh switch " .. i))
+    hl.bind("SUPER + SHIFT + " .. i, hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh move " .. i))
 end
+hl.bind("CTRL + ALT + Left",          hl.dsp.exec_cmd("hyprctl dispatch workspace m-1"))
+hl.bind("CTRL + ALT + Right",         hl.dsp.exec_cmd("hyprctl dispatch workspace m+1"))
+hl.bind("CTRL + ALT + SHIFT + Left",  hl.dsp.exec_cmd("hyprctl dispatch movetoworkspace m-1"))
+hl.bind("CTRL + ALT + SHIFT + Right", hl.dsp.exec_cmd("hyprctl dispatch movetoworkspace m+1"))
 
--- Screenshots (grim + slurp + swappy + wl-copy)
-hl.bind("SUPER + SHIFT + s",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
-hl.bind("CTRL + SUPER + SHIFT + s", hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
+-- Screenshots (Print / Super+Shift+S)
+hl.bind("Print",             hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
+hl.bind("SUPER + SHIFT + s", hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
+hl.bind("SHIFT + Print",     hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
 
 -- Theme, Wallpaper & Audio Output
-hl.bind("CTRL + ALT + t", hl.dsp.exec_cmd(scripts .. "/theme-apply.sh next"))
-hl.bind("CTRL + ALT + w", hl.dsp.exec_cmd(scripts .. "/wallpaper-next.sh"))
-hl.bind("CTRL + ALT + z", hl.dsp.exec_cmd(scripts .. "/audio-cycle.sh"))
+hl.bind("SUPER + SHIFT + t", hl.dsp.exec_cmd(scripts .. "/theme-apply.sh next"))
+hl.bind("SUPER + SHIFT + w", hl.dsp.exec_cmd(scripts .. "/wallpaper-next.sh"))
+hl.bind("SUPER + SHIFT + a", hl.dsp.exec_cmd(scripts .. "/audio-cycle.sh"))
 
 -- Media & Volume Keys
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
@@ -378,9 +378,9 @@ hl.bind("XF86AudioPlay",        hl.dsp.exec_cmd("playerctl play-pause"),        
 hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"),                                   { locked = true })
 hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"),                               { locked = true })
 
--- Mouse Move / Resize
-hl.bind("ALT + mouse:272", hl.dsp.window.drag(),   { mouse = true })
-hl.bind("ALT + mouse:273", hl.dsp.window.resize(), { mouse = true })
+-- Mouse Move / Resize (GNOME standard: Super + Drag)
+hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
+hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 
 -- =============================================================================
 -- Autostart
