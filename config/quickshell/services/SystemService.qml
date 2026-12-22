@@ -70,7 +70,9 @@ QtObject {
     property bool audioMuted: false
     property string audioSink: "Audio"
 
-    // Per-monitor brightness & warm-filter (scalar QML props -> zero Repeater rebuild, zero dimmer flash, 120 Hz drag)
+    // Per-monitor brightness & warm-filter (hardware DDC/CI via ddcutil when available; software fallback otherwise)
+    property bool hardwareBrightness: false
+    property string lastChangedRole: "all"
     property string leftMonitorName: "DP-2"
     property string rightMonitorName: "DP-3"
     property int leftBrightness: 45
@@ -183,6 +185,9 @@ QtObject {
         if (!data || data.trim().length === 0) return;
         try {
             const obj = JSON.parse(data);
+            if (obj.hardware !== undefined) {
+                svc.hardwareBrightness = !!obj.hardware;
+            }
             if (Array.isArray(obj.monitors)) {
                 for (let i = 0; i < obj.monitors.length; i++) {
                     const m = obj.monitors[i];
@@ -472,7 +477,7 @@ QtObject {
     }
 
     property Timer _displaySaveTimer: Timer {
-        interval: 400
+        interval: 250
         running: false
         repeat: false
         onTriggered: {
@@ -482,8 +487,9 @@ QtObject {
                 right:   { brightness: svc.rightBrightness,   warmth: svc.rightWarmth }
             };
             _brightActionProc.running = false;
-            _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", "save", JSON.stringify(payload)];
+            _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", "save", JSON.stringify(payload), svc.lastChangedRole];
             _brightActionProc.running = true;
+            svc.lastChangedRole = "all";
         }
     }
 
@@ -492,6 +498,7 @@ QtObject {
             const delta = verb === "up" ? 5 : -5;
             svc.leftBrightness = Math.max(15, Math.min(100, svc.leftBrightness + delta));
             svc.rightBrightness = Math.max(15, Math.min(100, svc.rightBrightness + delta));
+            svc.lastChangedRole = "all";
             _displaySaveTimer.restart();
             return;
         }
@@ -513,6 +520,7 @@ QtObject {
             svc.primaryBrightness = b;
             svc.primaryWarmth = w;
         }
+        svc.lastChangedRole = String(role);
         _displaySaveTimer.restart();
     }
 
@@ -523,6 +531,7 @@ QtObject {
         svc.primaryWarmth = 0;
         svc.rightBrightness = 100;
         svc.rightWarmth = 0;
+        svc.lastChangedRole = "all";
         _displaySaveTimer.restart();
     }
 
