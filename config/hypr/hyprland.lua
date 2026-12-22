@@ -314,6 +314,12 @@ local function run(cmd)
     end
 end
 
+local function dsp(d)
+    return function()
+        hl.dispatch(d)
+    end
+end
+
 local rofi_primary = "sh -c 'if pkill -x rofi 2>/dev/null; then exit 0; fi; mon=$(cat \"" .. cachy_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
 
 -- Applications & System (Debian GNOME standard)
@@ -344,32 +350,32 @@ hl.bind("ALT + q",           run(scripts .. "/clanker-toggle.sh"))
 hl.bind("SUPER + F1",        run("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
 
 -- Window Management
-hl.bind("ALT + F4",              hl.dsp.window.close())
-hl.bind("SUPER + q",             hl.dsp.window.close())
-hl.bind("ALT + F10",             hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-hl.bind("SUPER + f",             hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind("ALT + F4",              dsp(hl.dsp.window.close()))
+hl.bind("SUPER + q",             dsp(hl.dsp.window.close()))
+hl.bind("ALT + F10",             dsp(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })))
+hl.bind("SUPER + f",             dsp(hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })))
 hl.bind("SUPER + SHIFT + space", function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     hl.dispatch(hl.dsp.window.center())
 end)
-hl.bind("SUPER + t",             hl.dsp.layout("togglesplit"))
+hl.bind("SUPER + t",             dsp(hl.dsp.layout("togglesplit")))
 
 -- Resize Active Window (Super + Arrows, repeatable while held)
-hl.bind("SUPER + Left",  hl.dsp.window.resize({ x = -40, y = 0,   relative = true }), { repeating = true })
-hl.bind("SUPER + Right", hl.dsp.window.resize({ x = 40,  y = 0,   relative = true }), { repeating = true })
-hl.bind("SUPER + Up",    hl.dsp.window.resize({ x = 0,   y = -40, relative = true }), { repeating = true })
-hl.bind("SUPER + Down",  hl.dsp.window.resize({ x = 0,   y = 40,  relative = true }), { repeating = true })
+hl.bind("SUPER + Left",  dsp(hl.dsp.window.resize({ x = -50, y = 0,   relative = true })), { repeating = true })
+hl.bind("SUPER + Right", dsp(hl.dsp.window.resize({ x = 50,  y = 0,   relative = true })), { repeating = true })
+hl.bind("SUPER + Up",    dsp(hl.dsp.window.resize({ x = 0,   y = -50, relative = true })), { repeating = true })
+hl.bind("SUPER + Down",  dsp(hl.dsp.window.resize({ x = 0,   y = 50,  relative = true })), { repeating = true })
 
 -- Focus Windows (Super + HJKL)
-hl.bind("SUPER + h",     hl.dsp.focus({ direction = "left" }))
-hl.bind("SUPER + j",     hl.dsp.focus({ direction = "down" }))
-hl.bind("SUPER + k",     hl.dsp.focus({ direction = "up" }))
+hl.bind("SUPER + h",     dsp(hl.dsp.focus({ direction = "left" })))
+hl.bind("SUPER + j",     dsp(hl.dsp.focus({ direction = "down" })))
+hl.bind("SUPER + k",     dsp(hl.dsp.focus({ direction = "up" })))
 
--- Move Window Between Monitors (Super+Shift+Left/Right + Direct Monitor 1/2/3 via physical keycodes)
-hl.bind("SUPER + SHIFT + Left",  hl.dsp.window.move({ monitor = "l" }))
-hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
-hl.bind("SUPER + SHIFT + Up",    hl.dsp.window.move({ direction = "up" }))
-hl.bind("SUPER + SHIFT + Down",  hl.dsp.window.move({ direction = "down" }))
+-- Move / Swap Window Within Monitor (and across monitor edges): Super + Shift + Arrows
+hl.bind("SUPER + SHIFT + Left",  dsp(hl.dsp.window.move({ direction = "left" })))
+hl.bind("SUPER + SHIFT + Right", dsp(hl.dsp.window.move({ direction = "right" })))
+hl.bind("SUPER + SHIFT + Up",    dsp(hl.dsp.window.move({ direction = "up" })))
+hl.bind("SUPER + SHIFT + Down",  dsp(hl.dsp.window.move({ direction = "down" })))
 
 -- Direct Monitor Jump & Send (code:10/11/12 = physical keys 1/2/3, immune to Spanish Shift symbols)
 -- 1 = Left LG, 2 = Center ASUS 4K, 3 = Right AOC
@@ -380,14 +386,14 @@ for m, kc in ipairs(monitor_keycodes) do
 end
 
 -- Workspaces (GNOME primary-display workspaces 1-4: stays on current monitor, never leaks to side displays L/R)
-hl.bind("SUPER + ALT + Left",          hl.dsp.focus({ workspace = "m-1" }))
-hl.bind("SUPER + ALT + Right",         hl.dsp.focus({ workspace = "m+1" }))
-hl.bind("SUPER + ALT + SHIFT + Left",  hl.dsp.window.move({ workspace = "m-1" }))
-hl.bind("SUPER + ALT + SHIFT + Right", hl.dsp.window.move({ workspace = "m+1" }))
-hl.bind("SUPER + Page_Up",             hl.dsp.focus({ workspace = "m-1" }))
-hl.bind("SUPER + Page_Down",           hl.dsp.focus({ workspace = "m+1" }))
-hl.bind("SUPER + SHIFT + Page_Up",     hl.dsp.window.move({ workspace = "m-1" }))
-hl.bind("SUPER + SHIFT + Page_Down",   hl.dsp.window.move({ workspace = "m+1" }))
+hl.bind("SUPER + ALT + Left",          dsp(hl.dsp.focus({ workspace = "m-1" })))
+hl.bind("SUPER + ALT + Right",         dsp(hl.dsp.focus({ workspace = "m+1" })))
+hl.bind("SUPER + ALT + SHIFT + Left",  dsp(hl.dsp.window.move({ workspace = "m-1" })))
+hl.bind("SUPER + ALT + SHIFT + Right", dsp(hl.dsp.window.move({ workspace = "m+1" })))
+hl.bind("SUPER + Page_Up",             dsp(hl.dsp.focus({ workspace = "m-1" })))
+hl.bind("SUPER + Page_Down",           dsp(hl.dsp.focus({ workspace = "m+1" })))
+hl.bind("SUPER + SHIFT + Page_Up",     dsp(hl.dsp.window.move({ workspace = "m-1" })))
+hl.bind("SUPER + SHIFT + Page_Down",   dsp(hl.dsp.window.move({ workspace = "m+1" })))
 
 -- Screenshots (Print / Super+Shift+S)
 hl.bind("Print",             run(scripts .. "/screenshot.sh area"))
