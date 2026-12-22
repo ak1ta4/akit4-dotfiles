@@ -401,6 +401,55 @@ PanelWindow {
                     }
                 }
 
+                // Secondary Monitors Brightness Pill (scroll = ±5%, click = toggle 30% / 100%)
+                Rectangle {
+                    id: brightPill
+                    implicitWidth: brightRow.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: 10
+                    color: brightMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    border.width: 1
+                    border.color: brightMouse.containsMouse ? Theme.borderActive : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: brightRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Text {
+                            text: SystemService.secBrightness <= 40 ? "󰃞" : (SystemService.secBrightness <= 75 ? "󰃟" : "󰃠")
+                            color: Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                        }
+
+                        Text {
+                            text: SystemService.secBrightness + "%"
+                            color: Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        id: brightMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: SystemService.brightnessCommand("toggle")
+                        onWheel: wheel => {
+                            if (wheel.angleDelta.y > 0) {
+                                SystemService.brightnessCommand("up");
+                            } else if (wheel.angleDelta.y < 0) {
+                                SystemService.brightnessCommand("down");
+                            }
+                        }
+                    }
+                }
+
                 // Audio Pill (scroll = volume, left click = mute, right click = cycle output sink)
                 Rectangle {
                     id: audioPill

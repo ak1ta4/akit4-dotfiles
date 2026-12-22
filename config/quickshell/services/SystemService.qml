@@ -59,6 +59,9 @@ QtObject {
     property bool audioMuted: false
     property string audioSink: "Audio"
 
+    // Secondary monitors brightness (scripts/clanker-brightness.sh)
+    property int secBrightness: 45
+
     // Network (scripts/clanker-net.sh)
     property bool netOnline: false
     property string netKind: "none"
@@ -103,6 +106,16 @@ QtObject {
             svc.tinteroModel = String(obj.model || "Not configured");
             svc.tinteroModelExists = !!obj.model_exists;
             svc.tinteroPort = String(obj.port || "8085");
+        } catch (e) {}
+    }
+
+    function applyBrightnessJson(data) {
+        if (!data || data.trim().length === 0) return;
+        try {
+            const obj = JSON.parse(data);
+            if (obj.pct !== undefined && obj.pct !== null) {
+                svc.secBrightness = Number(obj.pct);
+            }
         } catch (e) {}
     }
 
@@ -230,6 +243,22 @@ QtObject {
         }
     }
 
+    property Process _brightProc: Process {
+        command: [svc.binDir + "/clanker-brightness.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => svc.applyBrightnessJson(data)
+        }
+    }
+
+    property Process _brightActionProc: Process {
+        command: [svc.binDir + "/clanker-brightness.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => svc.applyBrightnessJson(data)
+        }
+    }
+
     property Process _netProc: Process {
         command: [svc.binDir + "/clanker-net.sh"]
         running: false
@@ -300,6 +329,12 @@ QtObject {
         _audioActionProc.running = true;
     }
 
+    function brightnessCommand(verb) {
+        _brightActionProc.running = false;
+        _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", verb];
+        _brightActionProc.running = true;
+    }
+
     function runPowerAction(cmdList) {
         _powerProc.running = false;
         _powerProc.command = cmdList;
@@ -361,6 +396,7 @@ QtObject {
         refreshQuota(false);
         refreshHomelab(false);
         _audioProc.running = true;
+        _brightProc.running = true;
         _netProc.running = true;
     }
 }

@@ -90,6 +90,7 @@ optional_pkgs=(
     thunar
     thunar-archive-plugin
     gvfs
+    github-cli
 )
 
 install_pkgs_resilient "${optional_pkgs[@]}"

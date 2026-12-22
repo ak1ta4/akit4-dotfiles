@@ -87,6 +87,7 @@ helper_scripts=(
     clanker-homelab.sh
     clanker-quota.sh
     clanker-audio.sh
+    clanker-brightness.sh
     clanker-net.sh
 )
 
