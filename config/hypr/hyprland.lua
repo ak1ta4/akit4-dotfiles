@@ -300,26 +300,33 @@ hl.window_rule({
 
 -- =============================================================================
 -- Keybinds (Debian GNOME Ergonomics + Hyprland Multi-Monitor)
--- Note: Hyprland 0.57 Lua uses exact XKB keysym names (lowercase for letters).
+-- Note: Hyprland 0.57.2 Lua hl.dsp.exec_cmd() is a no-op; use hl.exec_cmd()
+-- inside a Lua callback so every command bind executes reliably.
 -- =============================================================================
 
+local function run(cmd)
+    return function()
+        hl.exec_cmd(cmd)
+    end
+end
+
 -- Applications & System (Debian GNOME standard)
-hl.bind("CTRL + ALT + t", hl.dsp.exec_cmd("kitty"))
-hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
-hl.bind("SUPER + space",  hl.dsp.exec_cmd("rofi -show drun -show-icons"))
-hl.bind("ALT + F2",       hl.dsp.exec_cmd("rofi -show drun -show-icons"))
-hl.bind("SUPER + e",      hl.dsp.exec_cmd("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
-hl.bind("SUPER + l",      hl.dsp.exec_cmd("hyprlock"))
+hl.bind("CTRL + ALT + t", run("kitty"))
+hl.bind("SUPER + Return", run("kitty"))
+hl.bind("SUPER + space",  run("rofi -show drun -show-icons"))
+hl.bind("ALT + F2",       run("rofi -show drun -show-icons"))
+hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
+hl.bind("SUPER + l",      run("hyprlock"))
 
 -- Alt+Tab / Super+Tab Visual Window Switcher (Rofi window tabs)
-hl.bind("ALT + Tab",         hl.dsp.exec_cmd("rofi -show window -show-icons"))
-hl.bind("SUPER + Tab",       hl.dsp.exec_cmd("rofi -show window -show-icons"))
-hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("hyprctl dispatch cyclenext"))
+hl.bind("ALT + Tab",         run("rofi -show window -show-icons"))
+hl.bind("SUPER + Tab",       run("rofi -show window -show-icons"))
+hl.bind("ALT + SHIFT + Tab", run("hyprctl dispatch cyclenext"))
 
 -- Clanker IA Panel & Shortcuts Cheatsheet (Quickshell IPC)
-hl.bind("SUPER + SHIFT + i", hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
-hl.bind("ALT + q",           hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
-hl.bind("SUPER + F1",        hl.dsp.exec_cmd("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
+hl.bind("SUPER + SHIFT + i", run(scripts .. "/clanker-toggle.sh"))
+hl.bind("ALT + q",           run(scripts .. "/clanker-toggle.sh"))
+hl.bind("SUPER + F1",        run("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
 
 -- Window Management (Debian GNOME standard: Alt+F4 / Super+Q close, Alt+F10 / Super+F maximize)
 hl.bind("ALT + F4",              hl.dsp.window.close())
@@ -352,31 +359,31 @@ hl.bind("SUPER + SHIFT + k",     hl.dsp.window.move({ direction = "up" }))
 
 -- Workspaces: Super + 1..9 (1-4 per monitor, 5-9 global) + GNOME Ctrl+Alt+Left/Right
 for i = 1, 9 do
-    hl.bind("SUPER + " .. i,         hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh switch " .. i))
-    hl.bind("SUPER + SHIFT + " .. i, hl.dsp.exec_cmd(scripts .. "/workspace-smart.sh move " .. i))
+    hl.bind("SUPER + " .. i,         run(scripts .. "/workspace-smart.sh switch " .. i))
+    hl.bind("SUPER + SHIFT + " .. i, run(scripts .. "/workspace-smart.sh move " .. i))
 end
-hl.bind("CTRL + ALT + Left",          hl.dsp.exec_cmd("hyprctl dispatch workspace m-1"))
-hl.bind("CTRL + ALT + Right",         hl.dsp.exec_cmd("hyprctl dispatch workspace m+1"))
-hl.bind("CTRL + ALT + SHIFT + Left",  hl.dsp.exec_cmd("hyprctl dispatch movetoworkspace m-1"))
-hl.bind("CTRL + ALT + SHIFT + Right", hl.dsp.exec_cmd("hyprctl dispatch movetoworkspace m+1"))
+hl.bind("CTRL + ALT + Left",          run("hyprctl dispatch workspace m-1"))
+hl.bind("CTRL + ALT + Right",         run("hyprctl dispatch workspace m+1"))
+hl.bind("CTRL + ALT + SHIFT + Left",  run("hyprctl dispatch movetoworkspace m-1"))
+hl.bind("CTRL + ALT + SHIFT + Right", run("hyprctl dispatch movetoworkspace m+1"))
 
 -- Screenshots (Print / Super+Shift+S)
-hl.bind("Print",             hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
-hl.bind("SUPER + SHIFT + s", hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
-hl.bind("SHIFT + Print",     hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
+hl.bind("Print",             run(scripts .. "/screenshot.sh area"))
+hl.bind("SUPER + SHIFT + s", run(scripts .. "/screenshot.sh area"))
+hl.bind("SHIFT + Print",     run(scripts .. "/screenshot.sh full"))
 
 -- Theme, Wallpaper & Audio Output
-hl.bind("SUPER + SHIFT + t", hl.dsp.exec_cmd(scripts .. "/theme-apply.sh next"))
-hl.bind("SUPER + SHIFT + w", hl.dsp.exec_cmd(scripts .. "/wallpaper-next.sh"))
-hl.bind("SUPER + SHIFT + a", hl.dsp.exec_cmd(scripts .. "/audio-cycle.sh"))
+hl.bind("SUPER + SHIFT + t", run(scripts .. "/theme-apply.sh next"))
+hl.bind("SUPER + SHIFT + w", run(scripts .. "/wallpaper-next.sh"))
+hl.bind("SUPER + SHIFT + a", run(scripts .. "/audio-cycle.sh"))
 
 -- Media & Volume Keys
-hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
-hl.bind("XF86AudioLowerVolume", hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),        { locked = true, repeating = true })
-hl.bind("XF86AudioMute",        hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { locked = true })
-hl.bind("XF86AudioPlay",        hl.dsp.exec_cmd("playerctl play-pause"),                             { locked = true })
-hl.bind("XF86AudioNext",        hl.dsp.exec_cmd("playerctl next"),                                   { locked = true })
-hl.bind("XF86AudioPrev",        hl.dsp.exec_cmd("playerctl previous"),                               { locked = true })
+hl.bind("XF86AudioRaiseVolume", run("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
+hl.bind("XF86AudioLowerVolume", run("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),        { locked = true, repeating = true })
+hl.bind("XF86AudioMute",        run("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),       { locked = true })
+hl.bind("XF86AudioPlay",        run("playerctl play-pause"),                             { locked = true })
+hl.bind("XF86AudioNext",        run("playerctl next"),                                   { locked = true })
+hl.bind("XF86AudioPrev",        run("playerctl previous"),                               { locked = true })
 
 -- Mouse Move / Resize (GNOME standard: Super + Drag)
 hl.bind("SUPER + mouse:272", hl.dsp.window.drag(),   { mouse = true })
