@@ -232,14 +232,6 @@ hl.animation({ leaf = "layersOut",        enabled = true,  speed = 2.0, bezier =
 -- =============================================================================
 
 hl.window_rule({
-    name = "kitty-gnome-terminal",
-    match = { class = "^(kitty)$" },
-    float = true,
-    size = "1080 680",
-    center = true,
-})
-
-hl.window_rule({
     name = "pavucontrol-popup",
     match = { class = "^(pavucontrol|org\\.pulseaudio\\.pavucontrol)$" },
     float = true,
@@ -351,30 +343,29 @@ hl.bind("SUPER + SHIFT + i", run(scripts .. "/clanker-toggle.sh"))
 hl.bind("ALT + q",           run(scripts .. "/clanker-toggle.sh"))
 hl.bind("SUPER + F1",        run("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
 
--- Window Management (Pure Debian GNOME standard)
+-- Window Management
 hl.bind("ALT + F4",              hl.dsp.window.close())
 hl.bind("SUPER + q",             hl.dsp.window.close())
 hl.bind("ALT + F10",             hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
-hl.bind("SUPER + Up",            hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 hl.bind("SUPER + f",             hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind("SUPER + Down",          function()
-    hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
-    hl.dispatch(hl.dsp.window.center())
-end)
 hl.bind("SUPER + SHIFT + space", function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     hl.dispatch(hl.dsp.window.center())
 end)
 hl.bind("SUPER + t",             hl.dsp.layout("togglesplit"))
 
--- Focus Windows (Super + Left/Right or HJKL)
-hl.bind("SUPER + Left",  hl.dsp.focus({ direction = "left" }))
-hl.bind("SUPER + Right", hl.dsp.focus({ direction = "right" }))
+-- Resize Active Window (Super + Arrows, repeatable while held)
+hl.bind("SUPER + Left",  hl.dsp.window.resize({ x = -40, y = 0,   relative = true }), { repeating = true })
+hl.bind("SUPER + Right", hl.dsp.window.resize({ x = 40,  y = 0,   relative = true }), { repeating = true })
+hl.bind("SUPER + Up",    hl.dsp.window.resize({ x = 0,   y = -40, relative = true }), { repeating = true })
+hl.bind("SUPER + Down",  hl.dsp.window.resize({ x = 0,   y = 40,  relative = true }), { repeating = true })
+
+-- Focus Windows (Super + HJKL)
 hl.bind("SUPER + h",     hl.dsp.focus({ direction = "left" }))
 hl.bind("SUPER + j",     hl.dsp.focus({ direction = "down" }))
 hl.bind("SUPER + k",     hl.dsp.focus({ direction = "up" }))
 
--- Move Window Between Monitors (GNOME: Super+Shift+Left/Right + Direct Monitor 1/2/3 via physical keycodes)
+-- Move Window Between Monitors (Super+Shift+Left/Right + Direct Monitor 1/2/3 via physical keycodes)
 hl.bind("SUPER + SHIFT + Left",  hl.dsp.window.move({ monitor = "l" }))
 hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
 hl.bind("SUPER + SHIFT + Up",    hl.dsp.window.move({ direction = "up" }))
@@ -388,15 +379,15 @@ for m, kc in ipairs(monitor_keycodes) do
     hl.bind("SUPER + SHIFT + " .. kc, run(scripts .. "/monitor-focus.sh move " .. m))
 end
 
--- Workspaces (Pure GNOME: Ctrl+Alt+Left/Right & Super+PageUp/PageDown using native 0.57 Lua dispatchers)
-hl.bind("CTRL + ALT + Left",          hl.dsp.focus({ workspace = "r-1" }))
-hl.bind("CTRL + ALT + Right",         hl.dsp.focus({ workspace = "r+1" }))
-hl.bind("CTRL + ALT + SHIFT + Left",  hl.dsp.window.move({ workspace = "r-1" }))
-hl.bind("CTRL + ALT + SHIFT + Right", hl.dsp.window.move({ workspace = "r+1" }))
-hl.bind("SUPER + Page_Up",            hl.dsp.focus({ workspace = "r-1" }))
-hl.bind("SUPER + Page_Down",          hl.dsp.focus({ workspace = "r+1" }))
-hl.bind("SUPER + SHIFT + Page_Up",    hl.dsp.window.move({ workspace = "r-1" }))
-hl.bind("SUPER + SHIFT + Page_Down",  hl.dsp.window.move({ workspace = "r+1" }))
+-- Workspaces (Super+Alt+Left/Right & Super+PageUp/PageDown using native 0.57 Lua dispatchers)
+hl.bind("SUPER + ALT + Left",          hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("SUPER + ALT + Right",         hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("SUPER + ALT + SHIFT + Left",  hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind("SUPER + ALT + SHIFT + Right", hl.dsp.window.move({ workspace = "r+1" }))
+hl.bind("SUPER + Page_Up",             hl.dsp.focus({ workspace = "r-1" }))
+hl.bind("SUPER + Page_Down",           hl.dsp.focus({ workspace = "r+1" }))
+hl.bind("SUPER + SHIFT + Page_Up",     hl.dsp.window.move({ workspace = "r-1" }))
+hl.bind("SUPER + SHIFT + Page_Down",   hl.dsp.window.move({ workspace = "r+1" }))
 
 -- Screenshots (Print / Super+Shift+S)
 hl.bind("Print",             run(scripts .. "/screenshot.sh area"))
