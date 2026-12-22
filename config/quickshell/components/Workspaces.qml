@@ -8,6 +8,7 @@ RowLayout {
     id: wsRoot
     spacing: 5
 
+    readonly property var kanjiLabels: ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
     readonly property int activeId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 
     function isOccupied(wsId) {
@@ -53,10 +54,10 @@ RowLayout {
                 spacing: 4
 
                 Text {
-                    text: String(modelData)
+                    text: wsRoot.kanjiLabels[modelData - 1] || String(modelData)
                     color: pill.isActive ? Theme.bg : (pill.occupied ? Theme.ink : Theme.inkDim)
-                    font.family: Theme.fontMono
-                    font.pixelSize: 11
+                    font.family: Theme.fontCjk
+                    font.pixelSize: 12
                     font.bold: pill.isActive || pill.occupied
 
                     Behavior on color {
