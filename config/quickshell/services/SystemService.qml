@@ -35,9 +35,12 @@ QtObject {
     property string tinteroService: "tintero.service"
     property string tinteroModel: "Not configured"
     property bool tinteroModelExists: false
-    property string tinteroPort: "8085"
+    property string tinteroPort: "8080"
+    property string tinteroGenTps: "0.0"
+    property string tinteroPromptTps: "0.0"
+    property bool tinteroBusy: false
 
-    // AI Quota (scripts/clanker-quota.sh)
+    // AI Quota (scripts/clanker-quota.sh — Antigravity agy)
     property bool quotaConfigured: false
     property bool quotaOk: false
     property string quotaProvider: "AI Quota"
@@ -46,12 +49,19 @@ QtObject {
     property int quota5hPct: -1
     property int quotaWeeklyPct: -1
 
-    // Homelab snapshot (scripts/clanker-homelab.sh)
-    property bool homelabConfigured: false
-    property bool homelabOnline: false
-    property string homelabStatus: "Not configured"
-    property string homelabSummary: "Set HOMELAB_SSH_TARGET in local.conf"
-    property string homelabUpdated: ""
+    // OpenCode Go Quota (scripts/clanker-opencode.sh)
+    property bool opencodeConfigured: false
+    property bool opencodeOk: false
+    property string opencodeSummary: "Añade OPENCODE_GO_API_KEY en local.conf"
+    property int opencode5hPct: -1
+    property int opencode7dPct: -1
+    property int opencode30dPct: -1
+
+    // Mado-style Reminders & Media (Center Island Hub)
+    property var reminders: []
+    property int pendingReminders: 0
+    property string mediaTitle: ""
+    property bool mediaPlaying: false
 
     // Audio (scripts/clanker-audio.sh)
     property bool audioAvailable: false
@@ -105,7 +115,25 @@ QtObject {
             svc.tinteroService = String(obj.service || "tintero.service");
             svc.tinteroModel = String(obj.model || "Not configured");
             svc.tinteroModelExists = !!obj.model_exists;
-            svc.tinteroPort = String(obj.port || "8085");
+            svc.tinteroPort = String(obj.port || "8080");
+            svc.tinteroGenTps = String(obj.gen_tps || "0.0");
+            svc.tinteroPromptTps = String(obj.prompt_tps || "0.0");
+            svc.tinteroBusy = !!obj.busy;
+        } catch (e) {}
+    }
+
+    function applyRemindersJson(data) {
+        if (!data || data.trim().length === 0) return;
+        try {
+            const arr = JSON.parse(data);
+            if (Array.isArray(arr)) {
+                svc.reminders = arr;
+                let pending = 0;
+                for (let i = 0; i < arr.length; i++) {
+                    if (!arr[i].done) pending++;
+                }
+                svc.pendingReminders = pending;
+            }
         } catch (e) {}
     }
 
@@ -209,20 +237,55 @@ QtObject {
         }
     }
 
-    property Process _homelabProc: Process {
-        command: [svc.binDir + "/clanker-homelab.sh"]
+    property Process _opencodeProc: Process {
+        command: [svc.binDir + "/clanker-opencode.sh"]
         running: false
         stdout: SplitParser {
             onRead: data => {
                 if (!data || data.trim().length === 0) return;
                 try {
                     const obj = JSON.parse(data);
-                    svc.homelabConfigured = !!obj.configured;
-                    svc.homelabOnline = !!obj.online;
-                    svc.homelabStatus = String(obj.status || "Not configured");
-                    svc.homelabSummary = String(obj.summary || "");
-                    svc.homelabUpdated = String(obj.updated || "");
+                    svc.opencodeConfigured = !!obj.configured;
+                    svc.opencodeOk = !!obj.ok;
+                    svc.opencodeSummary = String(obj.summary || "");
+                    svc.opencode5hPct = (obj.pct_5h !== undefined && obj.pct_5h !== null) ? Number(obj.pct_5h) : -1;
+                    svc.opencode7dPct = (obj.pct_7d !== undefined && obj.pct_7d !== null) ? Number(obj.pct_7d) : -1;
+                    svc.opencode30dPct = (obj.pct_30d !== undefined && obj.pct_30d !== null) ? Number(obj.pct_30d) : -1;
                 } catch (e) {}
+            }
+        }
+    }
+
+    property Process _remindersProc: Process {
+        command: [svc.binDir + "/clanker-reminders.sh", "list"]
+        running: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => svc.applyRemindersJson(data)
+        }
+    }
+
+    property Process _remindersActionProc: Process {
+        command: [svc.binDir + "/clanker-reminders.sh", "list"]
+        running: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => svc.applyRemindersJson(data)
+        }
+    }
+
+    property Process _mediaProc: Process {
+        command: ["sh", "-c", "status=$(playerctl status 2>/dev/null || echo Stopped); title=$(playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null || playerctl metadata title 2>/dev/null || true); printf '%s|%s\n' \"$status\" \"$title\""]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data) return;
+                const idx = data.indexOf("|");
+                if (idx === -1) return;
+                const st = data.slice(0, idx).trim();
+                const tt = data.slice(idx + 1).trim().replace(/^-\s*/, "").replace(/\s*-$/, "");
+                svc.mediaPlaying = (st === "Playing");
+                svc.mediaTitle = (st === "Playing" || st === "Paused") ? tt : "";
             }
         }
     }
@@ -298,13 +361,30 @@ QtObject {
         if (!_tinteroActionProc.running) _tinteroActionProc.running = true;
     }
 
-    function refreshHomelab(force) {
-        if (!_homelabProc.running) {
-            _homelabProc.command = force
-                ? [svc.binDir + "/clanker-homelab.sh", "--force"]
-                : [svc.binDir + "/clanker-homelab.sh"];
-            _homelabProc.running = true;
+    function refreshOpencode(force) {
+        if (!_opencodeProc.running) {
+            _opencodeProc.command = force
+                ? [svc.binDir + "/clanker-opencode.sh", "--force"]
+                : [svc.binDir + "/clanker-opencode.sh"];
+            _opencodeProc.running = true;
         }
+    }
+
+    function refreshReminders() {
+        if (!_remindersProc.running) _remindersProc.running = true;
+    }
+
+    function reminderAction(verb, arg) {
+        _remindersActionProc.running = false;
+        _remindersActionProc.command = arg !== undefined && arg !== ""
+            ? [svc.binDir + "/clanker-reminders.sh", verb, String(arg)]
+            : [svc.binDir + "/clanker-reminders.sh", verb];
+        _remindersActionProc.running = true;
+    }
+
+    function mediaCommand(verb) {
+        Quickshell.execDetached(["playerctl", verb]);
+        if (!_mediaProc.running) _mediaProc.running = true;
     }
 
     function refreshQuota(force) {
@@ -320,7 +400,7 @@ QtObject {
         refreshGpu();
         refreshTintero();
         refreshQuota(!!force);
-        refreshHomelab(!!force);
+        refreshOpencode(!!force);
     }
 
     function audioCommand(verb) {
@@ -363,12 +443,13 @@ QtObject {
         onTriggered: {
             svc.refreshGpu();
             if (!_audioProc.running) _audioProc.running = true;
+            if (!_mediaProc.running) _mediaProc.running = true;
             svc.refreshActiveWindow();
         }
     }
 
     property Timer _mediumTimer: Timer {
-        interval: 8000
+        interval: 6000
         running: true
         repeat: true
         onTriggered: {
@@ -383,7 +464,7 @@ QtObject {
         running: true
         repeat: true
         onTriggered: {
-            svc.refreshHomelab(false);
+            svc.refreshOpencode(false);
             svc.refreshQuota(false);
         }
     }
@@ -394,9 +475,11 @@ QtObject {
         refreshGpu();
         refreshTintero();
         refreshQuota(false);
-        refreshHomelab(false);
+        refreshOpencode(false);
+        refreshReminders();
         _audioProc.running = true;
         _brightProc.running = true;
+        _mediaProc.running = true;
         _netProc.running = true;
     }
 }

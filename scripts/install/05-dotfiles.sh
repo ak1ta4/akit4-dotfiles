@@ -84,7 +84,8 @@ helper_scripts=(
     clanker-toggle.sh
     clanker-gpu.sh
     clanker-tintero.sh
-    clanker-homelab.sh
+    clanker-opencode.sh
+    clanker-reminders.sh
     clanker-quota.sh
     clanker-audio.sh
     clanker-brightness.sh

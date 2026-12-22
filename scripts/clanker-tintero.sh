@@ -66,6 +66,24 @@ fi
 
 [[ "$state" == "active" ]] && active="true"
 
+# Read live generation & prefill tok/s passively from llama-server /metrics (when active)
+gen_tps="0.0"
+prompt_tps="0.0"
+busy="false"
+port="${TINTERO_PORT:-8080}"
+
+if [[ "$active" == "true" ]] && command -v curl >/dev/null 2>&1; then
+    metrics="$(curl -fsS --max-time 0.6 "http://127.0.0.1:${port}/metrics" 2>/dev/null || true)"
+    if [[ -n "$metrics" ]]; then
+        gen_tps="$(awk '/^llamacpp:predicted_tokens_seconds / { printf "%.1f", $2; exit }' <<< "$metrics")"
+        prompt_tps="$(awk '/^llamacpp:prompt_tokens_seconds / { printf "%.1f", $2; exit }' <<< "$metrics")"
+        req_proc="$(awk '/^llamacpp:requests_processing / { printf "%d", $2; exit }' <<< "$metrics")"
+        [[ -z "$gen_tps" ]] && gen_tps="0.0"
+        [[ -z "$prompt_tps" ]] && prompt_tps="0.0"
+        (( ${req_proc:-0} > 0 )) && busy="true"
+    fi
+fi
+
 if command -v jq >/dev/null 2>&1; then
     jq -nc \
         --argjson installed "$unit_exists" \
@@ -74,9 +92,12 @@ if command -v jq >/dev/null 2>&1; then
         --arg service "$service" \
         --arg model "$model_name" \
         --argjson model_exists "$model_exists" \
-        --arg port "${TINTERO_PORT:-8085}" \
-        '{installed:$installed, active:$active, state:$state, service:$service, model:$model, model_exists:$model_exists, port:$port}'
+        --arg port "$port" \
+        --arg gen_tps "$gen_tps" \
+        --arg prompt_tps "$prompt_tps" \
+        --argjson busy "$busy" \
+        '{installed:$installed, active:$active, state:$state, service:$service, model:$model, model_exists:$model_exists, port:$port, gen_tps:$gen_tps, prompt_tps:$prompt_tps, busy:$busy}'
 else
-    printf '{"installed":%s,"active":%s,"state":"%s","service":"%s","model":"%s","model_exists":%s,"port":"%s"}\n' \
-        "$unit_exists" "$active" "$state" "$service" "$model_name" "$model_exists" "${TINTERO_PORT:-8085}"
+    printf '{"installed":%s,"active":%s,"state":"%s","service":"%s","model":"%s","model_exists":%s,"port":"%s","gen_tps":"%s","prompt_tps":"%s","busy":%s}\n' \
+        "$unit_exists" "$active" "$state" "$service" "$model_name" "$model_exists" "$port" "$gen_tps" "$prompt_tps" "$busy"
 fi

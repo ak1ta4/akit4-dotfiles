@@ -38,15 +38,9 @@ AI_QUOTA_CMD=""
 AI_QUOTA_URL=""
 AI_QUOTA_CACHE_TTL="120"
 
-# --- Optional Homelab snapshot reader (SSH) ---
-# Leave HOMELAB_SSH_TARGET empty to show "Not configured" in the Clanker IA panel.
-# Example: HOMELAB_SSH_TARGET="user@homelab.example.internal" (or an SSH Host alias from ~/.ssh/config)
-HOMELAB_SSH_TARGET=""
-# Remote command that outputs a single-line JSON or short status summary
-# Example: "cat /var/local/homelab-snapshot.json"
-HOMELAB_SNAPSHOT_CMD=""
-HOMELAB_SSH_TIMEOUT="4"
-HOMELAB_CACHE_TTL="60"
+# --- OpenCode Go Quota (optional; also auto-detected from OpenCode auth.json) ---
+OPENCODE_GO_API_KEY=""
+OPENCODE_CACHE_TTL="180"
 
 # --- Screenshots ---
 SCREENSHOT_DIR="$HOME/Pictures/Screenshots"

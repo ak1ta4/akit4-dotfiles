@@ -246,6 +246,38 @@ PanelWindow {
                     font.family: Theme.fontSans
                     font.pixelSize: 11
                 }
+
+                // Pending reminders badge (Mado-style)
+                Rectangle {
+                    visible: SystemService.pendingReminders > 0
+                    implicitWidth: remRow.implicitWidth + 10
+                    implicitHeight: 18
+                    radius: 9
+                    color: Theme.accentDim
+                    border.width: 1
+                    border.color: Theme.accent
+
+                    Row {
+                        id: remRow
+                        anchors.centerIn: parent
+                        spacing: 3
+
+                        Text {
+                            text: "󰄬"
+                            color: Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                        }
+
+                        Text {
+                            text: String(SystemService.pendingReminders)
+                            color: Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                            font.bold: true
+                        }
+                    }
+                }
             }
 
             MouseArea {

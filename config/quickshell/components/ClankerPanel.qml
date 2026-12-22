@@ -301,21 +301,49 @@ PanelWindow {
                         }
                     }
 
-                    Text {
+                    RowLayout {
                         Layout.fillWidth: true
-                        elide: Text.ElideMiddle
-                        text: SystemService.tinteroInstalled
-                            ? ("Unit: " + SystemService.tinteroService + " (" + SystemService.tinteroState + ") · :" + SystemService.tinteroPort)
-                            : ("Unit " + SystemService.tinteroService + " not installed")
-                        color: Theme.inkMuted
-                        font.family: Theme.fontMono
-                        font.pixelSize: 10
+
+                        Text {
+                            Layout.fillWidth: true
+                            elide: Text.ElideMiddle
+                            text: SystemService.tinteroInstalled
+                                ? ("Unit: " + SystemService.tinteroService + " (" + SystemService.tinteroState + ") · :" + SystemService.tinteroPort)
+                                : ("Unit " + SystemService.tinteroService + " not installed")
+                            color: Theme.inkMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: 10
+                        }
+
+                        // Live tok/s badge
+                        Rectangle {
+                            visible: SystemService.tinteroActive
+                            implicitWidth: tpsTxt.implicitWidth + 12
+                            implicitHeight: 19
+                            radius: 6
+                            color: SystemService.tinteroBusy ? Theme.accentDim : Theme.surfaceAlt
+                            border.width: 1
+                            border.color: SystemService.tinteroBusy ? Theme.accent : Theme.border
+
+                            Text {
+                                id: tpsTxt
+                                anchors.centerIn: parent
+                                text: SystemService.tinteroGenTps + " tok/s"
+                                color: SystemService.tinteroBusy ? Theme.accentSoft : Theme.ok
+                                font.family: Theme.fontMono
+                                font.pixelSize: 10
+                                font.bold: true
+                            }
+                        }
                     }
 
                     Text {
                         Layout.fillWidth: true
                         elide: Text.ElideMiddle
-                        text: "Model: " + SystemService.tinteroModel + (SystemService.tinteroModelExists ? "" : " (missing)")
+                        text: "Model: " + SystemService.tinteroModel
+                            + (SystemService.tinteroActive && SystemService.tinteroPromptTps !== "0.0"
+                                ? (" · prefill " + SystemService.tinteroPromptTps + " tok/s")
+                                : (SystemService.tinteroModelExists ? "" : " (missing)"))
                         color: Theme.inkDim
                         font.family: Theme.fontMono
                         font.pixelSize: 10
@@ -392,17 +420,17 @@ PanelWindow {
                 }
             }
 
-            // 4. Optional Homelab Snapshot Block (60s cached SSH)
+            // 4. OpenCode Go Quota Block (5h / 7d / 30d)
             Rectangle {
                 Layout.fillWidth: true
-                implicitHeight: labCol.implicitHeight + 16
+                implicitHeight: ocCol.implicitHeight + 16
                 radius: 6
                 color: Theme.surface
                 border.width: 1
                 border.color: Theme.border
 
                 ColumnLayout {
-                    id: labCol
+                    id: ocCol
                     anchors {
                         fill: parent
                         margins: 8
@@ -416,13 +444,13 @@ PanelWindow {
                             width: 6
                             height: 6
                             radius: 3
-                            color: !SystemService.homelabConfigured
+                            color: !SystemService.opencodeConfigured
                                 ? Theme.inkDim
-                                : (SystemService.homelabOnline ? Theme.ok : Theme.danger)
+                                : (SystemService.opencodeOk ? Theme.ok : Theme.warn)
                         }
 
                         Text {
-                            text: "Homelab Snapshot"
+                            text: "OpenCode Go"
                             color: Theme.ink
                             font.family: Theme.fontMono
                             font.pixelSize: 11
@@ -431,12 +459,33 @@ PanelWindow {
                         }
 
                         Text {
-                            text: SystemService.homelabUpdated.length > 0
-                                ? (SystemService.homelabStatus + " · " + SystemService.homelabUpdated)
-                                : SystemService.homelabStatus
-                            color: Theme.inkMuted
+                            text: SystemService.opencodeConfigured
+                                ? (SystemService.opencodeOk ? "OK" : "ERR")
+                                : "Sin clave"
+                            color: SystemService.opencodeConfigured
+                                ? (SystemService.opencodeOk ? Theme.ok : Theme.warn)
+                                : Theme.inkDim
                             font.family: Theme.fontMono
                             font.pixelSize: 10
+                        }
+                    }
+
+                    Rectangle {
+                        visible: SystemService.opencode5hPct >= 0 || SystemService.opencode7dPct >= 0
+                        Layout.fillWidth: true
+                        height: 4
+                        radius: 2
+                        color: Theme.surfaceAlt
+
+                        Rectangle {
+                            height: parent.height
+                            radius: 2
+                            width: parent.width * (Math.max(0, SystemService.opencode5hPct, SystemService.opencode7dPct) / 100.0)
+                            color: Math.max(SystemService.opencode5hPct, SystemService.opencode7dPct) >= 85 ? Theme.danger : Theme.accentSoft
+
+                            Behavior on width {
+                                NumberAnimation { duration: 240; easing.type: Easing.OutExpo }
+                            }
                         }
                     }
 
@@ -445,7 +494,7 @@ PanelWindow {
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
                         elide: Text.ElideRight
-                        text: SystemService.homelabSummary
+                        text: SystemService.opencodeSummary
                         color: Theme.inkMuted
                         font.family: Theme.fontMono
                         font.pixelSize: 10
