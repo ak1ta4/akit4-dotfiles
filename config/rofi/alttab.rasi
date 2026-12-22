@@ -11,6 +11,15 @@ configuration {
     hover-select: true;
     me-select-entry: "";
     me-accept-entry: "MousePrimary";
+    kb-row-tab: "";
+    kb-element-next: "";
+    kb-element-prev: "";
+    kb-move-char-back: "";
+    kb-move-char-forward: "";
+    kb-row-down: "Alt+Tab,Super+Tab,Right,Down,Tab";
+    kb-row-up: "Alt+ISO_Left_Tab,Super+ISO_Left_Tab,Left,Up,ISO_Left_Tab";
+    kb-accept-entry: "!Alt+Tab,!Alt+ISO_Left_Tab,!Alt_L,!Super_L,Return";
+    kb-cancel: "Alt+Escape,Escape";
 }
 
 @import "theme.rasi"
@@ -55,13 +64,19 @@ element {
 }
 
 element normal.normal,
-element alternate.normal {
+element normal.active,
+element normal.urgent,
+element alternate.normal,
+element alternate.active,
+element alternate.urgent {
     background-color: @surface;
     border-color: @border;
     text-color: @ink-muted;
 }
 
-element selected.normal {
+element selected.normal,
+element selected.active,
+element selected.urgent {
     background-color: @surface-hover;
     border: 2px;
     border-color: @accent;

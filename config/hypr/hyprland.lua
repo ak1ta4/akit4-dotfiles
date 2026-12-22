@@ -331,12 +331,7 @@ hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec 
 hl.bind("SUPER + l",      run("hyprlock"))
 
 -- Windows-Style Alt+Tab / Super+Tab (Hold Alt, tap Tab across horizontal cards, release Alt to switch)
-local alttab_cmd = "rofi -show window -show-icons -theme " .. config_home .. "/rofi/alttab.rasi"
-    .. " -kb-cancel 'Alt+Escape,Escape'"
-    .. " -kb-accept-entry '!Alt-Tab,!Alt+ISO_Left_Tab,!Alt_L,!Super_L,Return'"
-    .. " -kb-row-down 'Alt+Tab,Super+Tab,Right,Tab'"
-    .. " -kb-row-up 'Alt+ISO_Left_Tab,Super+ISO_Left_Tab,Left,Shift+Tab'"
-    .. " -selected-row 1"
+local alttab_cmd = "rofi -config " .. config_home .. "/rofi/alttab.rasi -show window -selected-row 1"
 
 hl.bind("ALT + Tab",   run(alttab_cmd))
 hl.bind("SUPER + Tab", run(alttab_cmd))
