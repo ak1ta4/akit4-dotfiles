@@ -70,11 +70,13 @@ link_item "$CACHY_REPO_ROOT/config/kitty"         "$CONFIG_HOME/kitty"
 link_item "$CACHY_REPO_ROOT/config/fastfetch"     "$CONFIG_HOME/fastfetch"
 link_item "$CACHY_REPO_ROOT/config/starship.toml" "$CONFIG_HOME/starship.toml"
 link_item "$CACHY_REPO_ROOT/config/rofi/config.rasi" "$CONFIG_HOME/rofi/config.rasi"
+link_item "$CACHY_REPO_ROOT/config/rofi/alttab.rasi" "$CONFIG_HOME/rofi/alttab.rasi"
 
 # 2. Mark scripts executable & symlink helper scripts into ~/.local/bin
 helper_scripts=(
     theme-apply.sh
     monitor-detect.sh
+    monitor-focus.sh
     workspace-smart.sh
     wallpaper-next.sh
     audio-cycle.sh

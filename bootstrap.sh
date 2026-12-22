@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # =============================================================================
-# One-Command Bootstrap for cachyos-dotfiles
+# One-Command Bootstrap for akit4-dotfiles
 # =============================================================================
 # Safe for piped execution:
-#   curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash
-#   curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash -s -- --with-spicetify
+#   curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash -s -- --with-spicetify
 # =============================================================================
 
 set -euo pipefail
 
 # Wrap entire script in main() so bash parses everything before running (curl | bash safety)
 main() {
-    local repo_url="${CACHY_REPO_URL:-https://github.com/ak1ta4/cachyos-dotfiles.git}"
-    local target_dir="${CACHY_TARGET_DIR:-$HOME/cachyos-dotfiles}"
+    local repo_url="${CACHY_REPO_URL:-https://github.com/ak1ta4/akit4-dotfiles.git}"
+    local target_dir="${CACHY_TARGET_DIR:-$HOME/akit4-dotfiles}"
     local branch="${CACHY_BRANCH:-main}"
 
     local c_reset='\033[0m'
@@ -32,15 +32,15 @@ main() {
     usage() {
         cat <<'EOF'
 Uso:
-  curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash
-  curl -fsSL https://raw.githubusercontent.com/ak1ta4/cachyos-dotfiles/main/bootstrap.sh | bash -s -- [opciones de install.sh]
+  curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash -s -- [opciones de install.sh]
 
-Bootstrap automatico de cachyos-dotfiles para Arch Linux (archinstall minimal) y CachyOS.
-Instala git si falta, clona/actualiza ~/cachyos-dotfiles y lanza install.sh.
+Bootstrap automatico de akit4-dotfiles para Arch Linux (archinstall minimal) y CachyOS.
+Instala git si falta, clona/actualiza ~/akit4-dotfiles y lanza install.sh.
 
 Variables opcionales:
-  CACHY_REPO_URL    URL del repositorio (por defecto: https://github.com/ak1ta4/cachyos-dotfiles.git)
-  CACHY_TARGET_DIR  Carpeta destino (por defecto: $HOME/cachyos-dotfiles)
+  CACHY_REPO_URL    URL del repositorio (por defecto: https://github.com/ak1ta4/akit4-dotfiles.git)
+  CACHY_TARGET_DIR  Carpeta destino (por defecto: $HOME/akit4-dotfiles)
   CACHY_BRANCH      Rama a clonar/actualizar (por defecto: main)
 
 Opciones habituales reenviadas a install.sh:
@@ -98,7 +98,7 @@ EOF
         fi
     }
 
-    log_stage "Bootstrap de cachyos-dotfiles"
+    log_stage "Bootstrap de akit4-dotfiles"
     log_info "Repositorio: $repo_url ($branch)"
     log_info "Destino:     $target_dir"
     [[ "$dry_run" == "1" ]] && log_warn "Modo DRY-RUN activo: no se aplicaran cambios en el sistema."
