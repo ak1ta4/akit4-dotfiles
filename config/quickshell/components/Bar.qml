@@ -37,7 +37,7 @@ PanelWindow {
     }
 
     implicitHeight: 38
-    exclusiveZone: 46
+    exclusiveZone: 38
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Top
