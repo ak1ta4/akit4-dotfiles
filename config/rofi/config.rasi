@@ -29,9 +29,9 @@ configuration {
 @import "theme.rasi"
 
 window {
-    location: north;
-    anchor: north;
-    y-offset: 110px;
+    location: center;
+    anchor: center;
+    y-offset: -90px;
     width: 640px;
     border: 1px;
     border-radius: 14px;
