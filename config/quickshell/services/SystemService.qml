@@ -34,6 +34,7 @@ QtObject {
     property string tinteroState: "uninstalled"
     property string tinteroService: "tintero.service"
     property string tinteroModel: "Not configured"
+    property string tinteroProfile: "q4"
     property bool tinteroModelExists: false
     property string tinteroPort: "8080"
     property string tinteroGenTps: "0.0"
@@ -114,6 +115,7 @@ QtObject {
             svc.tinteroState = String(obj.state || "inactive");
             svc.tinteroService = String(obj.service || "tintero.service");
             svc.tinteroModel = String(obj.model || "Not configured");
+            svc.tinteroProfile = String(obj.profile || "q4");
             svc.tinteroModelExists = !!obj.model_exists;
             svc.tinteroPort = String(obj.port || "8080");
             svc.tinteroGenTps = String(obj.gen_tps || "0.0");
@@ -358,7 +360,15 @@ QtObject {
     }
 
     function toggleTintero() {
-        if (!_tinteroActionProc.running) _tinteroActionProc.running = true;
+        _tinteroActionProc.running = false;
+        _tinteroActionProc.command = [svc.binDir + "/clanker-tintero.sh", "toggle"];
+        _tinteroActionProc.running = true;
+    }
+
+    function setTinteroModel(profile) {
+        _tinteroActionProc.running = false;
+        _tinteroActionProc.command = [svc.binDir + "/clanker-tintero.sh", "model", String(profile)];
+        _tinteroActionProc.running = true;
     }
 
     function refreshOpencode(force) {

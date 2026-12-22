@@ -17,30 +17,45 @@ PanelWindow {
 
     anchors {
         top: true
+        bottom: true
+        left: true
         right: true
     }
 
-    margins {
-        top: 6
-        right: 12
-    }
-
-    implicitWidth: 368
-    implicitHeight: contentCol.implicitHeight + 28
     exclusiveZone: 0
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-clanker-panel"
 
+    // Full-screen transparent backdrop: clicking anywhere outside closes the panel immediately
+    MouseArea {
+        anchors.fill: parent
+        enabled: panel.shown
+        onClicked: panel.closeRequested()
+    }
+
     Rectangle {
         id: card
-        anchors.fill: parent
+        anchors {
+            top: parent.top
+            right: parent.right
+            topMargin: 6
+            rightMargin: 12
+        }
+        width: 376
+        height: contentCol.implicitHeight + 28
         radius: 14
         clip: true
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
+
+        // Prevent clicks inside the card from hitting the outside close backdrop
+        MouseArea {
+            anchors.fill: parent
+            onClicked: {}
+        }
 
         opacity: panel.shown ? 1.0 : 0.0
         transform: Translate {
@@ -73,20 +88,19 @@ PanelWindow {
             }
             spacing: 10
 
-            // Header
+            // Clean Header (no kanji, no "CLANKER IA")
             RowLayout {
                 Layout.fillWidth: true
 
                 Text {
-                    text: Theme.kanji
+                    text: "󰚩"
                     color: Theme.accent
-                    font.family: Theme.fontCjk
+                    font.family: Theme.fontMono
                     font.pixelSize: 15
-                    font.bold: true
                 }
 
                 Text {
-                    text: "CLANKER IA"
+                    text: "IA & GPU"
                     color: Theme.ink
                     font.family: Theme.fontMono
                     font.pixelSize: 12
@@ -259,7 +273,7 @@ PanelWindow {
                         }
 
                         Text {
-                            text: "Tintero Local AI"
+                            text: "Modelo Local (llama.cpp)"
                             color: Theme.ink
                             font.family: Theme.fontMono
                             font.pixelSize: 11
@@ -297,6 +311,52 @@ PanelWindow {
                                 hoverEnabled: true
                                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                                 onClicked: SystemService.toggleTintero()
+                            }
+                        }
+                    }
+
+                    // Model quantization selector (Q4_K_M vs IQ3_XXS)
+                    RowLayout {
+                        Layout.fillWidth: true
+                        spacing: 6
+
+                        Repeater {
+                            model: [
+                                { id: "q4",  label: "Qwen4 Q4_K_M" },
+                                { id: "iq3", label: "Qwen4 IQ3_XXS" }
+                            ]
+
+                            delegate: Rectangle {
+                                required property var modelData
+                                readonly property bool selected: SystemService.tinteroProfile === modelData.id
+
+                                Layout.fillWidth: true
+                                implicitHeight: 24
+                                radius: 6
+                                color: selected
+                                    ? Theme.accentDim
+                                    : (mMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                                border.width: 1
+                                border.color: selected ? Theme.accent : Theme.border
+
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: modelData.label
+                                    color: selected ? Theme.accentSoft : Theme.inkMuted
+                                    font.family: Theme.fontMono
+                                    font.pixelSize: 10
+                                    font.bold: selected
+                                }
+
+                                MouseArea {
+                                    id: mMouse
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onClicked: {
+                                        if (!selected) SystemService.setTinteroModel(modelData.id);
+                                    }
+                                }
                             }
                         }
                     }

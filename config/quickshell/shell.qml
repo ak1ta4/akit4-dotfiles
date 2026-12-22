@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Hyprland
 import "./components"
 
 ShellRoot {
@@ -12,6 +13,19 @@ ShellRoot {
     property bool shortcutsOpen: false
 
     readonly property var primaryScreen: SystemService.resolvePrimaryScreen(Quickshell.screens)
+
+    // Auto-close open popups whenever user focuses another window or switches workspace
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            const n = event.name || "";
+            if (n === "activewindow" || n === "activewindowv2" || n === "workspace" || n === "focusedmon") {
+                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen) {
+                    root.closeAllPopups();
+                }
+            }
+        }
+    }
 
     function closeAllPopups() {
         clankerOpen = false;
