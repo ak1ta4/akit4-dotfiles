@@ -28,7 +28,7 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-alttab"
-    WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     function appGlyph(cls) {
         const c = (cls || "").toLowerCase();
@@ -131,6 +131,38 @@ PanelWindow {
 
     Component.onCompleted: {
         refreshClients();
+    }
+
+    // Keyboard handler: releasing Alt/Super immediately accepts and closes (true Windows Alt+Tab)
+    Item {
+        id: keyCatcher
+        anchors.fill: parent
+        focus: overlay.shown
+
+        Keys.onPressed: event => {
+            if (!overlay.shown) return;
+            if (event.key === Qt.Key_Escape) {
+                overlay.cancel();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                overlay.accept();
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down || event.key === Qt.Key_Tab) {
+                overlay.step(1);
+                event.accepted = true;
+            } else if (event.key === Qt.Key_Left || event.key === Qt.Key_Up || event.key === Qt.Key_Backtab) {
+                overlay.step(-1);
+                event.accepted = true;
+            }
+        }
+
+        Keys.onReleased: event => {
+            if (!overlay.shown) return;
+            if (event.key === Qt.Key_Alt || event.key === Qt.Key_AltGr || event.key === Qt.Key_Meta || event.key === Qt.Key_Super_L || event.key === Qt.Key_Super_R) {
+                overlay.accept();
+                event.accepted = true;
+            }
+        }
     }
 
     // Click outside backdrop to cancel
