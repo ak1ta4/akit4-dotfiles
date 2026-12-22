@@ -133,7 +133,13 @@ PanelWindow {
         refreshClients();
     }
 
-    // Keyboard handler: releasing Alt/Super immediately accepts and closes (true Windows Alt+Tab)
+    // Keyboard handler: forceActiveFocus() guarantees Qt receives Alt/Super key release (true Windows Alt+Tab)
+    onShownChanged: {
+        if (shown) {
+            keyCatcher.forceActiveFocus();
+        }
+    }
+
     Item {
         id: keyCatcher
         anchors.fill: parent
