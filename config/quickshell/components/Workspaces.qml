@@ -32,12 +32,12 @@ RowLayout {
             readonly property bool shouldShow: modelData <= 4 || isActive || occupied
 
             visible: shouldShow
-            implicitWidth: isActive ? 36 : 26
+            implicitWidth: isActive ? 34 : 26
             implicitHeight: 24
             radius: 12
             color: isActive ? Theme.accent : (wsMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
             border.width: 1
-            border.color: isActive ? Theme.accentSoft : (occupied ? Theme.border : "transparent")
+            border.color: isActive ? Theme.accentSoft : (occupied ? Theme.borderActive : "transparent")
 
             Behavior on implicitWidth {
                 NumberAnimation { duration: 180; easing.type: Easing.OutExpo }
@@ -49,30 +49,16 @@ RowLayout {
                 ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
             }
 
-            Row {
+            Text {
                 anchors.centerIn: parent
-                spacing: 4
+                text: wsRoot.kanjiLabels[modelData - 1] || String(modelData)
+                color: pill.isActive ? Theme.bg : (pill.occupied ? Theme.ink : Theme.inkDim)
+                font.family: Theme.fontCjk
+                font.pixelSize: 12
+                font.bold: pill.isActive || pill.occupied
 
-                Text {
-                    text: wsRoot.kanjiLabels[modelData - 1] || String(modelData)
-                    color: pill.isActive ? Theme.bg : (pill.occupied ? Theme.ink : Theme.inkDim)
-                    font.family: Theme.fontCjk
-                    font.pixelSize: 12
-                    font.bold: pill.isActive || pill.occupied
-
-                    Behavior on color {
-                        ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
-                    }
-                }
-
-                Rectangle {
-                    anchors.verticalCenter: parent.verticalCenter
-                    visible: !pill.isActive && pill.occupied
-                    width: 4
-                    height: 4
-                    radius: 2
-                    color: Theme.accent
-                    opacity: 0.9
+                Behavior on color {
+                    ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
                 }
             }
 
