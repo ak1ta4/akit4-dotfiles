@@ -15,7 +15,12 @@ log_stage "Fase 03: Aplicaciones de escritorio"
 ensure_aur_helper || log_warn "Continuando sin helper AUR; Spotify/Spicetify pueden omitirse si solo estan en AUR."
 
 install_pkgs firefox discord
-install_pkg_optional spotify
+if command -v pacman >/dev/null 2>&1 && pacman -Si spotify-launcher >/dev/null 2>&1; then
+    install_pkgs spotify-launcher
+else
+    install_pkg_optional spotify
+fi
+install_pkgs_resilient obsidian
 
 # Optional Spicetify installation (via --with-spicetify or interactive prompt)
 want_spicetify="${WITH_SPICETIFY:-0}"
@@ -60,6 +65,15 @@ fi
 exec "$APPIMAGE" --enable-features=UseOzonePlatform --ozone-platform-hint=auto "$@"
 EOF
     chmod +x "$orca_bin"
+
+    # Download latest x86_64 Orca AppImage automatically if not present
+    if [[ ! -x "$orca_appimage_dir/orca.AppImage" ]] && command -v curl >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+        log_info "Descargando ultima release x86_64 de Orca AppImage..."
+        orca_url="$(curl -fsSL https://api.github.com/repos/stablyai/orca/releases/latest 2>/dev/null | jq -r '.assets[] | select(.name == "orca-linux.AppImage") | .browser_download_url' | head -n 1 || true)"
+        if [[ -n "$orca_url" ]]; then
+            curl -fL "$orca_url" -o "$orca_appimage_dir/orca.AppImage" && chmod +x "$orca_appimage_dir/orca.AppImage" || log_warn "No se pudo descargar Orca AppImage automaticamente."
+        fi
+    fi
 
     cat > "$orca_desktop" <<EOF
 [Desktop Entry]

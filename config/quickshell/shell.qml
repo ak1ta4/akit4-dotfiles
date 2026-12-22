@@ -9,6 +9,7 @@ ShellRoot {
     property bool clankerOpen: false
     property bool calendarOpen: false
     property bool powerOpen: false
+    property bool shortcutsOpen: false
 
     readonly property var primaryScreen: SystemService.resolvePrimaryScreen(Quickshell.screens)
 
@@ -16,6 +17,7 @@ ShellRoot {
         clankerOpen = false;
         calendarOpen = false;
         powerOpen = false;
+        shortcutsOpen = false;
     }
 
     function toggleClanker() {
@@ -39,7 +41,13 @@ ShellRoot {
         powerOpen = next;
     }
 
-    // IPC endpoints used by scripts/clanker-toggle.sh & scripts/theme-apply.sh
+    function toggleShortcuts() {
+        const next = !shortcutsOpen;
+        closeAllPopups();
+        shortcutsOpen = next;
+    }
+
+    // IPC endpoints used by scripts/clanker-toggle.sh, scripts/theme-apply.sh & keybinds
     IpcHandler {
         target: "clanker"
         function toggle(): void {
@@ -47,6 +55,16 @@ ShellRoot {
         }
         function close(): void {
             root.clankerOpen = false;
+        }
+    }
+
+    IpcHandler {
+        target: "shortcuts"
+        function toggle(): void {
+            root.toggleShortcuts();
+        }
+        function close(): void {
+            root.shortcutsOpen = false;
         }
     }
 
@@ -63,9 +81,11 @@ ShellRoot {
         clankerOpen: root.clankerOpen
         calendarOpen: root.calendarOpen
         powerOpen: root.powerOpen
+        shortcutsOpen: root.shortcutsOpen
         onClankerRequested: root.toggleClanker()
         onCalendarRequested: root.toggleCalendar()
         onPowerRequested: root.togglePower()
+        onShortcutsRequested: root.toggleShortcuts()
     }
 
     // Animated Clanker IA dropdown
@@ -80,6 +100,13 @@ ShellRoot {
         targetScreen: root.primaryScreen
         shown: root.calendarOpen
         onCloseRequested: root.calendarOpen = false
+    }
+
+    // Keybinds cheatsheet dropdown
+    ShortcutsPopup {
+        targetScreen: root.primaryScreen
+        shown: root.shortcutsOpen
+        onCloseRequested: root.shortcutsOpen = false
     }
 
     // Compact power menu dropdown

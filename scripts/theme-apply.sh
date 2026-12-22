@@ -253,13 +253,17 @@ EOF
         quickshell ipc call theme reload >/dev/null 2>&1 || true
     fi
 
-    # 6. Optional wallpaper update for theme folder (if swww is running and files exist)
+    # 6. Optional wallpaper update for theme folder (if awww or swww is running and files exist)
     local wp_dir="$WALLPAPER_ROOT/$wallpaper_dir"
-    if [[ -d "$wp_dir" ]] && command -v swww >/dev/null 2>&1 && pgrep -x swww-daemon >/dev/null 2>&1; then
+    if [[ -d "$wp_dir" ]]; then
         local first_wp
         first_wp="$(find "$wp_dir" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' -o -iname '*.webp' \) | sort | head -n 1 || true)"
         if [[ -n "$first_wp" ]]; then
-            swww img "$first_wp" --transition-type fade --transition-fps 120 --transition-duration 0.45 >/dev/null 2>&1 || true
+            if command -v awww >/dev/null 2>&1 && pgrep -x awww-daemon >/dev/null 2>&1; then
+                awww img "$first_wp" --transition-type fade --transition-fps 120 --transition-duration 0.45 >/dev/null 2>&1 || true
+            elif command -v swww >/dev/null 2>&1 && pgrep -x swww-daemon >/dev/null 2>&1; then
+                swww img "$first_wp" --transition-type fade --transition-fps 120 --transition-duration 0.45 >/dev/null 2>&1 || true
+            fi
         fi
     fi
 

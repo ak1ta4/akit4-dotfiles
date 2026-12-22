@@ -1,45 +1,71 @@
 /* ============================================================================
- * Rofi Launcher — Pure OLED Flat Minimal
+ * Rofi Launcher & Alt+Tab Window Switcher — Pure OLED Rounded Pill Style
  * ============================================================================ */
 
 configuration {
-    modi: "drun,run,window";
+    modi: "drun,window,run";
     show-icons: true;
     icon-theme: "Papirus-Dark";
-    display-drun: "Apps";
-    display-run: "Run";
-    display-window: "Win";
+    display-drun: "󰀻 Apps";
+    display-window: "󰖯 Ventanas";
+    display-run: "󰆍 Ejecutar";
     drun-display-format: "{name}";
+    window-format: "[{w}]  {c}  —  {t}";
     font: "JetBrainsMono Nerd Font 11";
     terminal: "kitty";
     matching: "fuzzy";
     sorting-method: "fzf";
     disable-history: false;
     click-to-exit: true;
+    kb-row-tab: "";
+    kb-mode-next: "Control+Tab";
+    kb-mode-previous: "Control+ISO_Left_Tab";
+    kb-element-next: "Tab,Down";
+    kb-element-prev: "ISO_Left_Tab,Up";
 }
 
 @import "theme.rasi"
 
 window {
-    width: 540px;
+    width: 640px;
     border: 1px;
-    border-radius: 8px;
+    border-radius: 14px;
     border-color: @border-active;
     background-color: @bg;
-    padding: 14px;
+    padding: 16px;
 }
 
 mainbox {
-    spacing: 10px;
+    spacing: 12px;
     background-color: transparent;
-    children: [ inputbar, listview ];
+    children: [ mode-switcher, inputbar, listview ];
+}
+
+mode-switcher {
+    spacing: 8px;
+    background-color: transparent;
+}
+
+button {
+    padding: 7px 12px;
+    border-radius: 10px;
+    border: 1px;
+    border-color: @border;
+    background-color: @surface;
+    text-color: @ink-muted;
+}
+
+button selected {
+    background-color: @surface-hover;
+    border-color: @accent;
+    text-color: @accent-soft;
 }
 
 inputbar {
     spacing: 10px;
-    padding: 10px 12px;
+    padding: 10px 14px;
     border: 1px;
-    border-radius: 6px;
+    border-radius: 10px;
     border-color: @border;
     background-color: @surface;
     children: [ prompt, entry ];
@@ -53,24 +79,24 @@ prompt {
 entry {
     background-color: transparent;
     text-color: @ink;
-    placeholder: "Search...";
+    placeholder: "Buscar apps o ventanas (Tab navega, Ctrl+Tab cambia pestaña)...";
     placeholder-color: @ink-muted;
     cursor: text;
 }
 
 listview {
-    lines: 7;
+    lines: 8;
     columns: 1;
     fixed-height: false;
-    spacing: 4px;
+    spacing: 5px;
     scrollbar: false;
     background-color: transparent;
 }
 
 element {
-    padding: 8px 10px;
-    spacing: 10px;
-    border-radius: 6px;
+    padding: 9px 12px;
+    spacing: 12px;
+    border-radius: 10px;
     background-color: transparent;
     text-color: @ink;
 }
@@ -89,7 +115,7 @@ element selected.normal {
 }
 
 element-icon {
-    size: 22px;
+    size: 24px;
     background-color: transparent;
 }
 

@@ -93,9 +93,9 @@ load_optional_chunk(cachy_cache .. "/monitors-auto.lua")
 
 hl.config({
     general = {
-        gaps_in = 5,
-        gaps_out = 10,
-        border_size = 1,
+        gaps_in = 6,
+        gaps_out = 12,
+        border_size = 2,
         col = {
             active_border = theme.border_active,
             inactive_border = theme.border_inactive,
@@ -135,30 +135,31 @@ hl.config({
     },
 
     decoration = {
-        rounding = 6,
+        rounding = 10,
         rounding_power = 2,
         active_opacity = 1.0,
-        inactive_opacity = 0.96,
+        inactive_opacity = 0.95,
         fullscreen_opacity = 1.0,
         dim_inactive = false,
 
         blur = {
             enabled = true,
-            size = 5,
-            passes = 2,
+            size = 6,
+            passes = 3,
             new_optimizations = true,
             ignore_opacity = true,
             xray = false,
-            noise = 0.01,
-            contrast = 1.05,
-            brightness = 0.95,
+            noise = 0.012,
+            contrast = 1.08,
+            brightness = 0.92,
+            vibrancy = 0.16,
         },
 
         shadow = {
             enabled = true,
-            range = 16,
+            range = 20,
             render_power = 3,
-            color = "rgba(000000cc)",
+            color = "rgba(000000dd)",
             color_inactive = "rgba(00000066)",
         },
     },
@@ -298,50 +299,61 @@ hl.window_rule({
 })
 
 -- =============================================================================
--- Keybinds (GlazeWM / Mado Mirrored Ergonomics)
+-- Keybinds (GlazeWM / Mado Mirrored + Intuitive Desktop Ergonomics)
+-- Note: Hyprland 0.57 Lua uses exact XKB keysym names (lowercase for letters).
 -- =============================================================================
 
 -- Applications & System
-hl.bind("ALT + Return", hl.dsp.exec_cmd("kitty"))
-hl.bind("CTRL + Q",     hl.dsp.exec_cmd("rofi -show drun -show-icons"))
-hl.bind("SUPER + L",    hl.dsp.exec_cmd("hyprlock"))
+hl.bind("ALT + Return",   hl.dsp.exec_cmd("kitty"))
+hl.bind("SUPER + Return", hl.dsp.exec_cmd("kitty"))
+hl.bind("CTRL + q",       hl.dsp.exec_cmd("rofi -show drun -show-icons"))
+hl.bind("SUPER + space",  hl.dsp.exec_cmd("rofi -show drun -show-icons"))
+hl.bind("SUPER + e",      hl.dsp.exec_cmd("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
+hl.bind("SUPER + l",      hl.dsp.exec_cmd("hyprlock"))
 
--- Clanker IA Panel (Quickshell IPC)
-hl.bind("ALT + Q",           hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
-hl.bind("SUPER + SHIFT + I", hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
+-- Alt+Tab Visual Window Switcher (Rofi window tabs) + Quick Cycle
+hl.bind("ALT + Tab",         hl.dsp.exec_cmd("rofi -show window -show-icons"))
+hl.bind("ALT + SHIFT + Tab", hl.dsp.exec_cmd("hyprctl dispatch cyclenext"))
+
+-- Clanker IA Panel & Shortcuts Cheatsheet (Quickshell IPC)
+hl.bind("ALT + q",           hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
+hl.bind("SUPER + SHIFT + i", hl.dsp.exec_cmd(scripts .. "/clanker-toggle.sh"))
+hl.bind("SUPER + F1",        hl.dsp.exec_cmd("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
+hl.bind("ALT + F1",          hl.dsp.exec_cmd("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
 
 -- Window Management
-hl.bind("ALT + SHIFT + Q", hl.dsp.window.close())
-hl.bind("ALT + F",         hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
-hl.bind("ALT + SHIFT + Space", function()
+hl.bind("ALT + SHIFT + q",     hl.dsp.window.close())
+hl.bind("SUPER + w",           hl.dsp.window.close())
+hl.bind("ALT + f",             hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }))
+hl.bind("ALT + SHIFT + space", function()
     hl.dispatch(hl.dsp.window.float({ action = "toggle" }))
     hl.dispatch(hl.dsp.window.center())
 end)
-hl.bind("ALT + T",         hl.dsp.layout("togglesplit"))
+hl.bind("ALT + t",             hl.dsp.layout("togglesplit"))
 
 -- Focus (Alt + HJKL / Arrows)
-hl.bind("ALT + H",     hl.dsp.focus({ direction = "left" }))
-hl.bind("ALT + J",     hl.dsp.focus({ direction = "down" }))
-hl.bind("ALT + K",     hl.dsp.focus({ direction = "up" }))
-hl.bind("ALT + L",     hl.dsp.focus({ direction = "right" }))
-hl.bind("ALT + left",  hl.dsp.focus({ direction = "left" }))
-hl.bind("ALT + down",  hl.dsp.focus({ direction = "down" }))
-hl.bind("ALT + up",    hl.dsp.focus({ direction = "up" }))
-hl.bind("ALT + right", hl.dsp.focus({ direction = "right" }))
+hl.bind("ALT + h",     hl.dsp.focus({ direction = "left" }))
+hl.bind("ALT + j",     hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + k",     hl.dsp.focus({ direction = "up" }))
+hl.bind("ALT + l",     hl.dsp.focus({ direction = "right" }))
+hl.bind("ALT + Left",  hl.dsp.focus({ direction = "left" }))
+hl.bind("ALT + Down",  hl.dsp.focus({ direction = "down" }))
+hl.bind("ALT + Up",    hl.dsp.focus({ direction = "up" }))
+hl.bind("ALT + Right", hl.dsp.focus({ direction = "right" }))
 
 -- Move Windows (Alt + Shift + HJKL / Arrows)
-hl.bind("ALT + SHIFT + H",     hl.dsp.window.move({ direction = "left" }))
-hl.bind("ALT + SHIFT + J",     hl.dsp.window.move({ direction = "down" }))
-hl.bind("ALT + SHIFT + K",     hl.dsp.window.move({ direction = "up" }))
-hl.bind("ALT + SHIFT + L",     hl.dsp.window.move({ direction = "right" }))
-hl.bind("ALT + SHIFT + left",  hl.dsp.window.move({ direction = "left" }))
-hl.bind("ALT + SHIFT + down",  hl.dsp.window.move({ direction = "down" }))
-hl.bind("ALT + SHIFT + up",    hl.dsp.window.move({ direction = "up" }))
-hl.bind("ALT + SHIFT + right", hl.dsp.window.move({ direction = "right" }))
+hl.bind("ALT + SHIFT + h",     hl.dsp.window.move({ direction = "left" }))
+hl.bind("ALT + SHIFT + j",     hl.dsp.window.move({ direction = "down" }))
+hl.bind("ALT + SHIFT + k",     hl.dsp.window.move({ direction = "up" }))
+hl.bind("ALT + SHIFT + l",     hl.dsp.window.move({ direction = "right" }))
+hl.bind("ALT + SHIFT + Left",  hl.dsp.window.move({ direction = "left" }))
+hl.bind("ALT + SHIFT + Down",  hl.dsp.window.move({ direction = "down" }))
+hl.bind("ALT + SHIFT + Up",    hl.dsp.window.move({ direction = "up" }))
+hl.bind("ALT + SHIFT + Right", hl.dsp.window.move({ direction = "right" }))
 
 -- Move Window Across Monitors (Super + Shift + Left/Right)
-hl.bind("SUPER + SHIFT + left",  hl.dsp.window.move({ monitor = "l" }))
-hl.bind("SUPER + SHIFT + right", hl.dsp.window.move({ monitor = "r" }))
+hl.bind("SUPER + SHIFT + Left",  hl.dsp.window.move({ monitor = "l" }))
+hl.bind("SUPER + SHIFT + Right", hl.dsp.window.move({ monitor = "r" }))
 
 -- Workspaces (1-4 pinned per monitor via workspace-smart.sh, 5-9 global)
 for i = 1, 9 do
@@ -350,13 +362,13 @@ for i = 1, 9 do
 end
 
 -- Screenshots (grim + slurp + swappy + wl-copy)
-hl.bind("SUPER + SHIFT + S",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
-hl.bind("CTRL + SUPER + SHIFT + S", hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
+hl.bind("SUPER + SHIFT + s",        hl.dsp.exec_cmd(scripts .. "/screenshot.sh area"))
+hl.bind("CTRL + SUPER + SHIFT + s", hl.dsp.exec_cmd(scripts .. "/screenshot.sh full"))
 
 -- Theme, Wallpaper & Audio Output
-hl.bind("CTRL + ALT + T", hl.dsp.exec_cmd(scripts .. "/theme-apply.sh next"))
-hl.bind("CTRL + ALT + W", hl.dsp.exec_cmd(scripts .. "/wallpaper-next.sh"))
-hl.bind("CTRL + ALT + Z", hl.dsp.exec_cmd(scripts .. "/audio-cycle.sh"))
+hl.bind("CTRL + ALT + t", hl.dsp.exec_cmd(scripts .. "/theme-apply.sh next"))
+hl.bind("CTRL + ALT + w", hl.dsp.exec_cmd(scripts .. "/wallpaper-next.sh"))
+hl.bind("CTRL + ALT + z", hl.dsp.exec_cmd(scripts .. "/audio-cycle.sh"))
 
 -- Media & Volume Keys
 hl.bind("XF86AudioRaiseVolume", hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"), { locked = true, repeating = true })
@@ -379,7 +391,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd(scripts .. "/monitor-detect.sh")
-    hl.exec_cmd("swww-daemon")
+    hl.exec_cmd("sh -c 'command -v awww-daemon >/dev/null 2>&1 && exec awww-daemon || (command -v swww-daemon >/dev/null 2>&1 && exec swww-daemon)'")
     hl.exec_cmd("mako")
     hl.exec_cmd("hypridle")
     hl.exec_cmd("wl-paste --type text --watch cliphist store")

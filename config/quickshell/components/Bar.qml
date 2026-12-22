@@ -12,10 +12,12 @@ PanelWindow {
     property bool clankerOpen: false
     property bool calendarOpen: false
     property bool powerOpen: false
+    property bool shortcutsOpen: false
 
     signal clankerRequested()
     signal calendarRequested()
     signal powerRequested()
+    signal shortcutsRequested()
 
     screen: targetScreen
     visible: targetScreen !== null
@@ -26,123 +28,158 @@ PanelWindow {
         right: true
     }
 
-    implicitHeight: 36
-    exclusiveZone: 36
+    margins {
+        top: 8
+        left: 12
+        right: 12
+    }
+
+    implicitHeight: 38
+    exclusiveZone: 46
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "cachyos-oled-bar"
 
-    // Flat pure OLED bar surface (strictly NO notch) + 1px theme-accented bottom border
-    Rectangle {
-        id: barBg
+    // Floating OLED glass islands — strictly flat top row (NO notch), primary 4K monitor only
+    Item {
         anchors.fill: parent
-        color: Theme.bg
 
-        Behavior on color {
-            ColorAnimation { duration: 220; easing.type: Easing.OutCubic }
-        }
-
-        // Crisp 1px bottom hairline
+        // === LEFT ISLAND: Launcher + Workspaces + Active Window (click = Alt+Tab) ===
         Rectangle {
+            id: leftIsland
             anchors {
                 left: parent.left
-                right: parent.right
-                bottom: parent.bottom
-            }
-            height: 1
-            color: Theme.border
-
-            Behavior on color {
-                ColorAnimation { duration: 220; easing.type: Easing.OutCubic }
-            }
-        }
-
-        // Subtle thin accent highlight bar centered at bottom edge
-        Rectangle {
-            anchors {
-                horizontalCenter: parent.horizontalCenter
-                bottom: parent.bottom
-            }
-            width: 112
-            height: 1
-            color: Theme.accent
-            opacity: 0.72
-
-            Behavior on color {
-                ColorAnimation { duration: 220; easing.type: Easing.OutCubic }
-            }
-        }
-
-        // === LEFT: Theme kanji emblem + Workspaces + Active Window Title ===
-        RowLayout {
-            id: leftSection
-            anchors {
-                left: parent.left
-                leftMargin: 12
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 10
+            implicitWidth: leftSection.implicitWidth + 14
+            implicitHeight: 36
+            radius: 14
+            color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90)
+            border.width: 1
+            border.color: Theme.border
 
-            // Minimal kanji badge
-            Rectangle {
-                implicitWidth: 24
-                implicitHeight: 22
-                radius: 4
-                color: Theme.surfaceAlt
-                border.width: 1
-                border.color: Theme.border
+            Behavior on border.color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-                Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                Behavior on border.color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            RowLayout {
+                id: leftSection
+                anchors.centerIn: parent
+                spacing: 8
 
-                Text {
-                    anchors.centerIn: parent
-                    text: Theme.kanji
-                    color: Theme.accent
-                    font.family: Theme.fontCjk
-                    font.pixelSize: 12
-                    font.bold: true
+                // Clickable Launcher Pill (opens Rofi Apps)
+                Rectangle {
+                    implicitWidth: 30
+                    implicitHeight: 26
+                    radius: 11
+                    color: launcherMouse.containsMouse ? Theme.accent : Theme.accentDim
+                    border.width: 1
+                    border.color: Theme.accent
 
-                    Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: Theme.kanji
+                        color: launcherMouse.containsMouse ? Theme.bg : Theme.accentSoft
+                        font.family: Theme.fontCjk
+                        font.pixelSize: 13
+                        font.bold: true
+
+                        Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    }
+
+                    MouseArea {
+                        id: launcherMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Quickshell.execDetached(["rofi", "-show", "drun", "-show-icons"])
+                    }
                 }
-            }
 
-            Workspaces {}
+                // Subtle separator
+                Rectangle {
+                    width: 1
+                    height: 16
+                    color: Theme.border
+                }
 
-            // Subtle divider
-            Rectangle {
-                visible: SystemService.activeWindowTitle.length > 0
-                width: 1
-                height: 14
-                color: Theme.border
-            }
+                Workspaces {}
 
-            // Active window title
-            Text {
-                id: winTitle
-                visible: text.length > 0
-                text: SystemService.activeWindowTitle
-                color: Theme.inkMuted
-                font.family: Theme.fontSans
-                font.pixelSize: 12
-                elide: Text.ElideRight
-                Layout.maximumWidth: 360
+                // Subtle separator before active window
+                Rectangle {
+                    visible: SystemService.activeWindowTitle.length > 0
+                    width: 1
+                    height: 16
+                    color: Theme.border
+                }
 
-                Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                // Active Window Pill (click opens Rofi Alt+Tab window switcher)
+                Rectangle {
+                    visible: SystemService.activeWindowTitle.length > 0
+                    implicitWidth: Math.min(320, winRow.implicitWidth + 16)
+                    implicitHeight: 26
+                    radius: 10
+                    color: winMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    border.width: 1
+                    border.color: winMouse.containsMouse ? Theme.accent : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: winRow
+                        anchors {
+                            fill: parent
+                            leftMargin: 8
+                            rightMargin: 8
+                        }
+                        spacing: 6
+
+                        Text {
+                            text: "󰖯"
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            id: winTitle
+                            text: SystemService.activeWindowTitle
+                            color: Theme.ink
+                            font.family: Theme.fontSans
+                            font.pixelSize: 12
+                            elide: Text.ElideRight
+                            Layout.fillWidth: true
+
+                            Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                        }
+                    }
+
+                    MouseArea {
+                        id: winMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Quickshell.execDetached(["rofi", "-show", "window", "-show-icons"])
+                    }
+                }
             }
         }
 
-        // === CENTER: Clock + Date (click toggles compact CalendarPopup) ===
+        // === CENTER ISLAND: Clock + Date (click toggles CalendarPopup) ===
         Rectangle {
             id: clockPill
             anchors.centerIn: parent
-            implicitWidth: clockRow.implicitWidth + 20
-            implicitHeight: 24
-            radius: 5
-            color: bar.calendarOpen ? Theme.surfaceHover : (clockMouse.containsMouse ? Theme.surfaceAlt : "transparent")
+            implicitWidth: clockRow.implicitWidth + 26
+            implicitHeight: 36
+            radius: 14
+            color: bar.calendarOpen
+                ? Theme.accentDim
+                : (clockMouse.containsMouse ? Theme.surfaceHover : Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90))
             border.width: 1
-            border.color: bar.calendarOpen ? Theme.accent : (clockMouse.containsMouse ? Theme.border : "transparent")
+            border.color: bar.calendarOpen ? Theme.accent : (clockMouse.containsMouse ? Theme.borderActive : Theme.border)
 
             Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
             Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -161,24 +198,46 @@ PanelWindow {
                 }
             }
 
+            // Crisp accent hairline on bottom of center island
+            Rectangle {
+                anchors {
+                    horizontalCenter: parent.horizontalCenter
+                    bottom: parent.bottom
+                }
+                width: parent.width * 0.48
+                height: 2
+                radius: 1
+                color: Theme.accent
+                opacity: 0.85
+
+                Behavior on color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            }
+
             RowLayout {
                 id: clockRow
                 anchors.centerIn: parent
                 spacing: 8
 
                 Text {
+                    text: "󰥔"
+                    color: Theme.accent
+                    font.family: Theme.fontMono
+                    font.pixelSize: 13
+                }
+
+                Text {
                     text: clockPill.timeStr
                     color: Theme.ink
                     font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    font.pixelSize: 13
                     font.bold: true
                 }
 
                 Rectangle {
-                    width: 3
-                    height: 3
+                    width: 4
+                    height: 4
                     radius: 2
-                    color: Theme.accent
+                    color: Theme.accentSoft
                 }
 
                 Text {
@@ -198,253 +257,301 @@ PanelWindow {
             }
         }
 
-        // === RIGHT: Clanker IA + Audio + Network + SystemTray + Theme + Power ===
-        RowLayout {
-            id: rightSection
+        // === RIGHT ISLAND: Clanker IA + Audio + Network + Tray + Shortcuts + Theme + Power ===
+        Rectangle {
+            id: rightIsland
             anchors {
                 right: parent.right
-                rightMargin: 12
                 verticalCenter: parent.verticalCenter
             }
-            spacing: 8
+            implicitWidth: rightSection.implicitWidth + 14
+            implicitHeight: 36
+            radius: 14
+            color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90)
+            border.width: 1
+            border.color: Theme.border
 
-            // Clanker IA Pill (Live GPU VRAM/Temp + Tintero state)
-            Rectangle {
-                id: clankerPill
-                implicitWidth: clankerRow.implicitWidth + 16
-                implicitHeight: 24
-                radius: 5
-                color: bar.clankerOpen ? Theme.surfaceHover : (clankerMouse.containsMouse ? Theme.surfaceAlt : Theme.surface)
-                border.width: 1
-                border.color: bar.clankerOpen ? Theme.accent : Theme.border
+            Behavior on border.color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
-                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                RowLayout {
-                    id: clankerRow
-                    anchors.centerIn: parent
-                    spacing: 6
-
-                    // Status dot (green if Tintero active, accent if GPU online, dim otherwise)
-                    Rectangle {
-                        width: 6
-                        height: 6
-                        radius: 3
-                        color: SystemService.tinteroActive
-                            ? Theme.ok
-                            : (SystemService.gpuAvailable ? Theme.accent : Theme.inkDim)
-
-                        Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                    }
-
-                    Text {
-                        text: {
-                            if (!SystemService.gpuAvailable) return "IA";
-                            const vramGb = (SystemService.gpuVramUsedMb / 1024).toFixed(1);
-                            const tag = SystemService.tinteroActive ? " · AI" : "";
-                            return vramGb + "G " + SystemService.gpuTempC + "°C" + tag;
-                        }
-                        color: Theme.ink
-                        font.family: Theme.fontMono
-                        font.pixelSize: 11
-                    }
-                }
-
-                MouseArea {
-                    id: clankerMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: bar.clankerRequested()
-                }
-            }
-
-            // Audio Module (scroll = volume, left click = mute, right click = cycle output sink)
-            Rectangle {
-                id: audioPill
-                implicitWidth: audioRow.implicitWidth + 14
-                implicitHeight: 24
-                radius: 5
-                color: audioMouse.containsMouse ? Theme.surfaceAlt : Theme.surface
-                border.width: 1
-                border.color: audioMouse.containsMouse ? Theme.borderActive : Theme.border
-
-                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                RowLayout {
-                    id: audioRow
-                    anchors.centerIn: parent
-                    spacing: 5
-
-                    Text {
-                        text: SystemService.audioMuted ? "MUTE" : "VOL"
-                        color: SystemService.audioMuted ? Theme.danger : Theme.accentSoft
-                        font.family: Theme.fontMono
-                        font.pixelSize: 10
-                        font.bold: true
-                    }
-
-                    Text {
-                        text: SystemService.audioAvailable ? (SystemService.audioVolume + "%") : "--"
-                        color: SystemService.audioMuted ? Theme.inkMuted : Theme.ink
-                        font.family: Theme.fontMono
-                        font.pixelSize: 11
-                    }
-                }
-
-                MouseArea {
-                    id: audioMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: mouse => {
-                        if (mouse.button === Qt.LeftButton) {
-                            SystemService.audioCommand("mute");
-                        } else {
-                            SystemService.audioCommand("cycle");
-                        }
-                    }
-                    onWheel: wheel => {
-                        if (wheel.angleDelta.y > 0) {
-                            SystemService.audioCommand("up");
-                        } else if (wheel.angleDelta.y < 0) {
-                            SystemService.audioCommand("down");
-                        }
-                    }
-                }
-            }
-
-            // Network Indicator
-            Rectangle {
-                implicitWidth: netRow.implicitWidth + 14
-                implicitHeight: 24
-                radius: 5
-                color: Theme.surface
-                border.width: 1
-                border.color: Theme.border
-
-                RowLayout {
-                    id: netRow
-                    anchors.centerIn: parent
-                    spacing: 5
-
-                    Rectangle {
-                        width: 5
-                        height: 5
-                        radius: 3
-                        color: SystemService.netOnline ? Theme.ok : Theme.danger
-                    }
-
-                    Text {
-                        text: SystemService.netLabel
-                        color: Theme.inkMuted
-                        font.family: Theme.fontMono
-                        font.pixelSize: 11
-                    }
-                }
-            }
-
-            // System Tray (renders only when items exist)
             RowLayout {
-                visible: trayRepeater.count > 0
-                spacing: 4
+                id: rightSection
+                anchors.centerIn: parent
+                spacing: 6
 
-                Repeater {
-                    id: trayRepeater
-                    model: SystemTray.items
+                // Clanker IA Pill (Live GPU VRAM/Temp + Tintero state)
+                Rectangle {
+                    id: clankerPill
+                    implicitWidth: clankerRow.implicitWidth + 16
+                    implicitHeight: 26
+                    radius: 10
+                    color: bar.clankerOpen ? Theme.accentDim : (clankerMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    border.width: 1
+                    border.color: bar.clankerOpen ? Theme.accent : "transparent"
 
-                    delegate: Rectangle {
-                        required property var modelData
-                        implicitWidth: 22
-                        implicitHeight: 22
-                        radius: 4
-                        color: trayMouse.containsMouse ? Theme.surfaceAlt : "transparent"
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                        Image {
-                            anchors.centerIn: parent
-                            width: 14
-                            height: 14
-                            source: modelData.icon || ""
-                            smooth: true
+                    RowLayout {
+                        id: clankerRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Rectangle {
+                            width: 6
+                            height: 6
+                            radius: 3
+                            color: SystemService.tinteroActive
+                                ? Theme.ok
+                                : (SystemService.gpuAvailable ? Theme.accent : Theme.inkDim)
+
+                            Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         }
 
-                        MouseArea {
-                            id: trayMouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            acceptedButtons: Qt.LeftButton | Qt.RightButton
-                            cursorShape: Qt.PointingHandCursor
-                            onClicked: mouse => {
-                                if (mouse.button === Qt.RightButton && modelData.hasMenu) {
-                                    modelData.display(bar, mapToItem(null, mouse.x, mouse.y).x, bar.height);
-                                } else {
-                                    modelData.activate();
+                        Text {
+                            text: "󰍛"
+                            color: Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            text: {
+                                if (!SystemService.gpuAvailable) return "IA";
+                                const vramGb = (SystemService.gpuVramUsedMb / 1024).toFixed(1);
+                                const tag = SystemService.tinteroActive ? " · AI" : "";
+                                return vramGb + "G · " + SystemService.gpuTempC + "°C" + tag;
+                            }
+                            color: Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        id: clankerMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.clankerRequested()
+                    }
+                }
+
+                // Audio Pill (scroll = volume, left click = mute, right click = cycle output sink)
+                Rectangle {
+                    id: audioPill
+                    implicitWidth: audioRow.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: 10
+                    color: audioMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    border.width: 1
+                    border.color: audioMouse.containsMouse ? Theme.borderActive : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: audioRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Text {
+                            text: SystemService.audioMuted ? "󰖁" : (SystemService.audioVolume > 50 ? "󰕾" : "󰖀")
+                            color: SystemService.audioMuted ? Theme.danger : Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                        }
+
+                        Text {
+                            text: SystemService.audioAvailable
+                                ? (SystemService.audioMuted ? "MUTE" : (SystemService.audioVolume + "%"))
+                                : "--"
+                            color: SystemService.audioMuted ? Theme.inkMuted : Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        id: audioMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.LeftButton) {
+                                SystemService.audioCommand("mute");
+                            } else {
+                                SystemService.audioCommand("cycle");
+                            }
+                        }
+                        onWheel: wheel => {
+                            if (wheel.angleDelta.y > 0) {
+                                SystemService.audioCommand("up");
+                            } else if (wheel.angleDelta.y < 0) {
+                                SystemService.audioCommand("down");
+                            }
+                        }
+                    }
+                }
+
+                // Network Pill
+                Rectangle {
+                    implicitWidth: netRow.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: 10
+                    color: Theme.surfaceAlt
+
+                    RowLayout {
+                        id: netRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Text {
+                            text: !SystemService.netOnline ? "󰖪" : (SystemService.netKind === "wifi" ? "󰖩" : "󰈀")
+                            color: SystemService.netOnline ? Theme.ok : Theme.danger
+                            font.family: Theme.fontMono
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            text: SystemService.netLabel
+                            color: Theme.inkMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+                }
+
+                // System Tray (renders only when items exist)
+                RowLayout {
+                    visible: trayRepeater.count > 0
+                    spacing: 4
+
+                    Repeater {
+                        id: trayRepeater
+                        model: SystemTray.items
+
+                        delegate: Rectangle {
+                            required property var modelData
+                            implicitWidth: 24
+                            implicitHeight: 24
+                            radius: 8
+                            color: trayMouse.containsMouse ? Theme.surfaceHover : "transparent"
+
+                            Image {
+                                anchors.centerIn: parent
+                                width: 15
+                                height: 15
+                                source: modelData.icon || ""
+                                smooth: true
+                            }
+
+                            MouseArea {
+                                id: trayMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: mouse => {
+                                    if (mouse.button === Qt.RightButton && modelData.hasMenu) {
+                                        modelData.display(bar, mapToItem(null, mouse.x, mouse.y).x, bar.height);
+                                    } else {
+                                        modelData.activate();
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
 
-            // 1-Click Theme Switcher Button
-            Rectangle {
-                implicitWidth: 26
-                implicitHeight: 24
-                radius: 5
-                color: themeBtnMouse.containsMouse ? Theme.surfaceHover : Theme.surface
-                border.width: 1
-                border.color: themeBtnMouse.containsMouse ? Theme.accent : Theme.border
-
-                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                Text {
-                    anchors.centerIn: parent
-                    text: Theme.kanji
-                    color: Theme.accent
-                    font.family: Theme.fontCjk
-                    font.pixelSize: 11
-                    font.bold: true
+                Rectangle {
+                    width: 1
+                    height: 16
+                    color: Theme.border
                 }
 
-                MouseArea {
-                    id: themeBtnMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Theme.cycleNext()
+                // Keybinds Cheatsheet Button
+                Rectangle {
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    radius: 10
+                    color: bar.shortcutsOpen ? Theme.accentDim : (helpBtnMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    border.width: 1
+                    border.color: bar.shortcutsOpen ? Theme.accent : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰌌"
+                        color: bar.shortcutsOpen ? Theme.accentSoft : Theme.inkMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                    }
+
+                    MouseArea {
+                        id: helpBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.shortcutsRequested()
+                    }
                 }
-            }
 
-            // Power Menu Button
-            Rectangle {
-                implicitWidth: 26
-                implicitHeight: 24
-                radius: 5
-                color: bar.powerOpen ? Theme.accentDim : (powerBtnMouse.containsMouse ? Theme.surfaceHover : Theme.surface)
-                border.width: 1
-                border.color: bar.powerOpen ? Theme.accent : Theme.border
+                // 1-Click Theme Switcher Button
+                Rectangle {
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    radius: 10
+                    color: themeBtnMouse.containsMouse ? Theme.accentDim : Theme.surfaceAlt
+                    border.width: 1
+                    border.color: themeBtnMouse.containsMouse ? Theme.accent : "transparent"
 
-                Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                Text {
-                    anchors.centerIn: parent
-                    text: "⏻"
-                    color: bar.powerOpen ? Theme.accentSoft : Theme.inkMuted
-                    font.family: Theme.fontMono
-                    font.pixelSize: 12
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰏘"
+                        color: Theme.accent
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                    }
+
+                    MouseArea {
+                        id: themeBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Theme.cycleNext()
+                    }
                 }
 
-                MouseArea {
-                    id: powerBtnMouse
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: bar.powerRequested()
+                // Power Menu Button
+                Rectangle {
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    radius: 10
+                    color: bar.powerOpen ? Theme.danger : (powerBtnMouse.containsMouse ? Theme.accentDim : Theme.surfaceAlt)
+                    border.width: 1
+                    border.color: bar.powerOpen || powerBtnMouse.containsMouse ? Theme.danger : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "⏻"
+                        color: bar.powerOpen ? Theme.bg : (powerBtnMouse.containsMouse ? Theme.danger : Theme.inkMuted)
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                    }
+
+                    MouseArea {
+                        id: powerBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.powerRequested()
+                    }
                 }
             }
         }

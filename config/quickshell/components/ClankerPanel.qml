@@ -21,7 +21,7 @@ PanelWindow {
     }
 
     margins {
-        top: 44
+        top: 54
         right: 12
     }
 
@@ -35,7 +35,7 @@ PanelWindow {
     Rectangle {
         id: card
         anchors.fill: parent
-        radius: 8
+        radius: 14
         color: Theme.bg
         border.width: 1
         border.color: Theme.borderActive

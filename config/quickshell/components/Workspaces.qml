@@ -6,9 +6,8 @@ import ".."
 
 RowLayout {
     id: wsRoot
-    spacing: 4
+    spacing: 5
 
-    readonly property var kanjiLabels: ["一", "二", "三", "四", "五", "六", "七", "八", "九"]
     readonly property int activeId: Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.id : 1
 
     function isOccupied(wsId) {
@@ -32,12 +31,12 @@ RowLayout {
             readonly property bool shouldShow: modelData <= 4 || isActive || occupied
 
             visible: shouldShow
-            implicitWidth: isActive ? 34 : 24
-            implicitHeight: 22
-            radius: 5
-            color: isActive ? Theme.accentDim : (wsMouse.containsMouse ? Theme.surfaceHover : Theme.surface)
+            implicitWidth: isActive ? 36 : 26
+            implicitHeight: 24
+            radius: 12
+            color: isActive ? Theme.accent : (wsMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
             border.width: 1
-            border.color: isActive ? Theme.accent : (occupied ? Theme.border : "transparent")
+            border.color: isActive ? Theme.accentSoft : (occupied ? Theme.border : "transparent")
 
             Behavior on implicitWidth {
                 NumberAnimation { duration: 180; easing.type: Easing.OutExpo }
@@ -54,33 +53,25 @@ RowLayout {
                 spacing: 4
 
                 Text {
-                    text: wsRoot.kanjiLabels[modelData - 1] || String(modelData)
-                    color: pill.isActive ? Theme.ink : (pill.occupied ? Theme.inkMuted : Theme.inkDim)
-                    font.family: Theme.fontCjk
+                    text: String(modelData)
+                    color: pill.isActive ? Theme.bg : (pill.occupied ? Theme.ink : Theme.inkDim)
+                    font.family: Theme.fontMono
                     font.pixelSize: 11
-                    font.bold: pill.isActive
+                    font.bold: pill.isActive || pill.occupied
 
                     Behavior on color {
                         ColorAnimation { duration: 150; easing.type: Easing.OutCubic }
                     }
                 }
 
-                // Subtle status dot for occupied or active workspace
                 Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.isActive || pill.occupied
-                    width: pill.isActive ? 5 : 3
-                    height: pill.isActive ? 5 : 3
-                    radius: 3
-                    color: pill.isActive ? Theme.accent : Theme.accentSoft
-                    opacity: pill.isActive ? 1.0 : 0.65
-
-                    Behavior on width {
-                        NumberAnimation { duration: 160; easing.type: Easing.OutExpo }
-                    }
-                    Behavior on color {
-                        ColorAnimation { duration: 160; easing.type: Easing.OutCubic }
-                    }
+                    visible: !pill.isActive && pill.occupied
+                    width: 4
+                    height: 4
+                    radius: 2
+                    color: Theme.accent
+                    opacity: 0.9
                 }
             }
 

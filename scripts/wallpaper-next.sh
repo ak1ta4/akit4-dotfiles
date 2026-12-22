@@ -12,14 +12,23 @@ source "$SCRIPT_DIR/lib/common.sh"
 ensure_runtime_dirs
 load_local_conf
 
-if ! command -v swww >/dev/null 2>&1; then
-    log_warn "swww is not installed."
+# Detect wallpaper daemon (awww is the Arch successor to swww)
+wp_bin=""
+wp_daemon=""
+if command -v awww >/dev/null 2>&1; then
+    wp_bin="awww"
+    wp_daemon="awww-daemon"
+elif command -v swww >/dev/null 2>&1; then
+    wp_bin="swww"
+    wp_daemon="swww-daemon"
+else
+    log_warn "Neither awww nor swww is installed."
     exit 0
 fi
 
 # Start daemon lazily if not running
-if ! pgrep -x swww-daemon >/dev/null 2>&1; then
-    swww-daemon >/dev/null 2>&1 &
+if ! pgrep -x "$wp_daemon" >/dev/null 2>&1; then
+    "$wp_daemon" >/dev/null 2>&1 &
     sleep 0.3
 fi
 
@@ -56,7 +65,7 @@ for i in "${!wallpapers[@]}"; do
 done
 
 printf '%s\n' "$next_wp" > "$idx_file"
-swww img "$next_wp" \
+"$wp_bin" img "$next_wp" \
     --transition-type grow \
     --transition-pos 0.5,0.5 \
     --transition-fps 120 \

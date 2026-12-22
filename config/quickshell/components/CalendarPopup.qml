@@ -20,7 +20,7 @@ PanelWindow {
     }
 
     margins {
-        top: 44
+        top: 54
     }
 
     implicitWidth: 268
@@ -61,7 +61,7 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        radius: 8
+        radius: 14
         color: Theme.bg
         border.width: 1
         border.color: Theme.borderActive

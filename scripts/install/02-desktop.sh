@@ -58,8 +58,15 @@ else
     fi
 fi
 
-# Wallpaper daemon (official repo or AUR)
-install_pkg_optional swww
+# Wallpaper daemon (awww is the Arch successor to swww)
+if command -v pacman >/dev/null 2>&1 && pacman -Si awww >/dev/null 2>&1; then
+    install_pkgs awww
+else
+    install_pkg_optional awww
+    if [[ "$DRY_RUN" != "1" ]] && ! command -v awww >/dev/null 2>&1 && ! command -v swww >/dev/null 2>&1; then
+        install_pkg_optional swww
+    fi
+fi
 
 # Optional utilities & fonts: installed resiliently so one renamed package on vanilla Arch
 # never crashes the desktop stage.
@@ -79,6 +86,10 @@ optional_pkgs=(
     ttf-jetbrains-mono-nerd
     noto-fonts-cjk
     inter-font
+    papirus-icon-theme
+    thunar
+    thunar-archive-plugin
+    gvfs
 )
 
 install_pkgs_resilient "${optional_pkgs[@]}"
