@@ -69,6 +69,7 @@ cd ~/akit4-dotfiles
 | `Alt + Tab` / `Super + Tab` | Selector visual de ventanas estilo Windows (mantén `Alt`, cicla con `Tab`, suelta `Alt`) |
 | `Ctrl + Alt + T` / `Super + Enter` | Abrir terminal (`kitty`) |
 | `Super + E` | Gestor de archivos (`thunar` / fallback `yazi`) |
+| `Super + V` | Historial del portapapeles estilo Win+V (`cliphist` + Rofi) |
 | `Alt + F4` / `Super + Q` | Cerrar ventana activa |
 | `Alt + F10` / `Super + F` | Maximizar / Pantalla completa |
 | `Super + M` / `Super + Shift + M` | Minimizar ventana (`special:minimized`) / Mostrar minimizadas |

@@ -80,6 +80,7 @@ helper_scripts=(
     workspace-smart.sh
     wallpaper-next.sh
     audio-cycle.sh
+    clipboard-menu.sh
     screenshot.sh
     clanker-toggle.sh
     clanker-gpu.sh

@@ -330,6 +330,7 @@ hl.bind("SUPER + Return", run("kitty"))
 hl.bind("CTRL + q",       run(rofi_primary))
 hl.bind("ALT + F2",       run(rofi_primary))
 hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
+hl.bind("SUPER + v",      run(scripts .. "/clipboard-menu.sh"))
 hl.bind("SUPER + l",      run("hyprlock"))
 
 -- Native 120 Hz Windows-Style Alt+Tab / Super+Tab (Quickshell IPC: hold Alt, tap Tab cyclically including current window, release Alt to switch)

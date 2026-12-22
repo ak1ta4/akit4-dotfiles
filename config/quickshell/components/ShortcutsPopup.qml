@@ -37,7 +37,8 @@ PanelWindow {
                 { k: "Ctrl + Alt + T / Super + ↵", d: "Abrir terminal (Kitty)" },
                 { k: "Super + E",                d: "Gestor de archivos" },
                 { k: "Alt + F4 / Super + Q",     d: "Cerrar ventana activa" },
-                { k: "Ctrl + C / Ctrl + V",      d: "Copiar / Pegar (también en Kitty)" }
+                { k: "Ctrl + C / Ctrl + V",      d: "Copiar / Pegar (también en Kitty)" },
+                { k: "Super + V",                d: "Historial portapapeles (Win+V)" }
             ]
         },
         {
