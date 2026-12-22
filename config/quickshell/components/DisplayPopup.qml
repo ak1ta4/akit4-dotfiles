@@ -209,7 +209,7 @@ PanelWindow {
                             }
 
                             Text {
-                                implicitWidth: 34
+                                Layout.preferredWidth: 34
                                 horizontalAlignment: Text.AlignRight
                                 text: modelData.brightness + "%"
                                 color: Theme.ink
@@ -262,7 +262,7 @@ PanelWindow {
                             }
 
                             Text {
-                                implicitWidth: 34
+                                Layout.preferredWidth: 34
                                 horizontalAlignment: Text.AlignRight
                                 text: modelData.contrast + "%"
                                 color: Theme.inkMuted
