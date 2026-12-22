@@ -18,7 +18,7 @@ configuration {
     kb-move-char-forward: "";
     kb-row-down: "Alt+Tab,Super+Tab,Right,Down,Tab";
     kb-row-up: "Alt+ISO_Left_Tab,Super+ISO_Left_Tab,Left,Up,ISO_Left_Tab";
-    kb-accept-entry: "!Alt+Tab,!Alt+ISO_Left_Tab,!Alt_L,!Super_L,Return";
+    kb-accept-entry: "!Alt_L,!Alt_R,!Super_L,Return";
     kb-cancel: "Alt+Escape,Escape";
 }
 
