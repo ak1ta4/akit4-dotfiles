@@ -21,12 +21,13 @@ PanelWindow {
     }
 
     margins {
-        top: 54
+        top: 52
         right: 12
     }
 
-    implicitWidth: 360
+    implicitWidth: 368
     implicitHeight: contentCol.implicitHeight + 28
+    exclusiveZone: 0
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
@@ -36,7 +37,8 @@ PanelWindow {
         id: card
         anchors.fill: parent
         radius: 14
-        color: Theme.bg
+        clip: true
+        color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
 

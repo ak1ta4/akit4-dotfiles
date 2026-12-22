@@ -20,11 +20,12 @@ PanelWindow {
     }
 
     margins {
-        top: 54
+        top: 52
     }
 
     implicitWidth: 268
     implicitHeight: 248
+    exclusiveZone: 0
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay

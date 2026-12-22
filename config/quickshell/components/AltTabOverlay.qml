@@ -24,6 +24,7 @@ PanelWindow {
         right: true
     }
 
+    exclusiveZone: 0
     color: "transparent"
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-alttab"
