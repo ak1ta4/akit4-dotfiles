@@ -43,6 +43,8 @@ QtObject {
     property string quotaProvider: "AI Quota"
     property string quotaSummary: "Not configured"
     property int quotaPct: 0
+    property int quota5hPct: -1
+    property int quotaWeeklyPct: -1
 
     // Homelab snapshot (scripts/clanker-homelab.sh)
     property bool homelabConfigured: false
@@ -187,6 +189,8 @@ QtObject {
                     svc.quotaProvider = String(obj.provider || "AI Quota");
                     svc.quotaSummary = String(obj.summary || "Not configured");
                     svc.quotaPct = Number(obj.pct || 0);
+                    svc.quota5hPct = (obj.pct_5h !== undefined && obj.pct_5h !== null) ? Number(obj.pct_5h) : -1;
+                    svc.quotaWeeklyPct = (obj.pct_weekly !== undefined && obj.pct_weekly !== null) ? Number(obj.pct_weekly) : -1;
                 } catch (e) {}
             }
         }

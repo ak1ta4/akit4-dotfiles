@@ -278,6 +278,71 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 6
 
+                // Live AI Quota Pill (5h & Weekly usage % directly on the bar; click toggles Clanker IA)
+                Rectangle {
+                    id: quotaPill
+                    visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0
+                    implicitWidth: quotaRow.implicitWidth + 16
+                    implicitHeight: 26
+                    radius: 10
+                    color: bar.clankerOpen ? Theme.accentDim : (quotaMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    border.width: 1
+                    border.color: bar.clankerOpen
+                        ? Theme.accent
+                        : ((SystemService.quota5hPct >= 90 || SystemService.quotaWeeklyPct >= 90) ? Theme.danger : "transparent")
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: quotaRow
+                        anchors.centerIn: parent
+                        spacing: 6
+
+                        Text {
+                            text: "󰚩"
+                            color: Theme.accent
+                            font.family: Theme.fontMono
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            text: "5h " + SystemService.quota5hPct + "%"
+                            color: SystemService.quota5hPct >= 90
+                                ? Theme.danger
+                                : (SystemService.quota5hPct >= 70 ? Theme.warn : Theme.ink)
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            font.bold: SystemService.quota5hPct >= 70
+                        }
+
+                        Text {
+                            text: "·"
+                            color: Theme.inkDim
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+
+                        Text {
+                            text: "7d " + SystemService.quotaWeeklyPct + "%"
+                            color: SystemService.quotaWeeklyPct >= 90
+                                ? Theme.danger
+                                : (SystemService.quotaWeeklyPct >= 70 ? Theme.warn : Theme.inkMuted)
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            font.bold: SystemService.quotaWeeklyPct >= 70
+                        }
+                    }
+
+                    MouseArea {
+                        id: quotaMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.clankerRequested()
+                    }
+                }
+
                 // Clanker IA Pill (Live GPU VRAM/Temp + Tintero state)
                 Rectangle {
                     id: clankerPill
