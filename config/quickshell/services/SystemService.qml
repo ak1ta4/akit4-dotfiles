@@ -70,8 +70,9 @@ QtObject {
     property bool audioMuted: false
     property string audioSink: "Audio"
 
-    // Secondary monitors brightness (scripts/clanker-brightness.sh)
+    // Per-monitor brightness & contrast (scripts/clanker-brightness.sh)
     property int secBrightness: 45
+    property var displays: []
 
     // Network (scripts/clanker-net.sh)
     property bool netOnline: false
@@ -143,8 +144,11 @@ QtObject {
         if (!data || data.trim().length === 0) return;
         try {
             const obj = JSON.parse(data);
-            if (obj.pct !== undefined && obj.pct !== null) {
-                svc.secBrightness = Number(obj.pct);
+            if (obj.sec_pct !== undefined && obj.sec_pct !== null) {
+                svc.secBrightness = Number(obj.sec_pct);
+            }
+            if (Array.isArray(obj.monitors)) {
+                svc.displays = obj.monitors;
             }
         } catch (e) {}
     }
@@ -422,6 +426,15 @@ QtObject {
     function brightnessCommand(verb) {
         _brightActionProc.running = false;
         _brightActionProc.command = [svc.binDir + "/clanker-brightness.sh", verb];
+        _brightActionProc.running = true;
+    }
+
+    function setDisplay(role, brightness, contrast) {
+        _brightActionProc.running = false;
+        _brightActionProc.command = [
+            svc.binDir + "/clanker-brightness.sh", "set",
+            String(role), String(Math.round(brightness)), String(Math.round(contrast))
+        ];
         _brightActionProc.running = true;
     }
 

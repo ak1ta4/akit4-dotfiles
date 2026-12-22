@@ -13,11 +13,13 @@ PanelWindow {
     property bool calendarOpen: false
     property bool powerOpen: false
     property bool shortcutsOpen: false
+    property bool displayOpen: false
 
     signal clankerRequested()
     signal calendarRequested()
     signal powerRequested()
     signal shortcutsRequested()
+    signal displayRequested()
 
     screen: targetScreen
     visible: targetScreen !== null
@@ -433,15 +435,15 @@ PanelWindow {
                     }
                 }
 
-                // Secondary Monitors Brightness Pill (scroll = ±5%, click = toggle 30% / 100%)
+                // Display Brightness & Contrast Pill (click opens 3-monitor sliders; scroll adjusts secondary monitors)
                 Rectangle {
                     id: brightPill
                     implicitWidth: brightRow.implicitWidth + 14
                     implicitHeight: 26
                     radius: 10
-                    color: brightMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    color: bar.displayOpen ? Theme.accentDim : (brightMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
                     border.width: 1
-                    border.color: brightMouse.containsMouse ? Theme.borderActive : "transparent"
+                    border.color: bar.displayOpen ? Theme.accent : (brightMouse.containsMouse ? Theme.borderActive : "transparent")
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -471,7 +473,7 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: SystemService.brightnessCommand("toggle")
+                        onClicked: bar.displayRequested()
                         onWheel: wheel => {
                             if (wheel.angleDelta.y > 0) {
                                 SystemService.brightnessCommand("up");

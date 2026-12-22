@@ -11,6 +11,7 @@ ShellRoot {
     property bool calendarOpen: false
     property bool powerOpen: false
     property bool shortcutsOpen: false
+    property bool displayOpen: false
 
     readonly property var primaryScreen: SystemService.resolvePrimaryScreen(Quickshell.screens)
 
@@ -20,7 +21,7 @@ ShellRoot {
         function onRawEvent(event) {
             const n = event.name || "";
             if (n === "activewindow" || n === "activewindowv2" || n === "workspace" || n === "focusedmon") {
-                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen) {
+                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen) {
                     root.closeAllPopups();
                 }
             }
@@ -32,6 +33,7 @@ ShellRoot {
         calendarOpen = false;
         powerOpen = false;
         shortcutsOpen = false;
+        displayOpen = false;
     }
 
     function toggleClanker() {
@@ -59,6 +61,15 @@ ShellRoot {
         const next = !shortcutsOpen;
         closeAllPopups();
         shortcutsOpen = next;
+    }
+
+    function toggleDisplay() {
+        const next = !displayOpen;
+        closeAllPopups();
+        displayOpen = next;
+        if (next) {
+            SystemService.brightnessCommand("status");
+        }
     }
 
     // IPC endpoints used by scripts/clanker-toggle.sh, scripts/theme-apply.sh & keybinds
@@ -112,10 +123,12 @@ ShellRoot {
         calendarOpen: root.calendarOpen
         powerOpen: root.powerOpen
         shortcutsOpen: root.shortcutsOpen
+        displayOpen: root.displayOpen
         onClankerRequested: root.toggleClanker()
         onCalendarRequested: root.toggleCalendar()
         onPowerRequested: root.togglePower()
         onShortcutsRequested: root.toggleShortcuts()
+        onDisplayRequested: root.toggleDisplay()
     }
 
     // Animated Clanker IA dropdown
@@ -137,6 +150,13 @@ ShellRoot {
         targetScreen: root.primaryScreen
         shown: root.shortcutsOpen
         onCloseRequested: root.shortcutsOpen = false
+    }
+
+    // Per-monitor brightness & contrast popup
+    DisplayPopup {
+        targetScreen: root.primaryScreen
+        shown: root.displayOpen
+        onCloseRequested: root.displayOpen = false
     }
 
     // Compact power menu dropdown
