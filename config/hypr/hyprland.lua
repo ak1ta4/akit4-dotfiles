@@ -59,8 +59,8 @@ hl.env("LIBVA_DRIVER_NAME", "nvidia")
 hl.env("GBM_BACKEND", "nvidia-drm")
 hl.env("__GLX_VENDOR_LIBRARY_NAME", "nvidia")
 hl.env("NVD_BACKEND", "direct")
-hl.env("__GL_GSYNC_ALLOWED", "1")
-hl.env("__GL_VRR_ALLOWED", "1")
+hl.env("__GL_GSYNC_ALLOWED", "0")
+hl.env("__GL_VRR_ALLOWED", "0")
 
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
@@ -108,9 +108,9 @@ hl.config({
 
     dwindle = {
         preserve_split = true,
-        smart_split = false,
+        smart_split = true,
         smart_resizing = true,
-        force_split = 2,
+        force_split = 0,
     },
 
     input = {
@@ -138,7 +138,7 @@ hl.config({
         rounding = 10,
         rounding_power = 2,
         active_opacity = 1.0,
-        inactive_opacity = 0.95,
+        inactive_opacity = 1.0,
         fullscreen_opacity = 1.0,
         dim_inactive = false,
 
@@ -173,10 +173,14 @@ hl.config({
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         background_color = theme.bg,
-        vrr = 1,
+        vrr = 0,
         focus_on_activate = true,
         mouse_move_enables_dpms = true,
         key_press_enables_dpms = true,
+    },
+
+    render = {
+        direct_scanout = 0,
     },
 
     cursor = {
