@@ -183,6 +183,7 @@ hl.config({
         direct_scanout = 0,
         cm_auto_hdr = 0,
         cm_enabled = false,
+        not_shown_fifo_lock = 2,
     },
 
     cursor = {
@@ -329,7 +330,8 @@ hl.bind("CTRL + ALT + t", run("kitty"))
 hl.bind("SUPER + Return", run("kitty"))
 hl.bind("CTRL + q",       run(rofi_primary))
 hl.bind("ALT + F2",       run(rofi_primary))
-hl.bind("SUPER + e",      run("sh -c 'command -v thunar >/dev/null 2>&1 && exec thunar || exec kitty -e yazi'"))
+hl.bind("SUPER + e",      run("kitty -e yazi"))
+hl.bind("SUPER + SHIFT + e", run("thunar"))
 hl.bind("SUPER + v",      run(scripts .. "/clipboard-menu.sh"))
 hl.bind("SUPER + l",      run("hyprlock"))
 

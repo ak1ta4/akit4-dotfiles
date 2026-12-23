@@ -40,7 +40,7 @@ cd ~/akit4-dotfiles
 ## Características principales
 
 - **Hyprland `0.57+` 100% Lua ([config/hypr/hyprland.lua](config/hypr/hyprland.lua)):**
-  - Todos los atajos envueltos en callbacks Lua (`run()` / `dsp()`) compatibles con `0.57.2`, distribución de teclado español (`es`), y optimizaciones NVIDIA Wayland (`vrr = 0` en escritorio, `direct_scanout = 0`, `cm_auto_hdr = 0`, `cm_enabled = false`) para eliminar flickering en multi-monitor mixto y pantallazos negros wide-gamut/HDR al entrar en pantalla completa.
+  - Todos los atajos envueltos en callbacks Lua (`run()` / `dsp()`) compatibles con `0.57.2`, distribución de teclado español (`es`), y optimizaciones NVIDIA Wayland (`vrr = 0` en escritorio, `direct_scanout = 0`, `cm_auto_hdr = 0`, `cm_enabled = false`, `not_shown_fifo_lock = 2`) para eliminar flickering en multi-monitor mixto, pantallazos negros wide-gamut/HDR al entrar en pantalla completa y superficies EGL en blanco al mover ventanas.
 - **Barra Quickshell en islas flotantes OLED ([config/quickshell/components/Bar.qml](config/quickshell/components/Bar.qml)):**
   - Barra plana superior (sin notch) **exclusivamente en el monitor 4K primario**, con 3 islas redondeadas con borde reactivo al tema:
     - **Izquierda:** lanzador de apps (clic abre Rofi), escritorios `1–4` estilo GNOME, y título de ventana activa.
@@ -49,9 +49,9 @@ cd ~/akit4-dotfiles
 - **Alt+Tab nativo a 120 Hz estilo Windows ([config/quickshell/components/AltTabOverlay.qml](config/quickshell/components/AltTabOverlay.qml)):**
   - Tarjetas horizontales OLED centradas con foco exclusivo de teclado: mantén `Alt`, pulsa `Tab` para ciclar por todas las ventanas (incluida la marcada como `ACTUAL`) y **suelta `Alt`** para cambiar al instante sin pulsar Enter.
 - **Lanzador Rofi centrado-superior en monitor primario ([config/rofi/config.rasi](config/rofi/config.rasi)):**
-  - Abre siempre en el monitor 4K principal con fondo sutil semitransparente: **clic fuera cierra el lanzador**, clic en una app la abre al instante y `Super + Space` hace toggle.
-- **Panel Clanker IA ([config/quickshell/components/ClankerPanel.qml](config/quickshell/components/ClankerPanel.qml)):**
-  - Telemetría NVIDIA en vivo (`nvidia-smi`), control Start/Stop de IA local (`systemd --user` `tintero.service` con `llama.cpp` CUDA), cuota `agy usage --json` y snapshot opcional de homelab por SSH.
+  - Abre siempre en el monitor 4K principal con fondo sutil semitransparente: **clic fuera cierra el lanzador**, clic en una app la abre al instante y `Ctrl + Q` hace toggle.
+- **Panel IA & GPU ([config/quickshell/components/ClankerPanel.qml](config/quickshell/components/ClankerPanel.qml)):**
+  - Telemetría NVIDIA en vivo (`nvidia-smi`), control Start/Stop y selector de modelo de IA local (`systemd --user` `tintero.service`), gráfica sparkline en vivo de tok/s (Gen/Prefill) + aceptación MTP, y cuotas `agy` y OpenCode Go.
 - **3 monitores automáticos estilo GNOME ([scripts/monitor-detect.sh](scripts/monitor-detect.sh), [scripts/monitor-focus.sh](scripts/monitor-focus.sh)):**
   - Empareja conectores por resolución nativa máxima (inmune a cambios `DP-x`/`HDMI-x`), fija escritorios `1–4` en el monitor primario y espacios fijos `L`/`R` en los monitores laterales.
 - **Temas OLED en vivo (`themes/*.json`) + `awww`:**
@@ -68,7 +68,7 @@ cd ~/akit4-dotfiles
 | `Ctrl + Q` / `Alt + F2` | Lanzador de apps Rofi (siempre en monitor primario; clic fuera cierra) |
 | `Alt + Tab` / `Super + Tab` | Selector visual de ventanas estilo Windows (mantén `Alt`, cicla con `Tab`, suelta `Alt`) |
 | `Ctrl + Alt + T` / `Super + Enter` | Abrir terminal (`kitty`) |
-| `Super + E` | Gestor de archivos (`thunar` / fallback `yazi`) |
+| `Super + E` / `Super + Shift + E` | Gestor de archivos en terminal (`yazi`) / GUI (`thunar`) |
 | `Super + V` | Historial del portapapeles estilo Win+V (`cliphist` + Rofi) |
 | `Alt + F4` / `Super + Q` | Cerrar ventana activa |
 | `Alt + F10` / `Super + F` | Maximizar / Pantalla completa |
@@ -80,7 +80,7 @@ cd ~/akit4-dotfiles
 | `Super + Shift + 1 / 2 / 3` | Enviar ventana activa directo a Pantalla 1 / 2 / 3 |
 | `Super + Alt + ← / →` | Cambiar de escritorio (`1–4` en monitor principal; `+ Shift` mueve la ventana) |
 | `Super + Arrastrar izq / der` | Mover / redimensionar ventana con ratón |
-| `Print` / `Super + Shift + S` | Captura de área (`grim` + `slurp` + `wl-copy` + `swappy`) |
+| `Print` / `Super + Shift + S` | Captura de área directa al portapapeles (`grim` + `slurp` + `wl-copy` PNG) |
 | `Shift + Print` | Captura de pantalla completa del monitor activo |
 | `Super + Shift + I` / `Alt + Q` | Abrir/cerrar panel **Clanker IA** |
 | `Super + Shift + T` | Siguiente tema OLED (`sakura` / `cyan` / `amber`) |

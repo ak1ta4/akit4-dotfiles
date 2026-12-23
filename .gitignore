@@ -3,6 +3,12 @@ config/local.conf
 local.conf
 *.local.conf
 
+# Private ecosystem env files & credentials (NEVER commit)
+.env
+.env.*
+!.env.private.example
+*.smbcredentials
+
 # Runtime caches & generated state
 .cache/
 *.bak
