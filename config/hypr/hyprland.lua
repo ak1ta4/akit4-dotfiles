@@ -108,9 +108,10 @@ hl.config({
 
     dwindle = {
         preserve_split = true,
-        smart_split = true,
+        smart_split = false,
         smart_resizing = true,
-        force_split = 0,
+        force_split = 2,
+        split_width_multiplier = 0.25,
     },
 
     input = {
@@ -401,11 +402,11 @@ hl.bind("SUPER + h",     dsp(hl.dsp.focus({ direction = "left" })))
 hl.bind("SUPER + j",     dsp(hl.dsp.focus({ direction = "down" })))
 hl.bind("SUPER + k",     dsp(hl.dsp.focus({ direction = "up" })))
 
--- Move / Swap Window Within Monitor (and across monitor edges): Super + Shift + Arrows
-hl.bind("SUPER + SHIFT + Left",  dsp(hl.dsp.window.move({ direction = "left" })))
-hl.bind("SUPER + SHIFT + Right", dsp(hl.dsp.window.move({ direction = "right" })))
-hl.bind("SUPER + SHIFT + Up",    dsp(hl.dsp.window.move({ direction = "up" })))
-hl.bind("SUPER + SHIFT + Down",  dsp(hl.dsp.window.move({ direction = "down" })))
+-- Move / Swap Window Strictly Within Current Monitor (never flings across monitors; use Super+Shift+1/2/3 for cross-monitor)
+hl.bind("SUPER + SHIFT + Left",  run(scripts .. "/window-move-local.sh left"))
+hl.bind("SUPER + SHIFT + Right", run(scripts .. "/window-move-local.sh right"))
+hl.bind("SUPER + SHIFT + Up",    run(scripts .. "/window-move-local.sh up"))
+hl.bind("SUPER + SHIFT + Down",  run(scripts .. "/window-move-local.sh down"))
 
 -- Direct Monitor Jump & Send (code:10/11/12 = physical keys 1/2/3, immune to Spanish Shift symbols)
 -- 1 = Left LG, 2 = Center ASUS 4K, 3 = Right AOC

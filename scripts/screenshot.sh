@@ -17,6 +17,8 @@ load_local_conf
 
 mode="${1:-area}"
 mkdir -p "$SCREENSHOT_DIR"
+# Auto-prune screenshots older than 7 days to keep disk usage clean
+find "$SCREENSHOT_DIR" -maxdepth 1 -type f \( -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.webp' \) -mtime +7 -delete 2>/dev/null || true
 ts="$(date +%Y-%m-%d_%H-%M-%S)"
 out_file="$SCREENSHOT_DIR/screenshot_${ts}.png"
 

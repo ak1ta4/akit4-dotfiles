@@ -74,12 +74,15 @@ link_item "$CACHY_REPO_ROOT/config/rofi/alttab.rasi" "$CONFIG_HOME/rofi/alttab.r
 link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-3.0/gtk.css"
 link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-4.0/gtk.css"
 link_item "$CACHY_REPO_ROOT/config/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf" "$CONFIG_HOME/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf"
+link_item "$CACHY_REPO_ROOT/config/systemd/user/screenshot-cleanup.service" "$CONFIG_HOME/systemd/user/screenshot-cleanup.service"
+link_item "$CACHY_REPO_ROOT/config/systemd/user/screenshot-cleanup.timer"   "$CONFIG_HOME/systemd/user/screenshot-cleanup.timer"
 
 # 2. Mark scripts executable & symlink helper scripts into ~/.local/bin
 helper_scripts=(
     theme-apply.sh
     monitor-detect.sh
     monitor-focus.sh
+    window-move-local.sh
     workspace-smart.sh
     wallpaper-next.sh
     audio-cycle.sh
@@ -140,6 +143,8 @@ else
         xfconf-query -c thunar -p /misc-open-new-window-as-tab -n -t bool -s true 2>/dev/null || true
         xfconf-query -c thunar -p /misc-middle-click-in-tab -n -t bool -s true 2>/dev/null || true
     fi
+    systemctl --user daemon-reload 2>/dev/null || true
+    systemctl --user enable --now screenshot-cleanup.timer 2>/dev/null || true
     if command -v jq >/dev/null 2>&1; then
         THEME_SILENT=1 "$BIN_HOME/theme-apply.sh" restore
         log_ok "Tema inicial aplicado (${DEFAULT_THEME:-sakura})."
