@@ -26,10 +26,10 @@ Variants {
             right: true
         }
 
-        exclusiveZone: 0
+        exclusionMode: ExclusionMode.Ignore
         color: "transparent"
 
-        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "cachyos-screen-dimmer"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
