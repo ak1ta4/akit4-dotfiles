@@ -32,11 +32,11 @@ PanelWindow {
         {
             title: "ESENCIALES (DEBIAN GNOME)",
             items: [
-                { k: "Ctrl + Q / Alt + F2",      d: "Lanzador de apps (Rofi)" },
+                { k: "Super / Alt + F2",         d: "Lanzador de apps (Rofi)" },
                 { k: "Alt + Tab / Super + Tab",  d: "Selector visual de ventanas" },
                 { k: "Ctrl + Alt + T / Super + ↵", d: "Abrir terminal (Kitty)" },
-                { k: "Super + E",                d: "Gestor de archivos" },
-                { k: "Alt + F4 / Super + Q",     d: "Cerrar ventana activa" },
+                { k: "Super + E / Shift + E",    d: "Yazi / Thunar" },
+                { k: "Ctrl + Q / Alt + F4",      d: "Cerrar ventana activa" },
                 { k: "Ctrl + C / Ctrl + V",      d: "Copiar / Pegar (también en Kitty)" },
                 { k: "Super + V",                d: "Historial portapapeles (Win+V)" }
             ]
@@ -48,8 +48,8 @@ PanelWindow {
                 { k: "Alt + F10 / Super + F",    d: "Maximizar / Pantalla completa" },
                 { k: "Super + M / Shift + M",    d: "Minimizar / Ver minimizadas" },
                 { k: "Super + 1 / 2 / 3",        d: "Ir a pantalla Izq / Centro / Der" },
-                { k: "Super + Shift + 1 / 2 / 3", d: "Mover ventana a pantalla 1 / 2 / 3" },
-                { k: "Super + Shift + ← / →",    d: "Mover ventana a monitor izq / der" },
+                { k: "Alt + Shift + 1 / 2 / 3",  d: "Mover ventana a pantalla 1 / 2 / 3" },
+                { k: "Alt + Shift + Flechas",    d: "Mover/intercambiar ventana (y cruzar)" },
                 { k: "Super + Alt + ← / →",      d: "Cambiar escritorio (+Shift mueve)" }
             ]
         },

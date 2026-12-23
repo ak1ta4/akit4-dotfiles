@@ -349,15 +349,15 @@ end
 
 local rofi_primary = "sh -c 'if pkill -x rofi 2>/dev/null; then exit 0; fi; mon=$(cat \"" .. cachy_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
 
--- Applications & System (Debian GNOME standard)
-hl.bind("CTRL + ALT + t", run("kitty"))
-hl.bind("SUPER + Return", run("kitty"))
-hl.bind("CTRL + q",       run(rofi_primary))
-hl.bind("ALT + F2",       run(rofi_primary))
-hl.bind("SUPER + e",      run("kitty -e yazi"))
+-- Applications & System
+hl.bind("CTRL + ALT + t",    run("kitty"))
+hl.bind("SUPER + Return",    run("kitty"))
+hl.bind("SUPER + Super_L",   run(rofi_primary), { release = true })
+hl.bind("ALT + F2",          run(rofi_primary))
+hl.bind("SUPER + e",         run("kitty -e yazi"))
 hl.bind("SUPER + SHIFT + e", run("thunar"))
-hl.bind("SUPER + v",      run(scripts .. "/clipboard-menu.sh"))
-hl.bind("SUPER + l",      run("hyprlock"))
+hl.bind("SUPER + v",         run(scripts .. "/clipboard-menu.sh"))
+hl.bind("SUPER + l",         run("hyprlock"))
 
 -- Native 120 Hz Windows-Style Alt+Tab / Super+Tab (Quickshell IPC: hold Alt, tap Tab cyclically including current window, release Alt to switch)
 local qs_alttab = "sh -c 'qs ipc call alttab %s >/dev/null 2>&1 || quickshell ipc call alttab %s >/dev/null 2>&1 || true'"
@@ -370,8 +370,6 @@ hl.bind("Alt_R",               run(string.format(qs_alttab, "accept", "accept"))
 hl.bind("ALT + Escape",        run(string.format(qs_alttab, "cancel", "cancel")))
 hl.bind("SUPER + Tab",         run(string.format(qs_alttab, "next", "next")))
 hl.bind("SUPER + SHIFT + Tab", run(string.format(qs_alttab, "prev", "prev")))
-hl.bind("SUPER + Super_L",     run(string.format(qs_alttab, "accept", "accept")), { release = true, transparent = true })
-hl.bind("Super_L",             run(string.format(qs_alttab, "accept", "accept")), { release = true, transparent = true })
 
 -- Clanker IA Panel & Shortcuts Cheatsheet (Quickshell IPC)
 hl.bind("SUPER + SHIFT + i", run(scripts .. "/clanker-toggle.sh"))
@@ -379,6 +377,7 @@ hl.bind("ALT + q",           run(scripts .. "/clanker-toggle.sh"))
 hl.bind("SUPER + F1",        run("sh -c 'qs ipc call shortcuts toggle >/dev/null 2>&1 || quickshell ipc call shortcuts toggle >/dev/null 2>&1 || true'"))
 
 -- Window Management
+hl.bind("CTRL + q",              dsp(hl.dsp.window.close()))
 hl.bind("ALT + F4",              dsp(hl.dsp.window.close()))
 hl.bind("SUPER + q",             dsp(hl.dsp.window.close()))
 hl.bind("ALT + F10",             dsp(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })))
@@ -402,18 +401,18 @@ hl.bind("SUPER + h",     dsp(hl.dsp.focus({ direction = "left" })))
 hl.bind("SUPER + j",     dsp(hl.dsp.focus({ direction = "down" })))
 hl.bind("SUPER + k",     dsp(hl.dsp.focus({ direction = "up" })))
 
--- Move / Swap Window Strictly Within Current Monitor (never flings across monitors; use Super+Shift+1/2/3 for cross-monitor)
-hl.bind("SUPER + SHIFT + Left",  run(scripts .. "/window-move-local.sh left"))
-hl.bind("SUPER + SHIFT + Right", run(scripts .. "/window-move-local.sh right"))
-hl.bind("SUPER + SHIFT + Up",    run(scripts .. "/window-move-local.sh up"))
-hl.bind("SUPER + SHIFT + Down",  run(scripts .. "/window-move-local.sh down"))
+-- Move / Swap Window (Mado style: Alt + Shift + Arrows; swap -> togglesplit -> cross-monitor move)
+hl.bind("ALT + SHIFT + Left",  run(scripts .. "/window-move-local.sh left"))
+hl.bind("ALT + SHIFT + Right", run(scripts .. "/window-move-local.sh right"))
+hl.bind("ALT + SHIFT + Up",    run(scripts .. "/window-move-local.sh up"))
+hl.bind("ALT + SHIFT + Down",  run(scripts .. "/window-move-local.sh down"))
 
 -- Direct Monitor Jump & Send (code:10/11/12 = physical keys 1/2/3, immune to Spanish Shift symbols)
 -- 1 = Left LG, 2 = Center ASUS 4K, 3 = Right AOC
 local monitor_keycodes = { "code:10", "code:11", "code:12" }
 for m, kc in ipairs(monitor_keycodes) do
-    hl.bind("SUPER + " .. kc,         run(scripts .. "/monitor-focus.sh focus " .. m))
-    hl.bind("SUPER + SHIFT + " .. kc, run(scripts .. "/monitor-focus.sh move " .. m))
+    hl.bind("SUPER + " .. kc,       run(scripts .. "/monitor-focus.sh focus " .. m))
+    hl.bind("ALT + SHIFT + " .. kc, run(scripts .. "/monitor-focus.sh move " .. m))
 end
 
 -- Workspaces (GNOME primary-display workspaces 1-4: stays on current monitor, never leaks to side displays L/R)

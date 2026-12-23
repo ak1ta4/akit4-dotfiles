@@ -65,19 +65,19 @@ cd ~/akit4-dotfiles
 
 | Atajo | Acción |
 | :--- | :--- |
-| `Ctrl + Q` / `Alt + F2` | Lanzador de apps Rofi (siempre en monitor primario; clic fuera cierra) |
+| `Super` / `Alt + F2` | Lanzador de apps Rofi (siempre en monitor primario; clic fuera cierra) |
 | `Alt + Tab` / `Super + Tab` | Selector visual de ventanas estilo Windows (mantén `Alt`, cicla con `Tab`, suelta `Alt`) |
 | `Ctrl + Alt + T` / `Super + Enter` | Abrir terminal (`kitty`) |
 | `Super + E` / `Super + Shift + E` | Gestor de archivos en terminal (`yazi`) / GUI (`thunar`) |
 | `Super + V` | Historial del portapapeles estilo Win+V (`cliphist` + Rofi) |
-| `Alt + F4` / `Super + Q` | Cerrar ventana activa |
+| `Ctrl + Q` / `Alt + F4` / `Super + Q` | Cerrar ventana activa |
 | `Alt + F10` / `Super + F` | Maximizar / Pantalla completa |
 | `Super + M` / `Super + Shift + M` | Minimizar ventana (`special:minimized`) / Mostrar minimizadas |
 | `Super + Shift + Space` | Alternar ventana flotante centrada |
 | `Super + Flechas` (`← → ↑ ↓`) | Redimensionar ventana activa (`±80 px`) |
-| `Super + Shift + Flechas` | Mover/intercambiar ventana en el layout (y cruzar entre monitores) |
+| `Alt + Shift + Flechas` | Mover/intercambiar ventana en el layout (y cruzar entre monitores) |
 | `Super + 1 / 2 / 3` | Enfocar Pantalla 1 (Izq) / Pantalla 2 (Centro 4K) / Pantalla 3 (Der) |
-| `Super + Shift + 1 / 2 / 3` | Enviar ventana activa directo a Pantalla 1 / 2 / 3 |
+| `Alt + Shift + 1 / 2 / 3` | Enviar ventana activa directo a Pantalla 1 / 2 / 3 |
 | `Super + Alt + ← / →` | Cambiar de escritorio (`1–4` en monitor principal; `+ Shift` mueve la ventana) |
 | `Super + Arrastrar izq / der` | Mover / redimensionar ventana con ratón |
 | `Print` / `Super + Shift + S` | Captura de área directa al portapapeles (`grim` + `slurp` + `wl-copy` PNG) |
