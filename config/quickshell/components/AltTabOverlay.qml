@@ -13,6 +13,7 @@ PanelWindow {
     property bool shown: false
     property var windows: []
     property int selectedIndex: 0
+    property double _lastAcceptMs: 0
 
     screen: targetScreen
     visible: targetScreen !== null && (shown || fadeAnim.running)
@@ -29,6 +30,23 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-alttab"
     WlrLayershell.keyboardFocus: shown ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    function appIconSource(cls) {
+        const c = (cls || "").trim();
+        if (!c) return "";
+        try {
+            const entry = DesktopEntries.heuristicLookup(c);
+            if (entry && entry.icon && entry.icon.length > 0) {
+                const p = Quickshell.iconPath(entry.icon, true);
+                if (p && p.length > 0) return p;
+            }
+        } catch (e) {}
+        try {
+            const direct = Quickshell.iconPath(c.toLowerCase(), true);
+            if (direct && direct.length > 0) return direct;
+        } catch (e) {}
+        return "";
+    }
 
     function appGlyph(cls) {
         const c = (cls || "").toLowerCase();
@@ -84,11 +102,18 @@ PanelWindow {
             refreshClients();
             return;
         }
+        const now = Date.now();
         if (!shown) {
             // First tap: highlight previous window (index 1) if >1 windows, else current (0)
             selectedIndex = windows.length > 1
                 ? (delta >= 0 ? 1 : windows.length - 1)
                 : 0;
+            // Fast Alt+Tab race guard: if Alt release arrived just before IPC 'next', switch immediately!
+            if (_lastAcceptMs > 0 && (now - _lastAcceptMs) < 180) {
+                _lastAcceptMs = 0;
+                focusAt(selectedIndex);
+                return;
+            }
             shown = true;
         } else {
             selectedIndex = (selectedIndex + delta + windows.length) % windows.length;
@@ -110,7 +135,11 @@ PanelWindow {
     }
 
     function accept() {
-        if (!shown) return;
+        if (!shown) {
+            _lastAcceptMs = Date.now();
+            return;
+        }
+        _lastAcceptMs = 0;
         focusAt(selectedIndex);
     }
 
@@ -277,18 +306,33 @@ PanelWindow {
                             }
                         }
 
-                        // App icon badge
+                        // App icon badge (real desktop icon with Nerd Font fallback)
                         Rectangle {
                             Layout.alignment: Qt.AlignHCenter
-                            implicitWidth: 46
-                            implicitHeight: 46
+                            implicitWidth: 50
+                            implicitHeight: 50
                             radius: 14
                             color: isSelected ? Theme.accentDim : Theme.surfaceAlt
                             border.width: 1
                             border.color: isSelected ? Theme.accent : Theme.border
 
+                            Image {
+                                id: appIconImg
+                                anchors.centerIn: parent
+                                width: 32
+                                height: 32
+                                source: overlay.appIconSource(modelData.cls)
+                                sourceSize.width: 64
+                                sourceSize.height: 64
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                mipmap: true
+                                visible: status === Image.Ready
+                            }
+
                             Text {
                                 anchors.centerIn: parent
+                                visible: appIconImg.status !== Image.Ready
                                 text: overlay.appGlyph(modelData.cls)
                                 color: isSelected ? Theme.accentSoft : Theme.ink
                                 font.family: Theme.fontMono

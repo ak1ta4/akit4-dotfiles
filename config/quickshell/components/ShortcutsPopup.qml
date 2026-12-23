@@ -75,9 +75,9 @@ PanelWindow {
     Rectangle {
         anchors {
             top: parent.top
-            right: parent.right
-            topMargin: 6
-            rightMargin: 12
+            left: parent.left
+            topMargin: 12
+            leftMargin: 12
         }
         width: 440
         height: contentCol.implicitHeight + 28

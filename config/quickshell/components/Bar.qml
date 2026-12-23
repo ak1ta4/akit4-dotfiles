@@ -100,6 +100,62 @@ PanelWindow {
                     }
                 }
 
+                // Keybinds Cheatsheet Button
+                Rectangle {
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    radius: 10
+                    color: bar.shortcutsOpen ? Theme.accentDim : (helpBtnMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    border.width: 1
+                    border.color: bar.shortcutsOpen ? Theme.accent : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰌌"
+                        color: bar.shortcutsOpen ? Theme.accentSoft : Theme.inkMuted
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                    }
+
+                    MouseArea {
+                        id: helpBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.shortcutsRequested()
+                    }
+                }
+
+                // 1-Click Theme Switcher Button
+                Rectangle {
+                    implicitWidth: 26
+                    implicitHeight: 26
+                    radius: 10
+                    color: themeBtnMouse.containsMouse ? Theme.accentDim : Theme.surfaceAlt
+                    border.width: 1
+                    border.color: themeBtnMouse.containsMouse ? Theme.accent : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰏘"
+                        color: Theme.accent
+                        font.family: Theme.fontMono
+                        font.pixelSize: 13
+                    }
+
+                    MouseArea {
+                        id: themeBtnMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Theme.cycleNext()
+                    }
+                }
+
                 // Subtle separator
                 Rectangle {
                     width: 1
@@ -291,7 +347,7 @@ PanelWindow {
             }
         }
 
-        // === RIGHT ISLAND: Clanker IA + Audio + Network + Tray + Shortcuts + Theme + Power ===
+        // === RIGHT ISLAND: Brightness + Audio + Clanker IA + Tray + Shortcuts + Theme + Power ===
         Rectangle {
             id: rightIsland
             anchors {
@@ -312,7 +368,114 @@ PanelWindow {
                 anchors.centerIn: parent
                 spacing: 6
 
-                // Live AI Quota Pill (5h & Weekly usage % directly on the bar; click toggles Clanker IA)
+                // Display Brightness & Contrast Pill (click opens 3-monitor sliders; scroll adjusts secondary monitors)
+                Rectangle {
+                    id: brightPill
+                    implicitWidth: brightRow.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: 10
+                    color: bar.displayOpen ? Theme.accentDim : (brightMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    border.width: 1
+                    border.color: bar.displayOpen ? Theme.accent : (brightMouse.containsMouse ? Theme.borderActive : "transparent")
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: brightRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Text {
+                            text: SystemService.secBrightness <= 40 ? "󰃞" : (SystemService.secBrightness <= 75 ? "󰃟" : "󰃠")
+                            color: Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                        }
+
+                        Text {
+                            text: SystemService.secBrightness + "%"
+                            color: Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        id: brightMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: bar.displayRequested()
+                        onWheel: wheel => {
+                            if (wheel.angleDelta.y > 0) {
+                                SystemService.brightnessCommand("up");
+                            } else if (wheel.angleDelta.y < 0) {
+                                SystemService.brightnessCommand("down");
+                            }
+                        }
+                    }
+                }
+
+                // Audio Pill (scroll = volume, left click = mute, right click = cycle output sink)
+                Rectangle {
+                    id: audioPill
+                    implicitWidth: audioRow.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: 10
+                    color: audioMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    border.width: 1
+                    border.color: audioMouse.containsMouse ? Theme.borderActive : "transparent"
+
+                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
+
+                    RowLayout {
+                        id: audioRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Text {
+                            text: SystemService.audioMuted ? "󰖁" : (SystemService.audioVolume > 50 ? "󰕾" : "󰖀")
+                            color: SystemService.audioMuted ? Theme.danger : Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 13
+                        }
+
+                        Text {
+                            text: SystemService.audioAvailable
+                                ? (SystemService.audioMuted ? "MUTE" : (SystemService.audioVolume + "%"))
+                                : "--"
+                            color: SystemService.audioMuted ? Theme.inkMuted : Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    MouseArea {
+                        id: audioMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.LeftButton) {
+                                SystemService.audioCommand("mute");
+                            } else {
+                                SystemService.audioCommand("cycle");
+                            }
+                        }
+                        onWheel: wheel => {
+                            if (wheel.angleDelta.y > 0) {
+                                SystemService.audioCommand("up");
+                            } else if (wheel.angleDelta.y < 0) {
+                                SystemService.audioCommand("down");
+                            }
+                        }
+                    }
+                }
+
+                // Live AI Quota Pill (5h & Weekly usage % directly on the bar; click toggles IA & GPU)
                 Rectangle {
                     id: quotaPill
                     visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0
@@ -435,141 +598,6 @@ PanelWindow {
                     }
                 }
 
-                // Display Brightness & Contrast Pill (click opens 3-monitor sliders; scroll adjusts secondary monitors)
-                Rectangle {
-                    id: brightPill
-                    implicitWidth: brightRow.implicitWidth + 14
-                    implicitHeight: 26
-                    radius: 10
-                    color: bar.displayOpen ? Theme.accentDim : (brightMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
-                    border.width: 1
-                    border.color: bar.displayOpen ? Theme.accent : (brightMouse.containsMouse ? Theme.borderActive : "transparent")
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    RowLayout {
-                        id: brightRow
-                        anchors.centerIn: parent
-                        spacing: 5
-
-                        Text {
-                            text: SystemService.secBrightness <= 40 ? "󰃞" : (SystemService.secBrightness <= 75 ? "󰃟" : "󰃠")
-                            color: Theme.accentSoft
-                            font.family: Theme.fontMono
-                            font.pixelSize: 13
-                        }
-
-                        Text {
-                            text: SystemService.secBrightness + "%"
-                            color: Theme.ink
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                        }
-                    }
-
-                    MouseArea {
-                        id: brightMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.displayRequested()
-                        onWheel: wheel => {
-                            if (wheel.angleDelta.y > 0) {
-                                SystemService.brightnessCommand("up");
-                            } else if (wheel.angleDelta.y < 0) {
-                                SystemService.brightnessCommand("down");
-                            }
-                        }
-                    }
-                }
-
-                // Audio Pill (scroll = volume, left click = mute, right click = cycle output sink)
-                Rectangle {
-                    id: audioPill
-                    implicitWidth: audioRow.implicitWidth + 14
-                    implicitHeight: 26
-                    radius: 10
-                    color: audioMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
-                    border.width: 1
-                    border.color: audioMouse.containsMouse ? Theme.borderActive : "transparent"
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    RowLayout {
-                        id: audioRow
-                        anchors.centerIn: parent
-                        spacing: 5
-
-                        Text {
-                            text: SystemService.audioMuted ? "󰖁" : (SystemService.audioVolume > 50 ? "󰕾" : "󰖀")
-                            color: SystemService.audioMuted ? Theme.danger : Theme.accentSoft
-                            font.family: Theme.fontMono
-                            font.pixelSize: 13
-                        }
-
-                        Text {
-                            text: SystemService.audioAvailable
-                                ? (SystemService.audioMuted ? "MUTE" : (SystemService.audioVolume + "%"))
-                                : "--"
-                            color: SystemService.audioMuted ? Theme.inkMuted : Theme.ink
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                        }
-                    }
-
-                    MouseArea {
-                        id: audioMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: mouse => {
-                            if (mouse.button === Qt.LeftButton) {
-                                SystemService.audioCommand("mute");
-                            } else {
-                                SystemService.audioCommand("cycle");
-                            }
-                        }
-                        onWheel: wheel => {
-                            if (wheel.angleDelta.y > 0) {
-                                SystemService.audioCommand("up");
-                            } else if (wheel.angleDelta.y < 0) {
-                                SystemService.audioCommand("down");
-                            }
-                        }
-                    }
-                }
-
-                // Network Pill
-                Rectangle {
-                    implicitWidth: netRow.implicitWidth + 14
-                    implicitHeight: 26
-                    radius: 10
-                    color: Theme.surfaceAlt
-
-                    RowLayout {
-                        id: netRow
-                        anchors.centerIn: parent
-                        spacing: 5
-
-                        Text {
-                            text: !SystemService.netOnline ? "󰖪" : (SystemService.netKind === "wifi" ? "󰖩" : "󰈀")
-                            color: SystemService.netOnline ? Theme.ok : Theme.danger
-                            font.family: Theme.fontMono
-                            font.pixelSize: 12
-                        }
-
-                        Text {
-                            text: SystemService.netLabel
-                            color: Theme.inkMuted
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                        }
-                    }
-                }
-
                 // System Tray (renders only when items exist)
                 RowLayout {
                     visible: trayRepeater.count > 0
@@ -616,62 +644,6 @@ PanelWindow {
                     width: 1
                     height: 16
                     color: Theme.border
-                }
-
-                // Keybinds Cheatsheet Button
-                Rectangle {
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    radius: 10
-                    color: bar.shortcutsOpen ? Theme.accentDim : (helpBtnMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
-                    border.width: 1
-                    border.color: bar.shortcutsOpen ? Theme.accent : "transparent"
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰌌"
-                        color: bar.shortcutsOpen ? Theme.accentSoft : Theme.inkMuted
-                        font.family: Theme.fontMono
-                        font.pixelSize: 13
-                    }
-
-                    MouseArea {
-                        id: helpBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.shortcutsRequested()
-                    }
-                }
-
-                // 1-Click Theme Switcher Button
-                Rectangle {
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    radius: 10
-                    color: themeBtnMouse.containsMouse ? Theme.accentDim : Theme.surfaceAlt
-                    border.width: 1
-                    border.color: themeBtnMouse.containsMouse ? Theme.accent : "transparent"
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰏘"
-                        color: Theme.accent
-                        font.family: Theme.fontMono
-                        font.pixelSize: 13
-                    }
-
-                    MouseArea {
-                        id: themeBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Theme.cycleNext()
-                    }
                 }
 
                 // Power Menu Button

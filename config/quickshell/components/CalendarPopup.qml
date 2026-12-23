@@ -70,7 +70,7 @@ PanelWindow {
         anchors {
             top: parent.top
             horizontalCenter: parent.horizontalCenter
-            topMargin: 6
+            topMargin: 12
         }
         width: 330
         height: mainCol.implicitHeight + 26

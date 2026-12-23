@@ -46,7 +46,7 @@ PanelWindow {
         anchors {
             top: parent.top
             right: parent.right
-            topMargin: 6
+            topMargin: 12
             rightMargin: 12
         }
         width: 196
