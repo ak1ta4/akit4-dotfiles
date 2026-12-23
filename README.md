@@ -10,6 +10,8 @@ Validado en vivo en hardware real: **Ryzen 9 5900X + NVIDIA RTX 4070 12 GB (`nvi
 
 Recién terminado un `archinstall` minimal o CachyOS limpio (siempre con tu **usuario normal con `sudo`**, nunca como `root`):
 
+> **Tip en TTY minimal:** si el teclado arranca en inglés antes de iniciar Hyprland, ejecuta `sudo loadkeys es`.
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash
 ```
@@ -96,20 +98,36 @@ cd ~/akit4-dotfiles
 | Rol | Resolución y Hz | Escala | Posición | Rotación | Escritorios |
 | :--- | :--- | :---: | :--- | :---: | :--- |
 | **Pantalla 1 (Izquierda)** | `2560x1440 @ 144 Hz` | `1.0` | `0x0` | `0` (horizontal) | `L` (fijo) |
-| **Pantalla 2 (Centro / Primaria)** | `3840x2160 @ 120 Hz` | `1.5` | `2560x0` | `0` (horizontal) | `1–4` (barra + Rofi + Mako aquí) |
+| **Pantalla 2 (Centro / Primaria)** | `3840x2160 @ 240 Hz` *(máx. auto)* | `1.5` | `2560x0` | `0` (horizontal) | `1–4` (barra + Rofi + Mako aquí) |
 | **Pantalla 3 (Derecha)** | `1920x1080 @ 144 Hz` | `1.0` | `5120x-240` | `3` (vertical) | `R` (fijo) |
 
-Si tu brazo vertical gira en sentido opuesto, cambia `RIGHT_MONITOR_TRANSFORM="1"` en `~/.config/cachyos-dotfiles/local.conf` y ejecuta `monitor-detect.sh`.
+`scripts/monitor-detect.sh` selecciona automáticamente la mayor tasa de refresco disponible en `3840x2160` (p. ej. `240.02 Hz` en ASUS ROG PG27UCWM, fallback `120 Hz`). Si tu brazo vertical gira en sentido opuesto, cambia `RIGHT_MONITOR_TRANSFORM="1"` en `~/.config/cachyos-dotfiles/local.conf` y ejecuta `monitor-detect.sh`.
 
 ---
 
 ## Fases del instalador (`scripts/install/`)
 
 1. **`01-drivers.sh`:** detecta el kernel en ejecución (`linux-zen`, `linux`, `linux-cachyos`, etc.), instala sus `-headers`, `nvidia-open-dkms`, `nvidia-utils`, PipeWire/WirePlumber, BlueZ, `ntfs-3g`, `openssh` y `/etc/modprobe.d/nvidia.conf`.
-2. **`02-desktop.sh`:** `paru-bin` (si falta), `hyprland`, `quickshell`, `awww`, `rofi`, `mako`, `hyprlock`, `hypridle`, `kitty`, `grim`, `slurp`, `swappy`, `wl-clipboard`, `cliphist`, `thunar`, `papirus-icon-theme`, fuentes (`JetBrainsMono Nerd Font`, `Inter`, `Noto Sans CJK`) y **SDDM OLED** (`DisplayServer=x11` para estabilidad NVIDIA 4K) o **Ly**.
-3. **`03-apps.sh`:** `firefox`, `discord`, `spotify-launcher`, `obsidian` y descarga automática + `.desktop` de **Orca** (`orca-linux.AppImage`).
+2. **`02-desktop.sh`:** `paru-bin` (si falta), `hyprland`, `quickshell`, `awww`, `rofi`, `mako`, `hyprlock`, `hypridle`, `kitty`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `unzip`, `yazi`, `thunar`, `papirus-icon-theme`, fuentes (`JetBrainsMono Nerd Font`, `Inter`, `Noto Sans CJK`) y **SDDM OLED** (`DisplayServer=x11` para estabilidad NVIDIA 4K) o **Ly**.
+3. **`03-apps.sh`:** `firefox`, `discord`, `spotify-launcher`, `obsidian`, `unzip` + `spicetify-cli` opcional y wrapper + `.desktop` de **Orca**. *(Orca se instala copiando su AppImage oficial en `~/.local/share/orca/orca.AppImage` con `chmod +x`, no mediante `pacman -S`; la fase 03 intenta descargarlo automáticamente si hay red).*
 4. **`04-ctf-tools.sh`:** kit CTF nativo ligero (`nmap`, `wireshark-qt`, `ffuf`, `gobuster`, `feroxbuster`, `burpsuite`, `sqlmap`, `metasploit`, `john`, `hashcat`, `hydra`, `gdb`, `radare2`, `binwalk`).
-5. **`05-dotfiles.sh`:** backup con timestamp en `~/.local/state/cachyos-dotfiles-backups/`, symlinks de configs y scripts (incluyendo `alttab.rasi` y `monitor-focus.sh`), creación de `local.conf` y aplicación del tema inicial.
+5. **`05-dotfiles.sh`:** backup con timestamp en `~/.local/state/cachyos-dotfiles-backups/`, symlinks de configs y scripts, añade de forma idempotente `export PATH="$HOME/.local/bin:$PATH"` a `~/.bashrc`, activa pestañas fijas en Thunar + timer de auto-borrado de capturas >7 días, crea `local.conf` y aplica el tema inicial.
+
+---
+
+## Troubleshooting
+
+### Pantalla negra tras iniciar sesión en SDDM (VRAM saturada por IA local)
+- **Causa:** si habilitas un motor de IA local pesado como servicio de usuario en el arranque (`systemctl --user enable tintero.service`), puede reservar ~9,8 GiB de los 12 GiB de VRAM antes de que Hyprland inicialice los 3 monitores (4K@240 Hz + 1440p@144 Hz + 1080p@144 Hz), provocando pantalla negra tras SDDM o errores `EGL_BAD_ALLOC`.
+- **Solución recomendada:** mantener `tintero.service` **deshabilitado** en el arranque (`systemctl --user disable tintero.service`) y gestionarlo **bajo demanda** (`systemctl --user start|stop tintero.service` o desde el botón Start/Stop del panel **IA & GPU**). Con la VRAM libre, los 3 monitores a refresco máximo usan ~1,25 GiB de VRAM.
+- **Recuperación si alguna vez vuelve a quedar en negro tras SDDM:**
+  1. Reinicia y en el menú de **GRUB** pulsa **`e`** sobre la entrada de Arch Linux.
+  2. Añade un espacio y **`3`** al final de la línea que empieza por `linux` (arranque en TTY modo texto sin entorno gráfico) y pulsa **`Ctrl + X`**.
+  3. Inicia sesión con tu usuario y ejecuta:
+     ```bash
+     systemctl --user disable --now tintero.service
+     sudo reboot
+     ```
 
 ---
 

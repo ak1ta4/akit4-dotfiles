@@ -4,9 +4,9 @@
 # =============================================================================
 # Matches monitors by native resolution & refresh rate via `hyprctl monitors -j`
 # so DisplayPort/HDMI connector renames never break the layout:
-#   - Primary center: 3840x2160 @ 120 Hz, scale 1.5, pos 2560x0
-#   - Left:           2560x1440 @ 144 Hz, scale 1,   pos 0x0
-#   - Right vertical: 1920x1080 @ 144 Hz, scale 1,   pos 5120x<offset>, transform 1
+#   - Primary center: 3840x2160 @ max Hz (240.02 Hz on PG27UCWM, fallback 120), scale 1.5, pos 2560x0
+#   - Left:           2560x1440 @ 144 Hz, scale 1, pos 0x0
+#   - Right vertical: 1920x1080 @ 144 Hz, scale 1, pos 5120x-240, transform 3
 # =============================================================================
 
 set -euo pipefail

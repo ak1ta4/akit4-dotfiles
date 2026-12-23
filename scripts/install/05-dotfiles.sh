@@ -125,7 +125,18 @@ else
     log_info "Conservando $CACHY_LOCAL_CONF existente."
 fi
 
-# 4. Ensure media/screenshot directories exist (matching screenshot.sh & wallpaper-next.sh)
+# 4. Ensure ~/.local/bin is in PATH in ~/.bashrc (idempotent, needed for agy/orca/helper scripts)
+if [[ "$DRY_RUN" == "1" ]]; then
+    log_info "[DRY-RUN] Aseguraria export PATH=\"\$HOME/.local/bin:\$PATH\" en ~/.bashrc"
+else
+    touch "$HOME/.bashrc"
+    if ! grep -qF '$HOME/.local/bin' "$HOME/.bashrc" && ! grep -qF '~/.local/bin' "$HOME/.bashrc"; then
+        printf '\n# Added by akit4-dotfiles\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
+        log_ok "Añadido ~/.local/bin al PATH en ~/.bashrc"
+    fi
+fi
+
+# 5. Ensure media/screenshot directories exist (matching screenshot.sh & wallpaper-next.sh)
 load_local_conf
 if [[ "$DRY_RUN" == "1" ]]; then
     log_info "[DRY-RUN] Crearia carpetas de usuario: $SCREENSHOT_DIR y $WALLPAPER_ROOT/{sakura,cyan,amber}"

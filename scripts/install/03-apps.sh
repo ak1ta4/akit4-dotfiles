@@ -30,7 +30,8 @@ if [[ "$want_spicetify" == "0" && "$DRY_RUN" == "0" && -t 0 ]]; then
 fi
 
 if [[ "$want_spicetify" == "1" ]]; then
-    log_info "Instalando spicetify-cli..."
+    log_info "Instalando unzip y spicetify-cli..."
+    install_pkgs unzip
     install_pkg_optional spicetify-cli
     log_info "Nota Spicetify: ejecuta 'sudo chmod a+wr /opt/spotify /opt/spotify/Apps -R' y 'spicetify backup apply' tras abrir Spotify por primera vez."
 fi

@@ -42,6 +42,7 @@ core_pkgs=(
     polkit-kde-agent
     jq
     python
+    unzip
 )
 
 install_pkgs "${core_pkgs[@]}"
