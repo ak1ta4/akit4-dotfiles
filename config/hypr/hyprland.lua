@@ -234,11 +234,26 @@ hl.animation({ leaf = "layersOut",        enabled = true,  speed = 2.0, bezier =
 -- Window Rules
 -- =============================================================================
 
+local function read_primary_monitor()
+    local f = io.open(cachy_cache .. "/primary-monitor", "r")
+    if f then
+        local m = f:read("*l")
+        f:close()
+        if m and m ~= "" then
+            return m
+        end
+    end
+    return nil
+end
+
+local primary_mon = read_primary_monitor()
+
 hl.window_rule({
     name = "pavucontrol-popup",
     match = { class = "^(pavucontrol|org\\.pulseaudio\\.pavucontrol)$" },
     float = true,
     size = "860 560",
+    monitor = primary_mon,
     center = true,
 })
 
@@ -246,21 +261,29 @@ hl.window_rule({
     name = "system-dialogs",
     match = { class = "^(blueman-manager|nm-connection-editor|org\\.kde\\.polkit-kde-authentication-agent-1)$" },
     float = true,
+    size = "860 560",
+    monitor = primary_mon,
     center = true,
 })
 
 hl.window_rule({
     name = "file-dialogs",
-    match = { title = "^(Open File|Open Files|Save File|Save As|Select Folder|File Upload|Confirm|Abrir archivo|Guardar archivo|Guardar como).*$" },
+    match = { title = "^(Open File|Open Files|Choose File|Choose Files|Choose a File|Select File|Select a File|Select Files|Save File|Save As|Select Folder|File Upload|Confirm|Abrir archivo|Abrir archivos|Guardar archivo|Guardar como|Seleccionar archivo|Seleccionar carpeta).*$" },
     float = true,
+    size = "920 600",
+    monitor = primary_mon,
     center = true,
+    no_blur = true,
 })
 
 hl.window_rule({
     name = "portal-gtk-dialogs",
-    match = { class = "^(xdg-desktop-portal-gtk)$" },
+    match = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\.desktop\\.gtk|zenity|kdialog)$" },
     float = true,
+    size = "920 600",
+    monitor = primary_mon,
     center = true,
+    no_blur = true,
 })
 
 hl.window_rule({

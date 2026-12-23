@@ -71,6 +71,9 @@ link_item "$CACHY_REPO_ROOT/config/fastfetch"     "$CONFIG_HOME/fastfetch"
 link_item "$CACHY_REPO_ROOT/config/starship.toml" "$CONFIG_HOME/starship.toml"
 link_item "$CACHY_REPO_ROOT/config/rofi/config.rasi" "$CONFIG_HOME/rofi/config.rasi"
 link_item "$CACHY_REPO_ROOT/config/rofi/alttab.rasi" "$CONFIG_HOME/rofi/alttab.rasi"
+link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-3.0/gtk.css"
+link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-4.0/gtk.css"
+link_item "$CACHY_REPO_ROOT/config/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf" "$CONFIG_HOME/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf"
 
 # 2. Mark scripts executable & symlink helper scripts into ~/.local/bin
 helper_scripts=(
@@ -132,6 +135,11 @@ fi
 if [[ "$DRY_RUN" == "1" ]]; then
     log_info "[DRY-RUN] Aplicaria tema inicial '${DEFAULT_THEME:-sakura}' via theme-apply.sh"
 else
+    if command -v xfconf-query >/dev/null 2>&1; then
+        xfconf-query -c thunar -p /misc-always-show-tabs -n -t bool -s true 2>/dev/null || true
+        xfconf-query -c thunar -p /misc-open-new-window-as-tab -n -t bool -s true 2>/dev/null || true
+        xfconf-query -c thunar -p /misc-middle-click-in-tab -n -t bool -s true 2>/dev/null || true
+    fi
     if command -v jq >/dev/null 2>&1; then
         THEME_SILENT=1 "$BIN_HOME/theme-apply.sh" restore
         log_ok "Tema inicial aplicado (${DEFAULT_THEME:-sakura})."

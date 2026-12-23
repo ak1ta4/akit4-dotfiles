@@ -1,0 +1,26 @@
+/* =============================================================================
+ * GTK3 / GTK4 CSD Cleanup for Hyprland (removes invisible CSD shadow gutter)
+ * ============================================================================= */
+
+decoration,
+decoration:backdrop,
+window.csd > decoration,
+window.csd > decoration:backdrop,
+dialog.csd > decoration,
+dialog.csd > decoration:backdrop,
+messagedialog.csd > decoration,
+messagedialog.csd > decoration:backdrop {
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    border-radius: 0;
+}
+
+window.csd,
+window.csd:backdrop,
+dialog.csd,
+dialog.csd:backdrop {
+    border-radius: 0;
+    box-shadow: none;
+}
