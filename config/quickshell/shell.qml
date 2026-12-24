@@ -1,3 +1,4 @@
+//@ pragma UseQApplication
 import QtQuick
 import Quickshell
 import Quickshell.Io
@@ -12,6 +13,9 @@ ShellRoot {
     property bool powerOpen: false
     property bool shortcutsOpen: false
     property bool displayOpen: false
+    property bool trayMenuOpen: false
+    property var trayMenuHandle: null
+    property string trayMenuTitle: ""
 
     readonly property var primaryScreen: SystemService.resolvePrimaryScreen(Quickshell.screens)
 
@@ -21,7 +25,7 @@ ShellRoot {
         function onRawEvent(event) {
             const n = event.name || "";
             if (n === "workspace") {
-                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen) {
+                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen || root.trayMenuOpen) {
                     root.closeAllPopups();
                 }
             }
@@ -34,6 +38,17 @@ ShellRoot {
         powerOpen = false;
         shortcutsOpen = false;
         displayOpen = false;
+        trayMenuOpen = false;
+    }
+
+    function openTrayMenu(handle, title) {
+        const same = trayMenuOpen && trayMenuHandle === handle;
+        closeAllPopups();
+        if (!same && handle) {
+            trayMenuHandle = handle;
+            trayMenuTitle = title || "";
+            trayMenuOpen = true;
+        }
     }
 
     function toggleClanker() {
@@ -132,6 +147,7 @@ ShellRoot {
         onPowerRequested: root.togglePower()
         onShortcutsRequested: root.toggleShortcuts()
         onDisplayRequested: root.toggleDisplay()
+        onTrayMenuRequested: (handle, title) => root.openTrayMenu(handle, title)
     }
 
     // Animated Clanker IA dropdown
@@ -167,6 +183,15 @@ ShellRoot {
         targetScreen: root.primaryScreen
         shown: root.powerOpen
         onCloseRequested: root.powerOpen = false
+    }
+
+    // OLED-themed SystemTray context menu dropdown
+    TrayMenuPopup {
+        targetScreen: root.primaryScreen
+        shown: root.trayMenuOpen
+        menuHandle: root.trayMenuHandle
+        appTitle: root.trayMenuTitle
+        onCloseRequested: root.trayMenuOpen = false
     }
 
     // Native 120 Hz Windows-style Alt+Tab overlay

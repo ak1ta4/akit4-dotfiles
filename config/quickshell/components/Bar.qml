@@ -20,6 +20,7 @@ PanelWindow {
     signal powerRequested()
     signal shortcutsRequested()
     signal displayRequested()
+    signal trayMenuRequested(var menuHandle, string appTitle)
 
     screen: targetScreen
     visible: targetScreen !== null
@@ -608,6 +609,7 @@ PanelWindow {
                         model: SystemTray.items
 
                         delegate: Rectangle {
+                            id: trayItem
                             required property var modelData
                             implicitWidth: 24
                             implicitHeight: 24
@@ -626,13 +628,22 @@ PanelWindow {
                                 id: trayMouse
                                 anchors.fill: parent
                                 hoverEnabled: true
-                                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                                acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
                                 cursorShape: Qt.PointingHandCursor
                                 onClicked: mouse => {
-                                    if (mouse.button === Qt.RightButton && modelData.hasMenu) {
-                                        modelData.display(bar, mapToItem(null, mouse.x, mouse.y).x, bar.height);
+                                    const label = modelData.tooltipTitle || modelData.title || modelData.id || "App";
+                                    if (mouse.button === Qt.RightButton) {
+                                        if (modelData.hasMenu && modelData.menu) {
+                                            bar.trayMenuRequested(modelData.menu, label);
+                                        }
+                                    } else if (mouse.button === Qt.MiddleButton) {
+                                        modelData.secondaryActivate();
                                     } else {
-                                        modelData.activate();
+                                        if (modelData.onlyMenu && modelData.hasMenu && modelData.menu) {
+                                            bar.trayMenuRequested(modelData.menu, label);
+                                        } else {
+                                            modelData.activate();
+                                        }
                                     }
                                 }
                             }
