@@ -73,6 +73,37 @@ find_api_key() {
             fi
         fi
     done
+    # OpenCode v2 SQLite store (~/.local/share/opencode/opencode.db)
+    local db="$HOME/.local/share/opencode/opencode.db"
+    if [[ -r "$db" ]] && command -v python3 >/dev/null 2>&1; then
+        local k
+        k="$(python3 - "$db" <<'PY' 2>/dev/null || true
+import json, sqlite3, sys
+con = sqlite3.connect(f"file:{sys.argv[1]}?mode=ro", uri=True)
+for (val,) in con.execute(
+    "SELECT value FROM credential WHERE active = 1 AND integration_id IN ('opencode','opencode-go','opencode-zen','go') ORDER BY time_updated DESC"
+):
+    if not isinstance(val, str) or len(val) < 8:
+        continue
+    try:
+        obj = json.loads(val)
+        for key in ("access", "key", "apiKey", "api_key", "token", "access_token"):
+            v = obj.get(key)
+            if isinstance(v, str) and len(v) >= 8:
+                print(v, end="")
+                raise SystemExit(0)
+    except SystemExit:
+        raise
+    except Exception:
+        print(val, end="")
+        raise SystemExit(0)
+PY
+        )"
+        if [[ -n "$k" ]]; then
+            printf '%s' "$k"
+            return 0
+        fi
+    fi
     return 1
 }
 
