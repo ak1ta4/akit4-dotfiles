@@ -73,6 +73,8 @@ link_item "$CACHY_REPO_ROOT/config/rofi/config.rasi" "$CONFIG_HOME/rofi/config.r
 link_item "$CACHY_REPO_ROOT/config/rofi/alttab.rasi" "$CONFIG_HOME/rofi/alttab.rasi"
 link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-3.0/gtk.css"
 link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-4.0/gtk.css"
+link_item "$CACHY_REPO_ROOT/config/Xresources"       "$HOME/.Xresources"
+link_item "$CACHY_REPO_ROOT/config/xsettingsd"       "$CONFIG_HOME/xsettingsd"
 link_item "$CACHY_REPO_ROOT/config/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf" "$CONFIG_HOME/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf"
 link_item "$CACHY_REPO_ROOT/config/systemd/user/screenshot-cleanup.service" "$CONFIG_HOME/systemd/user/screenshot-cleanup.service"
 link_item "$CACHY_REPO_ROOT/config/systemd/user/screenshot-cleanup.timer"   "$CONFIG_HOME/systemd/user/screenshot-cleanup.timer"

@@ -66,10 +66,12 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "auto")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
+hl.env("QT_ENABLE_HIGHDPI_SCALING", "1")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
+hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "1.5")
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
@@ -304,6 +306,32 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "steam-notifications",
+    match = { class = "^(steam)$", title = "^(notificationtoasts_.*_desktop)$" },
+    float = true,
+    no_initial_focus = true,
+    pin = true,
+    move = "monitor_w-window_w-16 monitor_h-window_h-16",
+})
+
+hl.window_rule({
+    name = "steam-login",
+    match = { class = "^(steam)$", title = "^(Sign in to Steam|Iniciar sesión en Steam)$" },
+    float = true,
+    size = "780 560",
+    monitor = primary_mon,
+    center = true,
+})
+
+hl.window_rule({
+    name = "steam-popups",
+    match = { class = "^(steam)$", title = "^(Friends List|Steam Settings|Lista de amigos|Parámetros de Steam|Updating Steam.*|Steam - .*)$" },
+    float = true,
+    monitor = primary_mon,
+    center = true,
+})
+
+hl.window_rule({
     name = "games-tearing",
     match = { class = "^(steam_app_.*|gamescope|cs2|dota2)$" },
     immediate = true,
@@ -454,6 +482,8 @@ hl.bind("SUPER + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.on("hyprland.start", function()
     hl.exec_cmd("dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP HYPRLAND_INSTANCE_SIGNATURE")
     hl.exec_cmd("systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP")
+    hl.exec_cmd("sh -c 'command -v xrdb >/dev/null 2>&1 && [ -f \"$HOME/.Xresources\" ] && xrdb -merge \"$HOME/.Xresources\" || true'")
+    hl.exec_cmd("sh -c 'command -v xsettingsd >/dev/null 2>&1 && exec xsettingsd || true'")
     hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
     hl.exec_cmd(scripts .. "/monitor-detect.sh")
     hl.exec_cmd("sh -c 'command -v awww-daemon >/dev/null 2>&1 && exec awww-daemon || (command -v swww-daemon >/dev/null 2>&1 && exec swww-daemon)'")

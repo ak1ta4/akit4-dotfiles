@@ -43,6 +43,8 @@ core_pkgs=(
     jq
     python
     unzip
+    xorg-xrdb
+    xsettingsd
 )
 
 install_pkgs "${core_pkgs[@]}"
