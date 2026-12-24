@@ -2,7 +2,7 @@
 
 Dotfiles modulares e instalador automático en 1 comando para **Arch Linux (`linux-zen` / `archinstall` minimal) y CachyOS** con **Hyprland `0.57+` (API Lua)**, **Quickshell (QML)**, estética **OLED puro + islas flotantes**, soporte **NVIDIA RTX Wayland** sin parpadeos ni pantallazos negros HDR, y configuración inteligente de **3 monitores**.
 
-Validado en vivo en hardware real: **Ryzen 9 5900X + NVIDIA RTX 4070 12 GB (`nvidia-open-dkms`) + 32 GB RAM + 3 monitores (1440p 144 Hz izq · 4K OLED 120 Hz centro · 1080p 144 Hz vertical der)** en dual-boot seguro junto a Windows 11 + BitLocker intacto.
+Validado en vivo en hardware real: **Ryzen 9 5900X + NVIDIA RTX 4070 12 GB (`nvidia-open-dkms`) + 32 GB RAM + 3 monitores (LG Ultragear 1440p 144 Hz izq · Asus ROG PG27UCWM 4K OLED 240 Hz centro · AOC 1080p 144 Hz vertical der)** en dual-boot seguro junto a Windows 11 + BitLocker intacto.
 
 ---
 
