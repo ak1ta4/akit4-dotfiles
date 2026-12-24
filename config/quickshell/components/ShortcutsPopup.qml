@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import ".."
 
 PanelWindow {
@@ -17,16 +18,28 @@ PanelWindow {
 
     anchors {
         top: true
-        bottom: true
         left: true
-        right: true
     }
+
+    margins {
+        top: 12
+        left: 12
+    }
+
+    implicitWidth: 440
+    implicitHeight: Math.max(160, contentCol.implicitHeight + 28)
 
     exclusiveZone: 0
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-shortcuts-popup"
+
+    HyprlandFocusGrab {
+        windows: [ helpWin ]
+        active: helpWin.shown
+        onCleared: helpWin.closeRequested()
+    }
 
     readonly property var sections: [
         {
@@ -65,30 +78,12 @@ PanelWindow {
         }
     ]
 
-    MouseArea {
-        anchors.fill: parent
-        enabled: helpWin.shown
-        onClicked: helpWin.closeRequested()
-    }
-
     Rectangle {
-        anchors {
-            top: parent.top
-            left: parent.left
-            topMargin: 12
-            leftMargin: 12
-        }
-        width: 440
-        height: contentCol.implicitHeight + 28
+        anchors.fill: parent
         radius: 14
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {}
-        }
 
         opacity: helpWin.shown ? 1.0 : 0.0
         transform: Translate {

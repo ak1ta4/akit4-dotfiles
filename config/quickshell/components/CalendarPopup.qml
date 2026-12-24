@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import ".."
 
 PanelWindow {
@@ -18,10 +19,14 @@ PanelWindow {
 
     anchors {
         top: true
-        bottom: true
-        left: true
-        right: true
     }
+
+    margins {
+        top: 12
+    }
+
+    implicitWidth: 330
+    implicitHeight: Math.max(160, mainCol.implicitHeight + 26)
 
     exclusiveZone: 0
     color: "transparent"
@@ -29,6 +34,12 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-calendar-popup"
     WlrLayershell.keyboardFocus: shown && activeTab === 1 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
+
+    HyprlandFocusGrab {
+        windows: [ calWin ]
+        active: calWin.shown
+        onCleared: calWin.closeRequested()
+    }
 
     property int viewYear: new Date().getFullYear()
     property int viewMonth: new Date().getMonth() // 0..11
@@ -59,32 +70,13 @@ PanelWindow {
     ]
     readonly property var today: new Date()
 
-    // Click anywhere outside closes immediately
-    MouseArea {
-        anchors.fill: parent
-        enabled: calWin.shown
-        onClicked: calWin.closeRequested()
-    }
-
     Rectangle {
-        anchors {
-            top: parent.top
-            horizontalCenter: parent.horizontalCenter
-            topMargin: 12
-        }
-        width: 330
-        height: mainCol.implicitHeight + 26
+        anchors.fill: parent
         radius: 14
         clip: true
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
-
-        // Absorb clicks inside card
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {}
-        }
 
         opacity: calWin.shown ? 1.0 : 0.0
         transform: Translate {

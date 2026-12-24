@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import ".."
 
 PanelWindow {
@@ -17,10 +18,16 @@ PanelWindow {
 
     anchors {
         top: true
-        bottom: true
-        left: true
         right: true
     }
+
+    margins {
+        top: 12
+        right: 12
+    }
+
+    implicitWidth: 196
+    implicitHeight: Math.max(100, powerCol.implicitHeight + 20)
 
     exclusiveZone: 0
     color: "transparent"
@@ -31,35 +38,23 @@ PanelWindow {
     readonly property var actions: [
         { label: "Bloquear",   key: "Lock",    cmd: ["hyprlock"],                  danger: false },
         { label: "Suspender",  key: "Sleep",   cmd: ["systemctl", "suspend"],      danger: false },
-        { label: "Cerrar ses.",key: "Exit",    cmd: ["sh", "-c", "hyprctl dispatch 'hl.dsp.exit()' >/dev/null 2>&1 || hyprctl dispatch exit"], danger: false },
+        { label: "Cerrar ses.",key: "Exit",    cmd: ["sh", "-c", "hyprctl eval 'hl.dispatch(hl.dsp.exit())' >/dev/null 2>&1 || hyprctl dispatch exit"], danger: false },
         { label: "Reiniciar",  key: "Reboot",  cmd: ["systemctl", "reboot"],       danger: true  },
         { label: "Apagar",     key: "Off",     cmd: ["systemctl", "poweroff"],     danger: true  }
     ]
 
-    MouseArea {
-        anchors.fill: parent
-        enabled: powerWin.shown
-        onClicked: powerWin.closeRequested()
+    HyprlandFocusGrab {
+        windows: [ powerWin ]
+        active: powerWin.shown
+        onCleared: powerWin.closeRequested()
     }
 
     Rectangle {
-        anchors {
-            top: parent.top
-            right: parent.right
-            topMargin: 12
-            rightMargin: 12
-        }
-        width: 196
-        height: powerCol.implicitHeight + 20
+        anchors.fill: parent
         radius: 14
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
-
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {}
-        }
 
         opacity: powerWin.shown ? 1.0 : 0.0
         transform: Translate {

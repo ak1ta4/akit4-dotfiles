@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import ".."
 
 PanelWindow {
@@ -17,10 +18,16 @@ PanelWindow {
 
     anchors {
         top: true
-        bottom: true
-        left: true
         right: true
     }
+
+    margins {
+        top: 12
+        right: 12
+    }
+
+    implicitWidth: 376
+    implicitHeight: Math.max(120, contentCol.implicitHeight + 28)
 
     exclusiveZone: 0
     color: "transparent"
@@ -28,34 +35,21 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-clanker-panel"
 
-    // Full-screen transparent backdrop: clicking anywhere outside closes the panel immediately
-    MouseArea {
-        anchors.fill: parent
-        enabled: panel.shown
-        onClicked: panel.closeRequested()
+    // Closes the panel on any click outside without allocating a huge 4K full-screen EGL surface
+    HyprlandFocusGrab {
+        windows: [ panel ]
+        active: panel.shown
+        onCleared: panel.closeRequested()
     }
 
     Rectangle {
         id: card
-        anchors {
-            top: parent.top
-            right: parent.right
-            topMargin: 12
-            rightMargin: 12
-        }
-        width: 376
-        height: contentCol.implicitHeight + 28
+        anchors.fill: parent
         radius: 14
         clip: true
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)
         border.width: 1
         border.color: Theme.borderActive
-
-        // Prevent clicks inside the card from hitting the outside close backdrop
-        MouseArea {
-            anchors.fill: parent
-            onClicked: {}
-        }
 
         opacity: panel.shown ? 1.0 : 0.0
         transform: Translate {

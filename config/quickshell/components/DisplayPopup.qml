@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import ".."
 
 PanelWindow {
@@ -17,10 +18,16 @@ PanelWindow {
 
     anchors {
         top: true
-        bottom: true
-        left: true
         right: true
     }
+
+    margins {
+        top: 12
+        right: 12
+    }
+
+    implicitWidth: 360
+    implicitHeight: Math.max(120, contentCol.implicitHeight + 28)
 
     exclusiveZone: 0
     color: "transparent"
@@ -28,23 +35,15 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "cachyos-display-popup"
 
-    // Click anywhere outside closes immediately
-    MouseArea {
-        anchors.fill: parent
-        enabled: dispWin.shown
-        onClicked: dispWin.closeRequested()
+    HyprlandFocusGrab {
+        windows: [ dispWin ]
+        active: dispWin.shown
+        onCleared: dispWin.closeRequested()
     }
 
     Rectangle {
         id: card
-        anchors {
-            top: parent.top
-            right: parent.right
-            topMargin: 12
-            rightMargin: 12
-        }
-        width: 360
-        height: contentCol.implicitHeight + 28
+        anchors.fill: parent
         radius: 14
         clip: true
         color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.96)

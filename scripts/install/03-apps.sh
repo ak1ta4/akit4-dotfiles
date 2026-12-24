@@ -63,7 +63,7 @@ if [[ ! -x "$APPIMAGE" ]]; then
     exit 1
 fi
 
-exec "$APPIMAGE" --enable-features=UseOzonePlatform --ozone-platform-hint=auto "$@"
+exec "$APPIMAGE" --enable-features=UseOzonePlatform --ozone-platform-hint=auto --disable-gpu --disable-gpu-compositing "$@"
 EOF
     chmod +x "$orca_bin"
 

@@ -14,7 +14,7 @@ border-radius=6
 max-icon-size=40
 default-timeout=4500
 ignore-timeout=0
-layer=overlay
+layer=top
 anchor=top-right
 
 [urgency=low]
