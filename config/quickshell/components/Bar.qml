@@ -174,10 +174,10 @@ PanelWindow {
                     color: Theme.border
                 }
 
-                // Active Window Pill (click opens Rofi Alt+Tab window switcher)
+                // Active Window Pill (click title = Alt+Tab, click '—' = minimize active window)
                 Rectangle {
                     visible: SystemService.activeWindowTitle.length > 0
-                    implicitWidth: Math.min(320, winRow.implicitWidth + 16)
+                    implicitWidth: Math.min(340, winRow.implicitWidth + 16)
                     implicitHeight: 26
                     radius: 10
                     color: winMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
@@ -192,7 +192,7 @@ PanelWindow {
                         anchors {
                             fill: parent
                             leftMargin: 8
-                            rightMargin: 8
+                            rightMargin: 4
                         }
                         spacing: 6
 
@@ -214,14 +214,53 @@ PanelWindow {
 
                             Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         }
+
+                        // Subtle Windows-style minimize button ('—') for the active window
+                        Rectangle {
+                            implicitWidth: 20
+                            implicitHeight: 18
+                            radius: 6
+                            z: 2
+                            color: minBtnMouse.containsMouse ? Theme.accentDim : "transparent"
+                            border.width: 1
+                            border.color: minBtnMouse.containsMouse ? Theme.accent : "transparent"
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: "─"
+                                color: minBtnMouse.containsMouse ? Theme.accentSoft : Theme.inkMuted
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                            }
+
+                            MouseArea {
+                                id: minBtnMouse
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: {
+                                    Quickshell.execDetached([
+                                        "hyprctl", "eval",
+                                        "hl.dispatch(hl.dsp.window.move({ workspace = '99', silent = true }))"
+                                    ]);
+                                }
+                            }
+                        }
                     }
 
                     MouseArea {
                         id: winMouse
-                        anchors.fill: parent
+                        anchors {
+                            top: parent.top
+                            bottom: parent.bottom
+                            left: parent.left
+                            right: parent.right
+                            rightMargin: 24
+                        }
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: Quickshell.execDetached(["rofi", "-show", "window", "-show-icons"])
+                        onClicked: Quickshell.execDetached(["qs", "ipc", "call", "alttab", "next"])
                     }
                 }
             }
@@ -368,6 +407,53 @@ PanelWindow {
                 id: rightSection
                 anchors.centerIn: parent
                 spacing: 6
+
+                // Live Recording Indicator Pill (visible only while recording a clip; click to stop & save)
+                Rectangle {
+                    visible: SystemService.isRecording
+                    implicitWidth: recRow.implicitWidth + 14
+                    implicitHeight: 26
+                    radius: 10
+                    color: recMouse.containsMouse ? Theme.danger : Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.22)
+                    border.width: 1
+                    border.color: Theme.danger
+
+                    RowLayout {
+                        id: recRow
+                        anchors.centerIn: parent
+                        spacing: 5
+
+                        Rectangle {
+                            width: 7
+                            height: 7
+                            radius: 4
+                            color: recMouse.containsMouse ? Theme.bg : Theme.danger
+
+                            SequentialAnimation on opacity {
+                                running: SystemService.isRecording
+                                loops: Animation.Infinite
+                                NumberAnimation { from: 1.0; to: 0.25; duration: 600 }
+                                NumberAnimation { from: 0.25; to: 1.0; duration: 600 }
+                            }
+                        }
+
+                        Text {
+                            text: "REC " + SystemService.recElapsed
+                            color: recMouse.containsMouse ? Theme.bg : Theme.ink
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            font.bold: true
+                        }
+                    }
+
+                    MouseArea {
+                        id: recMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: SystemService.stopRecording()
+                    }
+                }
 
                 // Display Brightness & Contrast Pill (click opens 3-monitor sliders; scroll adjusts secondary monitors)
                 Rectangle {

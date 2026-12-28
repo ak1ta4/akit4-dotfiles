@@ -76,6 +76,8 @@ hl.env("STEAM_FORCE_DESKTOPUI_SCALING", "1.5")
 
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("EDITOR", "nano")
+hl.env("VISUAL", "nano")
 
 -- =============================================================================
 -- Monitors (safe fallback + dynamic 3-monitor layout from monitor-detect.sh)
@@ -271,6 +273,14 @@ hl.window_rule({
 })
 
 hl.window_rule({
+    name = "drag-and-drop-pill",
+    match = { class = "^(ripdrag|dragon-drop|it\\.catboy\\.ripdrag)$" },
+    float = true,
+    size = "360 220",
+    center = true,
+})
+
+hl.window_rule({
     name = "file-dialogs",
     match = { title = "^(Open File|Open Files|Open Image|Choose File|Choose Files|Choose a File|Select File|Select a File|Select Files|Save File|Save As|Save Image|Save Page|Enter name of file|Select Folder|File Upload|Confirm|Export|Abrir archivo|Abrir archivos|Abrir imagen|Guardar archivo|Guardar como|Guardar imagen|Guardar página|Seleccionar archivo|Seleccionar carpeta).*$" },
     float = true,
@@ -451,10 +461,12 @@ hl.bind("SUPER + Page_Down",           dsp(hl.dsp.focus({ workspace = "m+1" })))
 hl.bind("SUPER + SHIFT + Page_Up",     dsp(hl.dsp.window.move({ workspace = "m-1" })))
 hl.bind("SUPER + SHIFT + Page_Down",   dsp(hl.dsp.window.move({ workspace = "m+1" })))
 
--- Screenshots (Print / Super+Shift+S)
+-- Screenshots & Screen Recording Clips (Print / Super+Shift+S = photo, Super+Shift+R = area clip, Super+Alt+R = full clip)
 hl.bind("Print",             run(scripts .. "/screenshot.sh area"))
 hl.bind("SUPER + SHIFT + s", run(scripts .. "/screenshot.sh area"))
 hl.bind("SHIFT + Print",     run(scripts .. "/screenshot.sh full"))
+hl.bind("SUPER + SHIFT + r", run(scripts .. "/screen-record.sh area"))
+hl.bind("SUPER + ALT + r",   run(scripts .. "/screen-record.sh full"))
 
 -- Theme, Wallpaper & Audio Output
 hl.bind("SUPER + SHIFT + t", run(scripts .. "/theme-apply.sh next"))

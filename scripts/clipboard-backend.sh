@@ -87,20 +87,44 @@ PY
         mime="${4:-image/png}"
         [[ -z "$cid" ]] && exit 0
 
-        if [[ "$is_img" == "1" ]]; then
-            printf '%s\t\n' "$cid" | cliphist decode | wl-copy --type "$mime"
-        else
-            printf '%s\t\n' "$cid" | cliphist decode | wl-copy
+        tmp="$(mktemp)"
+        trap 'rm -f "$tmp"' EXIT
+
+        # 1. Decode from cliphist FIRST (before touching Wayland clipboard)
+        cliphist decode "$cid" > "$tmp" 2>/dev/null || exit 1
+        [[ ! -s "$tmp" ]] && exit 1
+
+        # Convert non-PNG images (jpg/webp/bmp) to PNG so every Wayland/Electron app accepts Ctrl+V
+        if [[ "$is_img" == "1" && "$mime" != "image/png" ]] && command -v ffmpeg >/dev/null 2>&1; then
+            tmp_png="$(mktemp --suffix=.png)"
+            if ffmpeg -y -v error -i "$tmp" -frames:v 1 "$tmp_png" 2>/dev/null && [[ -s "$tmp_png" ]]; then
+                mv -f "$tmp_png" "$tmp"
+                mime="image/png"
+            else
+                rm -f "$tmp_png"
+            fi
         fi
 
-        sleep 0.08
+        # 2. Let ClipboardPopup fully unmap and release HyprlandFocusGrab before wl-copy acquires the Wayland seat
+        sleep 0.10
         if command -v hyprctl >/dev/null 2>&1; then
-            # Explicitly restore keyboard focus to the previous active window so the text caret stays active
             addr="$(hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty' || true)"
             if [[ -n "$addr" ]]; then
                 hyprctl eval "hl.dispatch(hl.dsp.focus({ window = 'address:${addr}' }))" >/dev/null 2>&1 || true
                 sleep 0.03
             fi
+        fi
+
+        # 3. Publish decoded content cleanly to Wayland clipboard (detached stdio so wl-copy never stalls)
+        if [[ "$is_img" == "1" ]]; then
+            wl-copy --type "$mime" < "$tmp" >/dev/null 2>&1
+        else
+            wl-copy < "$tmp" >/dev/null 2>&1
+        fi
+
+        # 4. Brief settle time for clipboard offer negotiation, then auto-paste (Ctrl+V)
+        sleep 0.08
+        if command -v hyprctl >/dev/null 2>&1; then
             hyprctl eval 'hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL", key = "v" }))' >/dev/null 2>&1 || true
         fi
         ;;

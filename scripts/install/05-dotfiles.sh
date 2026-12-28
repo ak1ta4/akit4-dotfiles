@@ -98,6 +98,8 @@ helper_scripts=(
     clipboard-backend.sh
     clipboard-menu.sh
     screenshot.sh
+    screen-record.sh
+    yazi-copy-files.sh
     clanker-toggle.sh
     clanker-gpu.sh
     clanker-tintero.sh
@@ -141,8 +143,8 @@ if [[ "$DRY_RUN" == "1" ]]; then
 else
     touch "$HOME/.bashrc"
     if ! grep -qF '$HOME/.local/bin' "$HOME/.bashrc" && ! grep -qF '~/.local/bin' "$HOME/.bashrc"; then
-        printf '\n# Added by akit4-dotfiles\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
-        log_ok "Añadido ~/.local/bin al PATH en ~/.bashrc"
+        printf '\n# Added by akit4-dotfiles\nexport PATH="$HOME/.local/bin:$PATH"\nexport EDITOR=nano\n' >> "$HOME/.bashrc"
+        log_ok "Añadido ~/.local/bin al PATH y EDITOR=nano en ~/.bashrc"
     fi
     # Ensure SSH from Kitty sends xterm-256color so remote servers never fail with 'xterm-kitty: unknown terminal type'
     mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"

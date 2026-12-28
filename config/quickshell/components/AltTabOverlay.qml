@@ -75,13 +75,18 @@ PanelWindow {
                     const list = raw
                         .filter(w => w && w.mapped && !w.hidden && w.address)
                         .sort((a, b) => (a.focusHistoryID ?? 999) - (b.focusHistoryID ?? 999))
-                        .map((w, idx) => ({
-                            address: String(w.address),
-                            cls: String(w.class || w.initialClass || "App"),
-                            title: String(w.title || w.class || "Ventana"),
-                            ws: w.workspace ? String(w.workspace.name || w.workspace.id) : "",
-                            isCurrent: idx === 0
-                        }));
+                        .map((w, idx) => {
+                            const wsName = w.workspace ? String(w.workspace.name || w.workspace.id) : "";
+                            const isMin = wsName === "99" || wsName.startsWith("special:");
+                            return {
+                                address: String(w.address),
+                                cls: String(w.class || w.initialClass || "App"),
+                                title: String(w.title || w.class || "Ventana"),
+                                ws: isMin ? "MIN" : wsName,
+                                isMinimized: isMin,
+                                isCurrent: idx === 0 && !isMin
+                            };
+                        });
                     overlay.windows = list;
                     if (overlay.selectedIndex >= list.length) {
                         overlay.selectedIndex = list.length > 0 ? 0 : 0;
@@ -122,12 +127,23 @@ PanelWindow {
 
     function focusAt(idx) {
         if (idx >= 0 && idx < windows.length) {
-            const addr = windows[idx].address;
+            const win = windows[idx];
+            const addr = win.address;
             if (addr && addr.length > 0) {
-                Quickshell.execDetached([
-                    "hyprctl", "eval",
-                    "hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))"
-                ]);
+                if (win.isMinimized) {
+                    Quickshell.execDetached([
+                        "sh", "-c",
+                        "ws=$(hyprctl monitors -j | jq -r '.[] | select(.focused == true) | .activeWorkspace.name' | head -n1); " +
+                        "ws=${ws:-1}; " +
+                        "case \"$ws\" in L|R) ws=\"name:$ws\" ;; esac; " +
+                        "hyprctl eval \"hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' })); hl.dispatch(hl.dsp.window.move({ workspace = '$ws' })); hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))\""
+                    ]);
+                } else {
+                    Quickshell.execDetached([
+                        "hyprctl", "eval",
+                        "hl.dispatch(hl.dsp.focus({ window = 'address:" + addr + "' }))"
+                    ]);
+                }
             }
         }
         shown = false;
@@ -276,10 +292,11 @@ PanelWindow {
                                 Text {
                                     id: wsLbl
                                     anchors.centerIn: parent
-                                    text: "WS " + modelData.ws
-                                    color: Theme.inkMuted
+                                    text: modelData.isMinimized ? "MIN" : ("WS " + modelData.ws)
+                                    color: modelData.isMinimized ? Theme.accentSoft : Theme.inkMuted
                                     font.family: Theme.fontMono
                                     font.pixelSize: 9
+                                    font.bold: modelData.isMinimized
                                 }
                             }
 

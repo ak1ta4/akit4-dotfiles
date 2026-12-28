@@ -247,6 +247,47 @@ QtObject {
         }
     }
 
+    // Screen recording (wf-recorder) state
+    property bool isRecording: false
+    property string recElapsed: "0:00"
+
+    property Process _recProc: Process {
+        command: [svc.binDir + "/screen-record.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    const rec = !!obj.recording;
+                    svc.isRecording = rec;
+                    if (rec && obj.started > 0) {
+                        const sec = Math.max(0, Math.floor(Date.now() / 1000) - Number(obj.started));
+                        const m = Math.floor(sec / 60);
+                        const s = sec % 60;
+                        svc.recElapsed = m + ":" + (s < 10 ? "0" + s : s);
+                    } else {
+                        svc.recElapsed = "0:00";
+                    }
+                } catch (e) {}
+            }
+        }
+    }
+
+    property Timer _recTimer: Timer {
+        interval: 1000
+        running: true
+        repeat: true
+        onTriggered: {
+            if (!svc._recProc.running) svc._recProc.running = true;
+        }
+    }
+
+    function stopRecording() {
+        Quickshell.execDetached([svc.binDir + "/screen-record.sh", "stop"]);
+        svc.isRecording = false;
+    }
+
     property Process _gpuProc: Process {
         command: [svc.binDir + "/clanker-gpu.sh"]
         running: false

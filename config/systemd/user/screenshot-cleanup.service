@@ -3,4 +3,4 @@ Description=Delete screenshots older than 7 days
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/bash -c 'dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"; [[ -d "$dir" ]] && find "$dir" -maxdepth 1 -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" \) -mtime +7 -delete || true'
+ExecStart=/usr/bin/bash -c 'dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"; [[ -d "$dir" ]] && find "$dir" -maxdepth 1 -type f \( -name "*.png" -o -name "*.jpg" -o -name "*.jpeg" -o -name "*.webp" -o -name "*.mp4" \) -mtime +7 -delete || true'

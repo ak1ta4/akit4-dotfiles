@@ -72,7 +72,8 @@ PanelWindow {
                 { k: "Super + Shift + T",        d: "Cambiar tema OLED (sakura/cyan/amber)" },
                 { k: "Super + Shift + W",        d: "Siguiente fondo de pantalla" },
                 { k: "Super + Shift + A",        d: "Cambiar salida de audio" },
-                { k: "Print / Super + Shift + S", d: "Captura de área (copia + edita)" },
+                { k: "Print / Super + Shift + S", d: "Captura de área (PNG portapapeles)" },
+                { k: "Super + Shift + R / Alt+R", d: "Grabar clip MP4 (área / pantalla)" },
                 { k: "Super + L / Super + F1",   d: "Bloquear pantalla / Esta ayuda" }
             ]
         }

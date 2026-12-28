@@ -39,6 +39,7 @@ core_pkgs=(
     kitty
     grim
     slurp
+    wf-recorder
     wl-clipboard
     polkit-kde-agent
     jq
