@@ -144,6 +144,13 @@ else
         printf '\n# Added by akit4-dotfiles\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.bashrc"
         log_ok "Añadido ~/.local/bin al PATH en ~/.bashrc"
     fi
+    # Ensure SSH from Kitty sends xterm-256color so remote servers never fail with 'xterm-kitty: unknown terminal type'
+    mkdir -p "$HOME/.ssh" && chmod 700 "$HOME/.ssh"
+    touch "$HOME/.ssh/config" && chmod 600 "$HOME/.ssh/config"
+    if ! grep -qF 'SetEnv TERM=xterm-256color' "$HOME/.ssh/config"; then
+        printf '\nHost *\n    SetEnv TERM=xterm-256color\n' >> "$HOME/.ssh/config"
+        log_ok "Añadido SetEnv TERM=xterm-256color a ~/.ssh/config"
+    fi
 fi
 
 # 5. Ensure media/screenshot directories exist (matching screenshot.sh & wallpaper-next.sh)

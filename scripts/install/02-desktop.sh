@@ -89,6 +89,7 @@ optional_pkgs=(
     fastfetch
     ttf-jetbrains-mono-nerd
     noto-fonts-cjk
+    noto-fonts-emoji
     inter-font
     papirus-icon-theme
     thunar

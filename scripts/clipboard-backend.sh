@@ -93,8 +93,14 @@ PY
             printf '%s\t\n' "$cid" | cliphist decode | wl-copy
         fi
 
-        sleep 0.06
+        sleep 0.08
         if command -v hyprctl >/dev/null 2>&1; then
+            # Explicitly restore keyboard focus to the previous active window so the text caret stays active
+            addr="$(hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty' || true)"
+            if [[ -n "$addr" ]]; then
+                hyprctl eval "hl.dispatch(hl.dsp.focus({ window = 'address:${addr}' }))" >/dev/null 2>&1 || true
+                sleep 0.03
+            fi
             hyprctl eval 'hl.dispatch(hl.dsp.send_shortcut({ mods = "CTRL", key = "v" }))' >/dev/null 2>&1 || true
         fi
         ;;

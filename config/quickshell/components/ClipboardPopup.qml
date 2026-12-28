@@ -25,7 +25,7 @@ PanelWindow {
     signal closeRequested()
 
     screen: targetScreen
-    visible: targetScreen !== null && (shown || clipSlide.running)
+    visible: targetScreen !== null && shown
 
     // Slightly above vertical center on primary monitor
     anchors {
