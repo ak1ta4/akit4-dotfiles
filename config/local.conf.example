@@ -1,7 +1,7 @@
 # =============================================================================
-# Local configuration for cachyos-dotfiles
+# Local configuration for akit4-dotfiles
 # =============================================================================
-# Copied on install to: ~/.config/cachyos-dotfiles/local.conf
+# Copied on install to: ~/.config/akit4-dotfiles/local.conf
 # Edit this file on your machine. Never commit private IPs, tokens, or hosts.
 # =============================================================================
 

@@ -30,7 +30,7 @@ Variants {
         color: "transparent"
 
         WlrLayershell.layer: WlrLayer.Overlay
-        WlrLayershell.namespace: "cachyos-screen-dimmer"
+        WlrLayershell.namespace: "akit4-screen-dimmer"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         mask: Region {}
 

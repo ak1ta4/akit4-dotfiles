@@ -21,7 +21,7 @@ service="${TINTERO_SERVICE:-tintero.service}"
 model_dir="/mnt/ai/Qwen4-35B-A3B-Cyber"
 q4_path="$model_dir/Qwen4-35B-A3B-Cyber-Q4_K_M.gguf"
 iq3_path="$model_dir/Qwen4-35B-A3B-Cyber-GSQ-RCO-IQ3_XXS-00001-of-00002.gguf"
-METRICS_STATE="$CACHY_CACHE_DIR/tintero-metrics.json"
+METRICS_STATE="$AKIT4_CACHE_DIR/tintero-metrics.json"
 
 # Allow switching active GGUF quantization profile (q4 | iq3)
 if [[ "$action" == "model" ]]; then
@@ -30,11 +30,11 @@ if [[ "$action" == "model" ]]; then
         q4)  new_path="$q4_path" ;;
         iq3) new_path="$iq3_path" ;;
     esac
-    if [[ -n "$new_path" && -f "$CACHY_LOCAL_CONF" ]]; then
-        if grep -q '^TINTERO_MODEL_PATH=' "$CACHY_LOCAL_CONF"; then
-            sed -i "s|^TINTERO_MODEL_PATH=.*|TINTERO_MODEL_PATH=\"$new_path\"|" "$CACHY_LOCAL_CONF"
+    if [[ -n "$new_path" && -f "$AKIT4_LOCAL_CONF" ]]; then
+        if grep -q '^TINTERO_MODEL_PATH=' "$AKIT4_LOCAL_CONF"; then
+            sed -i "s|^TINTERO_MODEL_PATH=.*|TINTERO_MODEL_PATH=\"$new_path\"|" "$AKIT4_LOCAL_CONF"
         else
-            printf '\nTINTERO_MODEL_PATH="%s"\n' "$new_path" >> "$CACHY_LOCAL_CONF"
+            printf '\nTINTERO_MODEL_PATH="%s"\n' "$new_path" >> "$AKIT4_LOCAL_CONF"
         fi
         TINTERO_MODEL_PATH="$new_path"
         rm -f "$METRICS_STATE"

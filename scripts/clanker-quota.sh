@@ -3,7 +3,7 @@
 # Clanker IA — AI Quota Helper (JSON)
 # =============================================================================
 # Priority:
-#   1. Custom AI_QUOTA_CMD / AI_QUOTA_URL from ~/.config/cachyos-dotfiles/local.conf
+#   1. Custom AI_QUOTA_CMD / AI_QUOTA_URL from ~/.config/akit4-dotfiles/local.conf
 #   2. Automatic `agy usage --json` (5h & weekly usage %) if `agy` is installed
 #   3. Graceful fallback ("Not configured")
 # =============================================================================
@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/common.sh"
 ensure_runtime_dirs
 load_local_conf
 
-CACHE_FILE="$CACHY_CACHE_DIR/ai-quota.json"
+CACHE_FILE="$AKIT4_CACHE_DIR/ai-quota.json"
 TTL="${AI_QUOTA_CACHE_TTL:-60}"
 FORCE=0
 [[ "${1:-}" == "--force" ]] && FORCE=1

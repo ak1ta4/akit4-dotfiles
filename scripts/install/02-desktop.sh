@@ -29,6 +29,7 @@ core_pkgs=(
     hyprland
     xdg-desktop-portal-hyprland
     xdg-desktop-portal-gtk
+    xdg-desktop-portal-gnome
     qt6-wayland
     "$rofi_pkg"
     mako
@@ -49,7 +50,7 @@ core_pkgs=(
 
 install_pkgs "${core_pkgs[@]}"
 
-# Quickshell: official repo on CachyOS, AUR (quickshell or quickshell-git) on vanilla Arch
+# Quickshell: official repo on Arch Linux, AUR (quickshell or quickshell-git) on vanilla Arch
 if command -v pacman >/dev/null 2>&1 && pacman -Si quickshell >/dev/null 2>&1; then
     install_pkgs quickshell
 else
@@ -135,10 +136,10 @@ configure_sddm() {
     install_pkgs sddm
     install_pkgs_resilient xorg-server qt6-svg qt6-virtualkeyboard qt6-multimedia-ffmpeg
 
-    local theme_src="$CACHY_REPO_ROOT/config/sddm/cachyos-oled"
-    local theme_dst="/usr/share/sddm/themes/cachyos-oled"
+    local theme_src="$AKIT4_REPO_ROOT/config/sddm/akit4-oled"
+    local theme_dst="/usr/share/sddm/themes/akit4-oled"
     local conf_dir="/etc/sddm.conf.d"
-    local conf_file="$conf_dir/10-cachyos-oled.conf"
+    local conf_file="$conf_dir/10-akit4-oled.conf"
     local state_file="/var/lib/sddm/state.conf"
 
     if [[ -d "$theme_src" ]]; then
@@ -164,11 +165,11 @@ configure_sddm() {
 
     log_info "Escribiendo configuracion SDDM en $conf_file (DisplayServer=x11 para estabilidad NVIDIA 3x4K)"
     if [[ "$DRY_RUN" == "1" ]]; then
-        log_info "[DRY-RUN] Escribiria $conf_file (DisplayServer=x11, Current=cachyos-oled, Wayland SessionDir)"
+        log_info "[DRY-RUN] Escribiria $conf_file (DisplayServer=x11, Current=akit4-oled, Wayland SessionDir)"
     else
         sudo mkdir -p "$conf_dir"
         cat <<'EOF' | sudo tee "$conf_file" >/dev/null
-# Managed by cachyos-dotfiles (stage 02-desktop)
+# Managed by akit4-dotfiles (stage 02-desktop)
 # X11 greeter launching the Hyprland Wayland session is the safest default on
 # NVIDIA multi-monitor 4K setups (avoids Wayland greeter black-screens).
 [General]
@@ -176,7 +177,7 @@ DisplayServer=x11
 InputMethod=
 
 [Theme]
-Current=cachyos-oled
+Current=akit4-oled
 CursorTheme=Adwaita
 Font=Inter,11,-1,5,400,0,0,0,0,0
 

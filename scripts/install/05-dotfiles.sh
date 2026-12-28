@@ -12,7 +12,7 @@ source "$SCRIPT_DIR/../lib/common.sh"
 log_stage "Fase 05: Backup, enlaces simbolicos y configuracion inicial"
 
 TS="$(date +%Y%m%d-%H%M%S)"
-BACKUP_DIR="$CACHY_STATE_DIR/$TS"
+BACKUP_DIR="$AKIT4_STATE_DIR/$TS"
 MANIFEST_FILE="$BACKUP_DIR/manifest.tsv"
 CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 CACHE_HOME="${XDG_CACHE_HOME:-$HOME/.cache}"
@@ -21,7 +21,7 @@ BIN_HOME="$HOME/.local/bin"
 if [[ "$DRY_RUN" != "1" ]]; then
     mkdir -p "$BACKUP_DIR/files" "$CONFIG_HOME" "$CONFIG_HOME/rofi" "$CONFIG_HOME/mako" \
         "$CACHE_HOME" "$BIN_HOME" "$HOME/.local/share/applications" \
-        "$CACHY_CONFIG_DIR" "$CACHY_CACHE_DIR"
+        "$AKIT4_CONFIG_DIR" "$AKIT4_CACHE_DIR"
     printf '# action\tdest_path\tbackup_rel\n' > "$MANIFEST_FILE"
 fi
 
@@ -64,24 +64,27 @@ link_item() {
 }
 
 # 1. Symlink config directories & individual files (rofi/mako keep generated theme files outside repo)
-link_item "$CACHY_REPO_ROOT/config/hypr"          "$CONFIG_HOME/hypr"
-link_item "$CACHY_REPO_ROOT/config/quickshell"    "$CONFIG_HOME/quickshell"
-link_item "$CACHY_REPO_ROOT/config/kitty"         "$CONFIG_HOME/kitty"
-link_item "$CACHY_REPO_ROOT/config/fastfetch"     "$CONFIG_HOME/fastfetch"
-link_item "$CACHY_REPO_ROOT/config/starship.toml" "$CONFIG_HOME/starship.toml"
-link_item "$CACHY_REPO_ROOT/config/rofi/config.rasi" "$CONFIG_HOME/rofi/config.rasi"
-link_item "$CACHY_REPO_ROOT/config/rofi/alttab.rasi" "$CONFIG_HOME/rofi/alttab.rasi"
-link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-3.0/gtk.css"
-link_item "$CACHY_REPO_ROOT/config/gtk-3.0/gtk.css"  "$CONFIG_HOME/gtk-4.0/gtk.css"
-link_item "$CACHY_REPO_ROOT/config/Xresources"       "$HOME/.Xresources"
-link_item "$CACHY_REPO_ROOT/config/xsettingsd"       "$CONFIG_HOME/xsettingsd"
-link_item "$CACHY_REPO_ROOT/config/spotify-launcher.conf" "$CONFIG_HOME/spotify-launcher.conf"
-link_item "$CACHY_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/electron-flags.conf"
-link_item "$CACHY_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/discord-flags.conf"
-link_item "$CACHY_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/obsidian-flags.conf"
-link_item "$CACHY_REPO_ROOT/config/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf" "$CONFIG_HOME/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf"
-link_item "$CACHY_REPO_ROOT/config/systemd/user/screenshot-cleanup.service" "$CONFIG_HOME/systemd/user/screenshot-cleanup.service"
-link_item "$CACHY_REPO_ROOT/config/systemd/user/screenshot-cleanup.timer"   "$CONFIG_HOME/systemd/user/screenshot-cleanup.timer"
+link_item "$AKIT4_REPO_ROOT/config/hypr"          "$CONFIG_HOME/hypr"
+link_item "$AKIT4_REPO_ROOT/config/quickshell"    "$CONFIG_HOME/quickshell"
+link_item "$AKIT4_REPO_ROOT/config/kitty"         "$CONFIG_HOME/kitty"
+link_item "$AKIT4_REPO_ROOT/config/fastfetch"     "$CONFIG_HOME/fastfetch"
+link_item "$AKIT4_REPO_ROOT/config/starship.toml" "$CONFIG_HOME/starship.toml"
+link_item "$AKIT4_REPO_ROOT/config/rofi/config.rasi" "$CONFIG_HOME/rofi/config.rasi"
+link_item "$AKIT4_REPO_ROOT/config/rofi/alttab.rasi" "$CONFIG_HOME/rofi/alttab.rasi"
+link_item "$AKIT4_REPO_ROOT/config/gtk-3.0/gtk.css"      "$CONFIG_HOME/gtk-3.0/gtk.css"
+link_item "$AKIT4_REPO_ROOT/config/gtk-3.0/gtk.css"      "$CONFIG_HOME/gtk-4.0/gtk.css"
+link_item "$AKIT4_REPO_ROOT/config/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-3.0/settings.ini"
+link_item "$AKIT4_REPO_ROOT/config/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-4.0/settings.ini"
+link_item "$AKIT4_REPO_ROOT/config/Xresources"       "$HOME/.Xresources"
+link_item "$AKIT4_REPO_ROOT/config/xsettingsd"       "$CONFIG_HOME/xsettingsd"
+link_item "$AKIT4_REPO_ROOT/config/spotify-launcher.conf" "$CONFIG_HOME/spotify-launcher.conf"
+link_item "$AKIT4_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/electron-flags.conf"
+link_item "$AKIT4_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/discord-flags.conf"
+link_item "$AKIT4_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/obsidian-flags.conf"
+link_item "$AKIT4_REPO_ROOT/config/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf" "$CONFIG_HOME/systemd/user/xdg-desktop-portal-gtk.service.d/override.conf"
+link_item "$AKIT4_REPO_ROOT/config/xdg-desktop-portal/hyprland-portals.conf" "$CONFIG_HOME/xdg-desktop-portal/hyprland-portals.conf"
+link_item "$AKIT4_REPO_ROOT/config/systemd/user/screenshot-cleanup.service" "$CONFIG_HOME/systemd/user/screenshot-cleanup.service"
+link_item "$AKIT4_REPO_ROOT/config/systemd/user/screenshot-cleanup.timer"   "$CONFIG_HOME/systemd/user/screenshot-cleanup.timer"
 
 # 2. Mark scripts executable & symlink helper scripts into ~/.local/bin
 helper_scripts=(
@@ -92,6 +95,7 @@ helper_scripts=(
     workspace-smart.sh
     wallpaper-next.sh
     audio-cycle.sh
+    clipboard-backend.sh
     clipboard-menu.sh
     screenshot.sh
     clanker-toggle.sh
@@ -106,7 +110,7 @@ helper_scripts=(
 )
 
 for sc in "${helper_scripts[@]}"; do
-    src_script="$CACHY_REPO_ROOT/scripts/$sc"
+    src_script="$AKIT4_REPO_ROOT/scripts/$sc"
     if [[ -f "$src_script" ]]; then
         [[ "$DRY_RUN" != "1" ]] && chmod +x "$src_script"
         link_item "$src_script" "$BIN_HOME/$sc"
@@ -115,20 +119,20 @@ done
 
 # Ensure installer, bootstrap & rollback scripts are executable too
 if [[ "$DRY_RUN" != "1" ]]; then
-    chmod +x "$CACHY_REPO_ROOT/install.sh" "$CACHY_REPO_ROOT/rollback.sh" "$CACHY_REPO_ROOT"/scripts/install/*.sh
-    [[ -f "$CACHY_REPO_ROOT/bootstrap.sh" ]] && chmod +x "$CACHY_REPO_ROOT/bootstrap.sh"
+    chmod +x "$AKIT4_REPO_ROOT/install.sh" "$AKIT4_REPO_ROOT/rollback.sh" "$AKIT4_REPO_ROOT"/scripts/install/*.sh
+    [[ -f "$AKIT4_REPO_ROOT/bootstrap.sh" ]] && chmod +x "$AKIT4_REPO_ROOT/bootstrap.sh"
 fi
 
-# 3. Copy local.conf.example -> ~/.config/cachyos-dotfiles/local.conf ONLY if missing
-if [[ ! -f "$CACHY_LOCAL_CONF" ]]; then
+# 3. Copy local.conf.example -> ~/.config/akit4-dotfiles/local.conf ONLY if missing
+if [[ ! -f "$AKIT4_LOCAL_CONF" ]]; then
     if [[ "$DRY_RUN" == "1" ]]; then
-        log_info "[DRY-RUN] Copiaria config/local.conf.example -> $CACHY_LOCAL_CONF"
+        log_info "[DRY-RUN] Copiaria config/local.conf.example -> $AKIT4_LOCAL_CONF"
     else
-        cp "$CACHY_REPO_ROOT/config/local.conf.example" "$CACHY_LOCAL_CONF"
-        log_ok "Creado archivo local editable: $CACHY_LOCAL_CONF"
+        cp "$AKIT4_REPO_ROOT/config/local.conf.example" "$AKIT4_LOCAL_CONF"
+        log_ok "Creado archivo local editable: $AKIT4_LOCAL_CONF"
     fi
 else
-    log_info "Conservando $CACHY_LOCAL_CONF existente."
+    log_info "Conservando $AKIT4_LOCAL_CONF existente."
 fi
 
 # 4. Ensure ~/.local/bin is in PATH in ~/.bashrc (idempotent, needed for agy/orca/helper scripts)
@@ -155,6 +159,15 @@ fi
 if [[ "$DRY_RUN" == "1" ]]; then
     log_info "[DRY-RUN] Aplicaria tema inicial '${DEFAULT_THEME:-sakura}' via theme-apply.sh"
 else
+    if command -v gsettings >/dev/null 2>&1; then
+        gsettings set org.gnome.desktop.interface color-scheme 'prefer-dark' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface gtk-theme 'Adwaita' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface icon-theme 'Papirus-Dark' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface font-name 'Inter 11' 2>/dev/null || true
+        gsettings set org.gnome.desktop.interface text-scaling-factor 1.0 2>/dev/null || true
+        gsettings set org.gtk.Settings.FileChooser window-size '(960, 640)' 2>/dev/null || true
+        gsettings set org.gtk.gtk4.Settings.FileChooser window-size '(960, 640)' 2>/dev/null || true
+    fi
     if command -v xfconf-query >/dev/null 2>&1; then
         xfconf-query -c thunar -p /misc-always-show-tabs -n -t bool -s true 2>/dev/null || true
         xfconf-query -c thunar -p /misc-open-new-window-as-tab -n -t bool -s true 2>/dev/null || true
@@ -167,8 +180,8 @@ else
         log_ok "Tema inicial aplicado (${DEFAULT_THEME:-sakura})."
     else
         log_warn "jq no esta disponible todavia; copiando fallbacks de Rofi/Mako hasta instalar fase 02."
-        [[ ! -e "$CONFIG_HOME/rofi/theme.rasi" ]] && cp "$CACHY_REPO_ROOT/config/rofi/theme.rasi" "$CONFIG_HOME/rofi/theme.rasi" || true
-        [[ ! -e "$CONFIG_HOME/mako/config" ]] && cp "$CACHY_REPO_ROOT/config/mako/config" "$CONFIG_HOME/mako/config" || true
+        [[ ! -e "$CONFIG_HOME/rofi/theme.rasi" ]] && cp "$AKIT4_REPO_ROOT/config/rofi/theme.rasi" "$CONFIG_HOME/rofi/theme.rasi" || true
+        [[ ! -e "$CONFIG_HOME/mako/config" ]] && cp "$AKIT4_REPO_ROOT/config/mako/config" "$CONFIG_HOME/mako/config" || true
     fi
 fi
 
@@ -181,10 +194,10 @@ cat <<EOF
   1. Backup y Rollback:
      Tu copia de seguridad esta en: $BACKUP_DIR
      Para deshacer todos los symlinks y restaurar archivos previos:
-       $CACHY_REPO_ROOT/rollback.sh
+       $AKIT4_REPO_ROOT/rollback.sh
 
   2. Personalizacion local (sin ensuciar Git):
-     Edita: $CACHY_LOCAL_CONF
+     Edita: $AKIT4_LOCAL_CONF
      Ahi puedes configurar:
        - TINTERO_SERVICE / TINTERO_MODEL_PATH (IA local)
        - HOMELAB_SSH_TARGET / HOMELAB_SNAPSHOT_CMD (requiere ~/.ssh/config + clave SSH)

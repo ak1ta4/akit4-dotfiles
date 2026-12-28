@@ -18,7 +18,7 @@ usage() {
 Uso: ./rollback.sh [opciones] [timestamp]
 
 Restaura los dotfiles previos guardados durante la fase 05 en:
-  ~/.local/state/cachyos-dotfiles-backups/<timestamp>/
+  ~/.local/state/akit4-dotfiles-backups/<timestamp>/
 
 Opciones:
   --list       Lista los backups disponibles
@@ -39,20 +39,20 @@ done
 
 export DRY_RUN
 
-if [[ ! -d "$CACHY_STATE_DIR" ]]; then
-    log_warn "No existe ningun backup en $CACHY_STATE_DIR"
+if [[ ! -d "$AKIT4_STATE_DIR" ]]; then
+    log_warn "No existe ningun backup en $AKIT4_STATE_DIR"
     exit 0
 fi
 
-mapfile -t backups < <(find "$CACHY_STATE_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort -r || ls -1 "$CACHY_STATE_DIR" | sort -r)
+mapfile -t backups < <(find "$AKIT4_STATE_DIR" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' 2>/dev/null | sort -r || ls -1 "$AKIT4_STATE_DIR" | sort -r)
 
 if (( ${#backups[@]} == 0 )); then
-    log_warn "No se encontraron snapshots de backup en $CACHY_STATE_DIR"
+    log_warn "No se encontraron snapshots de backup en $AKIT4_STATE_DIR"
     exit 0
 fi
 
 if [[ "$LIST_ONLY" == "1" ]]; then
-    log_info "Backups disponibles en $CACHY_STATE_DIR:"
+    log_info "Backups disponibles en $AKIT4_STATE_DIR:"
     printf '  - %s\n' "${backups[@]}"
     exit 0
 fi
@@ -61,7 +61,7 @@ if [[ -z "$TARGET_TS" ]]; then
     TARGET_TS="${backups[0]}"
 fi
 
-BACKUP_DIR="$CACHY_STATE_DIR/$TARGET_TS"
+BACKUP_DIR="$AKIT4_STATE_DIR/$TARGET_TS"
 MANIFEST_FILE="$BACKUP_DIR/manifest.tsv"
 
 if [[ ! -f "$MANIFEST_FILE" ]]; then

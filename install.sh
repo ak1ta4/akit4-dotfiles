@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # =============================================================================
-# CachyOS + Hyprland + Quickshell Modular Installer
+# Arch Linux + Hyprland + Quickshell Modular Installer
 # =============================================================================
 
 set -euo pipefail
 
 SCRIPT_DIR="$(cd -P "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
-export CACHY_REPO_ROOT="$SCRIPT_DIR"
+export AKIT4_REPO_ROOT="$SCRIPT_DIR"
 
 # shellcheck source=scripts/lib/common.sh
 source "$SCRIPT_DIR/scripts/lib/common.sh"
@@ -23,7 +23,7 @@ usage() {
     cat <<'EOF'
 Uso: ./install.sh [opciones]
 
-Instalador modular para Arch Linux / CachyOS + Hyprland + Quickshell (OLED).
+Instalador modular para Arch Linux + Hyprland + Quickshell (OLED).
 No modifica particiones, arranque de Windows ni discos con BitLocker.
 
 Opciones:
@@ -85,7 +85,7 @@ if [[ "$EUID" -eq 0 ]]; then
 fi
 
 log_stage "Iniciando instalador akit4-dotfiles"
-log_info "Repositorio: $CACHY_REPO_ROOT"
+log_info "Repositorio: $AKIT4_REPO_ROOT"
 log_info "Gestor de sesiones (--dm): $DISPLAY_MANAGER"
 [[ "$DRY_RUN" == "1" ]] && log_warn "Modo DRY-RUN activo: no se aplicaran cambios en el sistema."
 
@@ -99,9 +99,9 @@ if [[ "$ONLY_DOTFILES" == "1" ]]; then
     exit 0
 fi
 
-# Verify Arch/CachyOS environment when running full installation
+# Verify Arch Linux environment when running full installation
 if [[ "$DRY_RUN" != "1" ]] && ! command -v pacman >/dev/null 2>&1; then
-    log_err "pacman no encontrado. Usa --only-dotfiles o ejecuta esto en CachyOS/Arch Linux."
+    log_err "pacman no encontrado. Usa --only-dotfiles o ejecuta esto en Arch Linux Linux."
     exit 1
 fi
 

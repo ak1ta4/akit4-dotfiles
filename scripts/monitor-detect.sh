@@ -18,10 +18,10 @@ source "$SCRIPT_DIR/lib/common.sh"
 ensure_runtime_dirs
 load_local_conf
 
-OUT_CONF="$CACHY_CACHE_DIR/monitors-auto.conf"
-OUT_LUA="$CACHY_CACHE_DIR/monitors-auto.lua"
-PRIMARY_FILE="$CACHY_CACHE_DIR/primary-monitor"
-ROLES_FILE="$CACHY_CACHE_DIR/monitor-roles.json"
+OUT_CONF="$AKIT4_CACHE_DIR/monitors-auto.conf"
+OUT_LUA="$AKIT4_CACHE_DIR/monitors-auto.lua"
+PRIMARY_FILE="$AKIT4_CACHE_DIR/primary-monitor"
+ROLES_FILE="$AKIT4_CACHE_DIR/monitor-roles.json"
 
 if ! command -v hyprctl >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1; then
     log_warn "hyprctl or jq not available; skipping dynamic monitor detection."

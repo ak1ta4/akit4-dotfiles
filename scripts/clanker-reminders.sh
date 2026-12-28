@@ -18,7 +18,7 @@ source "$SCRIPT_DIR/lib/common.sh"
 
 ensure_runtime_dirs
 
-STORE="$CACHY_CACHE_DIR/reminders.json"
+STORE="$AKIT4_CACHE_DIR/reminders.json"
 [[ -f "$STORE" ]] || printf '[]\n' > "$STORE"
 
 if ! command -v jq >/dev/null 2>&1; then

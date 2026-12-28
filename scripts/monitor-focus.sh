@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/common.sh"
 action="${1:-focus}"
 slot="${2:-2}"
 
-roles_file="$CACHY_CACHE_DIR/monitor-roles.json"
+roles_file="$AKIT4_CACHE_DIR/monitor-roles.json"
 target_mon=""
 
 if [[ -f "$roles_file" ]] && command -v jq >/dev/null 2>&1; then

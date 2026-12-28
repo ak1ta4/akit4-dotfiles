@@ -16,6 +16,7 @@ ShellRoot {
     property bool trayMenuOpen: false
     property var trayMenuHandle: null
     property string trayMenuTitle: ""
+    property bool clipboardOpen: false
 
     readonly property var primaryScreen: SystemService.resolvePrimaryScreen(Quickshell.screens)
 
@@ -25,7 +26,7 @@ ShellRoot {
         function onRawEvent(event) {
             const n = event.name || "";
             if (n === "workspace") {
-                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen || root.trayMenuOpen) {
+                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen || root.trayMenuOpen || root.clipboardOpen) {
                     root.closeAllPopups();
                 }
             }
@@ -39,6 +40,13 @@ ShellRoot {
         shortcutsOpen = false;
         displayOpen = false;
         trayMenuOpen = false;
+        clipboardOpen = false;
+    }
+
+    function toggleClipboard() {
+        const next = !clipboardOpen;
+        closeAllPopups();
+        clipboardOpen = next;
     }
 
     function openTrayMenu(handle, title) {
@@ -131,6 +139,16 @@ ShellRoot {
         }
     }
 
+    IpcHandler {
+        target: "clipboard"
+        function toggle(): void {
+            root.toggleClipboard();
+        }
+        function close(): void {
+            root.clipboardOpen = false;
+        }
+    }
+
     // 120 Hz click-through per-monitor brightness & warm-filter overlay
     ScreenDimmer {}
 
@@ -192,6 +210,13 @@ ShellRoot {
         menuHandle: root.trayMenuHandle
         appTitle: root.trayMenuTitle
         onCloseRequested: root.trayMenuOpen = false
+    }
+
+    // Native 240 Hz GPU-accelerated Win+V clipboard history popup
+    ClipboardPopup {
+        targetScreen: root.primaryScreen
+        shown: root.clipboardOpen
+        onCloseRequested: root.clipboardOpen = false
     }
 
     // Native 120 Hz Windows-style Alt+Tab overlay

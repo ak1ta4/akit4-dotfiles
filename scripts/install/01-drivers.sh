@@ -14,7 +14,7 @@ source "$SCRIPT_DIR/../lib/common.sh"
 log_stage "Fase 01: Drivers NVIDIA, PipeWire, BlueZ, NTFS y SSH"
 
 # Detect matching kernel headers by inspecting the running kernel (pkgbase + uname -r)
-# plus any additional installed kernels so DKMS never mismatches on vanilla Arch or CachyOS.
+# plus any additional installed kernels so DKMS never mismatches on vanilla Arch or Arch Linux.
 detect_kernel_headers() {
     local running_kernel pkgbase k
     local -A seen=()
@@ -36,7 +36,7 @@ detect_kernel_headers() {
 
     running_kernel="$(uname -r 2>/dev/null || true)"
 
-    # 1. Exact pkgbase of currently running kernel (standard on Arch & CachyOS)
+    # 1. Exact pkgbase of currently running kernel (standard on Arch & Arch Linux)
     if [[ -n "$running_kernel" && -r "/usr/lib/modules/${running_kernel}/pkgbase" ]]; then
         pkgbase="$(tr -d '[:space:]' < "/usr/lib/modules/${running_kernel}/pkgbase")"
         [[ -n "$pkgbase" ]] && add_header "${pkgbase}-headers"
@@ -44,8 +44,8 @@ detect_kernel_headers() {
 
     # 2. Match running kernel release string via uname -r
     case "$running_kernel" in
-        *cachyos-lts*) add_header "linux-cachyos-lts-headers" ;;
-        *cachyos*)     add_header "linux-cachyos-headers" ;;
+        *arch-lts*) add_header "linux-arch-lts-headers" ;;
+        *arch*)     add_header "linux-arch-headers" ;;
         *zen*)         add_header "linux-zen-headers" ;;
         *hardened*)    add_header "linux-hardened-headers" ;;
         *lts*)         add_header "linux-lts-headers" ;;
@@ -54,17 +54,17 @@ detect_kernel_headers() {
 
     # 3. Also cover any other installed kernels so DKMS builds cleanly for all boot entries
     if command -v pacman >/dev/null 2>&1; then
-        for k in linux-cachyos linux-cachyos-lts linux linux-lts linux-zen linux-hardened; do
+        for k in linux-arch linux-arch-lts linux linux-lts linux-zen linux-hardened; do
             if pacman -Qq "$k" >/dev/null 2>&1; then
                 add_header "${k}-headers"
             fi
         done
     fi
 
-    # 4. Safe fallback (e.g. dry-run outside Arch/CachyOS)
+    # 4. Safe fallback (e.g. dry-run outside Arch Linux)
     if (( ${#headers[@]} == 0 )); then
-        if [[ "$running_kernel" == *cachyos* ]]; then
-            headers+=("linux-cachyos-headers")
+        if [[ "$running_kernel" == *arch* ]]; then
+            headers+=("linux-arch-headers")
         else
             headers+=("linux-headers")
         fi
@@ -95,7 +95,7 @@ pkgs=(
     openssh
 )
 
-# lib32-nvidia-utils requires [multilib] (enabled on CachyOS, optional on minimal Arch)
+# lib32-nvidia-utils requires [multilib] (enabled on Arch Linux, optional on minimal Arch)
 if ! command -v pacman >/dev/null 2>&1 || pacman -Si lib32-nvidia-utils >/dev/null 2>&1; then
     pkgs+=(lib32-nvidia-utils)
 else
@@ -117,7 +117,7 @@ if [[ "$DRY_RUN" == "1" ]]; then
     log_info "[DRY-RUN] Escribiria 'options nvidia_drm modeset=1 fbdev=1' en $modprobe_file"
 else
     sudo mkdir -p /etc/modprobe.d
-    printf '# Managed by cachyos-dotfiles (stage 01-drivers)\noptions nvidia_drm modeset=1 fbdev=1\n' \
+    printf '# Managed by akit4-dotfiles (stage 01-drivers)\noptions nvidia_drm modeset=1 fbdev=1\n' \
         | sudo tee "$modprobe_file" >/dev/null
 fi
 

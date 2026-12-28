@@ -35,7 +35,7 @@ QtObject {
     property string fontCjk: "Noto Sans CJK JP"
 
     readonly property string homeDir: Quickshell.env("HOME") || ""
-    readonly property string themeCachePath: homeDir + "/.cache/cachyos-dotfiles/theme.json"
+    readonly property string themeCachePath: homeDir + "/.cache/akit4-dotfiles/theme.json"
     readonly property string applyScript: homeDir + "/.local/bin/theme-apply.sh"
 
     property Process _reader: Process {

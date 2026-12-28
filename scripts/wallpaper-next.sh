@@ -33,7 +33,7 @@ if ! pgrep -x "$wp_daemon" >/dev/null 2>&1; then
 fi
 
 theme_name="sakura"
-state_file="${XDG_CACHE_HOME:-$HOME/.cache}/cachyos-theme"
+state_file="${XDG_CACHE_HOME:-$HOME/.cache}/arch-theme"
 [[ -f "$state_file" ]] && theme_name="$(tr -d '[:space:]' < "$state_file")"
 
 wp_dir="$WALLPAPER_ROOT/$theme_name"
@@ -51,7 +51,7 @@ if (( ${#wallpapers[@]} == 0 )); then
     exit 0
 fi
 
-idx_file="$CACHY_CACHE_DIR/wallpaper-idx-${theme_name}"
+idx_file="$AKIT4_CACHE_DIR/wallpaper-idx-${theme_name}"
 last_wp=""
 [[ -f "$idx_file" ]] && last_wp="$(cat "$idx_file")"
 

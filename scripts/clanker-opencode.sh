@@ -17,7 +17,7 @@ source "$SCRIPT_DIR/lib/common.sh"
 ensure_runtime_dirs
 load_local_conf
 
-CACHE_FILE="$CACHY_CACHE_DIR/opencode-go.json"
+CACHE_FILE="$AKIT4_CACHE_DIR/opencode-go.json"
 TTL="${OPENCODE_CACHE_TTL:-120}"
 FORCE=0
 [[ "${1:-}" == "--force" ]] && FORCE=1

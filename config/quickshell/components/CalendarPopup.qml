@@ -32,7 +32,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "cachyos-calendar-popup"
+    WlrLayershell.namespace: "akit4-calendar-popup"
     WlrLayershell.keyboardFocus: shown && activeTab === 1 ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     HyprlandFocusGrab {

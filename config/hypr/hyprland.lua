@@ -1,12 +1,12 @@
 -- =============================================================================
 -- Hyprland Main Configuration (Lua API, Hyprland 0.55+/0.57+)
--- CachyOS / Arch OLED + Subtle Anime
+-- Arch Linux / Arch OLED + Subtle Anime
 -- =============================================================================
 
 local home = os.getenv("HOME") or ""
 local config_home = os.getenv("XDG_CONFIG_HOME") or (home .. "/.config")
 local cache_home = os.getenv("XDG_CACHE_HOME") or (home .. "/.cache")
-local cachy_cache = cache_home .. "/cachyos-dotfiles"
+local akit4_cache = cache_home .. "/akit4-dotfiles"
 local scripts = home .. "/.local/bin"
 
 local function load_optional_table(path)
@@ -38,7 +38,7 @@ local theme = {
     danger = "rgb(fb7185)",
 }
 
-local live_theme = load_optional_table(cachy_cache .. "/theme-hypr.lua")
+local live_theme = load_optional_table(akit4_cache .. "/theme-hypr.lua")
 if live_theme then
     for k, v in pairs(live_theme) do
         if type(v) == "string" then
@@ -68,6 +68,7 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_AUTO_SCREEN_SCALE_FACTOR", "1")
 hl.env("QT_ENABLE_HIGHDPI_SCALING", "1")
 hl.env("GDK_BACKEND", "wayland,x11,*")
+hl.env("GTK_THEME", "Adwaita:dark")
 hl.env("SDL_VIDEODRIVER", "wayland")
 hl.env("CLUTTER_BACKEND", "wayland")
 hl.env("MOZ_ENABLE_WAYLAND", "1")
@@ -87,7 +88,7 @@ hl.monitor({
     scale = 1,
 })
 
-load_optional_chunk(cachy_cache .. "/monitors-auto.lua")
+load_optional_chunk(akit4_cache .. "/monitors-auto.lua")
 
 -- =============================================================================
 -- Core Options, Input, Decoration, XWayland & OLED Look
@@ -127,8 +128,8 @@ hl.config({
         repeat_rate = 35,
         repeat_delay = 240,
 
-        follow_mouse = 1,
-        mouse_refocus = true,
+        follow_mouse = 2,
+        mouse_refocus = false,
         sensitivity = 0.0,
         accel_profile = "flat",
 
@@ -238,7 +239,7 @@ hl.animation({ leaf = "layersOut",        enabled = true,  speed = 2.0, bezier =
 -- =============================================================================
 
 local function read_primary_monitor()
-    local f = io.open(cachy_cache .. "/primary-monitor", "r")
+    local f = io.open(akit4_cache .. "/primary-monitor", "r")
     if f then
         local m = f:read("*l")
         f:close()
@@ -271,9 +272,9 @@ hl.window_rule({
 
 hl.window_rule({
     name = "file-dialogs",
-    match = { title = "^(Open File|Open Files|Choose File|Choose Files|Choose a File|Select File|Select a File|Select Files|Save File|Save As|Select Folder|File Upload|Confirm|Abrir archivo|Abrir archivos|Guardar archivo|Guardar como|Seleccionar archivo|Seleccionar carpeta).*$" },
+    match = { title = "^(Open File|Open Files|Open Image|Choose File|Choose Files|Choose a File|Select File|Select a File|Select Files|Save File|Save As|Save Image|Save Page|Enter name of file|Select Folder|File Upload|Confirm|Export|Abrir archivo|Abrir archivos|Abrir imagen|Guardar archivo|Guardar como|Guardar imagen|Guardar página|Seleccionar archivo|Seleccionar carpeta).*$" },
     float = true,
-    size = "920 600",
+    size = "960 640",
     monitor = primary_mon,
     center = true,
     no_blur = true,
@@ -281,9 +282,9 @@ hl.window_rule({
 
 hl.window_rule({
     name = "portal-gtk-dialogs",
-    match = { class = "^(xdg-desktop-portal-gtk|org\\.freedesktop\\.impl\\.portal\\.desktop\\.gtk|zenity|kdialog)$" },
+    match = { class = "^(xdg-desktop-portal-gtk|xdg-desktop-portal-gnome|org\\.freedesktop\\.impl\\.portal\\.desktop\\.(gtk|gnome)|zenity|kdialog)$" },
     float = true,
-    size = "920 600",
+    size = "1020 680",
     monitor = primary_mon,
     center = true,
     no_blur = true,
@@ -375,7 +376,7 @@ local function dsp(d)
     end
 end
 
-local rofi_primary = "sh -c 'if pkill -x rofi 2>/dev/null; then exit 0; fi; mon=$(cat \"" .. cachy_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
+local rofi_primary = "sh -c 'if pkill -x rofi 2>/dev/null; then exit 0; fi; mon=$(cat \"" .. akit4_cache .. "/primary-monitor\" 2>/dev/null || echo DP-1); exec rofi -m \"${mon:-DP-1}\" -show drun -show-icons'"
 
 -- Applications & System
 hl.bind("CTRL + ALT + t",    run("kitty"))
@@ -384,7 +385,7 @@ hl.bind("SUPER + Super_L",   run(rofi_primary), { release = true })
 hl.bind("ALT + F2",          run(rofi_primary))
 hl.bind("SUPER + e",         run("kitty -e yazi"))
 hl.bind("SUPER + SHIFT + e", run("thunar"))
-hl.bind("SUPER + v",         run(scripts .. "/clipboard-menu.sh"))
+hl.bind("SUPER + v",         run("qs ipc call clipboard toggle"))
 hl.bind("SUPER + l",         run("hyprlock"))
 
 -- Native 120 Hz Windows-Style Alt+Tab / Super+Tab (Quickshell IPC: hold Alt, tap Tab cyclically including current window, release Alt to switch)

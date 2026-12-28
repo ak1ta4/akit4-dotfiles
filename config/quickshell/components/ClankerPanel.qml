@@ -33,7 +33,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "cachyos-clanker-panel"
+    WlrLayershell.namespace: "akit4-clanker-panel"
 
     // Closes the panel on any click outside without allocating a huge 4K full-screen EGL surface
     HyprlandFocusGrab {

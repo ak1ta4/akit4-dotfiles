@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Shared utilities for cachyos-dotfiles scripts and installers
+# Shared utilities for akit4-dotfiles scripts and installers
 
 set -euo pipefail
 
 # Resolve repository root reliably (works from repo or via symlink in ~/.local/bin)
-cachy_repo_root() {
+akit4_repo_root() {
     local src="${BASH_SOURCE[0]}"
     while [[ -L "$src" ]]; do
         local dir
@@ -15,11 +15,11 @@ cachy_repo_root() {
     cd -P "$(dirname "$src")/../.." && pwd
 }
 
-CACHY_REPO_ROOT="${CACHY_REPO_ROOT:-$(cachy_repo_root)}"
-CACHY_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/cachyos-dotfiles"
-CACHY_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/cachyos-dotfiles"
-CACHY_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/cachyos-dotfiles-backups"
-CACHY_LOCAL_CONF="$CACHY_CONFIG_DIR/local.conf"
+AKIT4_REPO_ROOT="${AKIT4_REPO_ROOT:-$(akit4_repo_root)}"
+AKIT4_CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/akit4-dotfiles"
+AKIT4_CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/akit4-dotfiles"
+AKIT4_STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/akit4-dotfiles-backups"
+AKIT4_LOCAL_CONF="$AKIT4_CONFIG_DIR/local.conf"
 
 # Logging helpers
 _c_reset='\033[0m'
@@ -68,13 +68,13 @@ load_local_conf() {
     HOMELAB_CACHE_TTL="60"
     SCREENSHOT_DIR="$HOME/Pictures/Screenshots"
 
-    if [[ -f "$CACHY_LOCAL_CONF" ]]; then
+    if [[ -f "$AKIT4_LOCAL_CONF" ]]; then
         # shellcheck disable=SC1090
-        source "$CACHY_LOCAL_CONF"
+        source "$AKIT4_LOCAL_CONF"
     fi
 }
 
-# Detect AUR helper (CachyOS ships paru by default; yay fallback)
+# Detect AUR helper (Arch Linux ships paru by default; yay fallback)
 detect_aur_helper() {
     if command -v paru >/dev/null 2>&1; then
         echo "paru"
@@ -295,5 +295,5 @@ enable_service_if_installed() {
 
 # Ensure standard directories exist
 ensure_runtime_dirs() {
-    mkdir -p "$CACHY_CONFIG_DIR" "$CACHY_CACHE_DIR"
+    mkdir -p "$AKIT4_CONFIG_DIR" "$AKIT4_CACHE_DIR"
 }

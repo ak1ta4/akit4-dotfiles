@@ -11,9 +11,9 @@ set -euo pipefail
 
 # Wrap entire script in main() so bash parses everything before running (curl | bash safety)
 main() {
-    local repo_url="${CACHY_REPO_URL:-https://github.com/ak1ta4/akit4-dotfiles.git}"
-    local target_dir="${CACHY_TARGET_DIR:-$HOME/akit4-dotfiles}"
-    local branch="${CACHY_BRANCH:-main}"
+    local repo_url="${AKIT4_REPO_URL:-https://github.com/ak1ta4/akit4-dotfiles.git}"
+    local target_dir="${AKIT4_TARGET_DIR:-$HOME/akit4-dotfiles}"
+    local branch="${AKIT4_BRANCH:-main}"
 
     local c_reset='\033[0m'
     local c_bold='\033[1m'
@@ -35,13 +35,13 @@ Uso:
   curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash
   curl -fsSL https://raw.githubusercontent.com/ak1ta4/akit4-dotfiles/main/bootstrap.sh | bash -s -- [opciones de install.sh]
 
-Bootstrap automatico de akit4-dotfiles para Arch Linux (archinstall minimal) y CachyOS.
+Bootstrap automatico de akit4-dotfiles para Arch Linux (archinstall minimal) y Arch Linux.
 Instala git si falta, clona/actualiza ~/akit4-dotfiles y lanza install.sh.
 
 Variables opcionales:
-  CACHY_REPO_URL    URL del repositorio (por defecto: https://github.com/ak1ta4/akit4-dotfiles.git)
-  CACHY_TARGET_DIR  Carpeta destino (por defecto: $HOME/akit4-dotfiles)
-  CACHY_BRANCH      Rama a clonar/actualizar (por defecto: main)
+  AKIT4_REPO_URL    URL del repositorio (por defecto: https://github.com/ak1ta4/akit4-dotfiles.git)
+  AKIT4_TARGET_DIR  Carpeta destino (por defecto: $HOME/akit4-dotfiles)
+  AKIT4_BRANCH      Rama a clonar/actualizar (por defecto: main)
 
 Opciones habituales reenviadas a install.sh:
   --dry-run             Muestra que comandos se ejecutarian sin realizar cambios
@@ -144,7 +144,7 @@ EOF
         fi
     else
         log_err "La ruta $target_dir ya existe y no es un repositorio Git."
-        log_err "Muevela o indica otra carpeta con CACHY_TARGET_DIR=/otra/ruta."
+        log_err "Muevela o indica otra carpeta con AKIT4_TARGET_DIR=/otra/ruta."
         exit 1
     fi
 

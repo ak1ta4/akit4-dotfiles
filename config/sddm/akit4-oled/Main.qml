@@ -130,7 +130,7 @@ Rectangle {
                     }
 
                     Text {
-                        text: "cachyos-oled"
+                        text: "akit4-oled"
                         color: root.colMuted
                         font.family: root.uiFont
                         font.pixelSize: 12

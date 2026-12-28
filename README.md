@@ -1,6 +1,6 @@
 # akit4-dotfiles
 
-Dotfiles modulares e instalador automático en 1 comando para **Arch Linux (`linux-zen` / `archinstall` minimal) y CachyOS** con **Hyprland `0.57+` (API Lua)**, **Quickshell (QML)**, estética **OLED puro + islas flotantes**, soporte **NVIDIA RTX Wayland** sin parpadeos ni pantallazos negros HDR, y configuración inteligente de **3 monitores**.
+Dotfiles modulares e instalador automático en 1 comando para **Arch Linux (`linux-zen` / `archinstall` minimal) y Arch Linux** con **Hyprland `0.57+` (API Lua)**, **Quickshell (QML)**, estética **OLED puro + islas flotantes**, soporte **NVIDIA RTX Wayland** sin parpadeos ni pantallazos negros HDR, y configuración inteligente de **3 monitores**.
 
 Validado en vivo en hardware real: **Ryzen 9 5900X + NVIDIA RTX 4070 12 GB (`nvidia-open-dkms`) + 32 GB RAM + 3 monitores (LG Ultragear 1440p 144 Hz izq · Asus ROG PG27UCWM 4K OLED 240 Hz centro · AOC 1080p 144 Hz vertical der)** en dual-boot seguro junto a Windows 11 + BitLocker intacto.
 
@@ -8,7 +8,7 @@ Validado en vivo en hardware real: **Ryzen 9 5900X + NVIDIA RTX 4070 12 GB (`nvi
 
 ## Instalación rápida en 1 comando (`bootstrap.sh`)
 
-Recién terminado un `archinstall` minimal o CachyOS limpio (siempre con tu **usuario normal con `sudo`**, nunca como `root`):
+Recién terminado un `archinstall` minimal o Arch Linux limpio (siempre con tu **usuario normal con `sudo`**, nunca como `root`):
 
 > **Tip en TTY minimal:** si el teclado arranca en inglés antes de iniciar Hyprland, ejecuta `sudo loadkeys es`.
 
@@ -100,17 +100,17 @@ cd ~/akit4-dotfiles
 | **Pantalla 2 (Centro / Primaria)** | `3840x2160 @ 240 Hz` *(máx. auto)* | `1.5` | `2560x0` | `0` (horizontal) | `1–4` (barra + Rofi + Mako aquí) |
 | **Pantalla 3 (Derecha)** | `1920x1080 @ 144 Hz` | `1.0` | `5120x-240` | `3` (vertical) | `R` (fijo) |
 
-`scripts/monitor-detect.sh` selecciona automáticamente la mayor tasa de refresco disponible en `3840x2160` (p. ej. `240.02 Hz` en ASUS ROG PG27UCWM, fallback `120 Hz`). Si tu brazo vertical gira en sentido opuesto, cambia `RIGHT_MONITOR_TRANSFORM="1"` en `~/.config/cachyos-dotfiles/local.conf` y ejecuta `monitor-detect.sh`.
+`scripts/monitor-detect.sh` selecciona automáticamente la mayor tasa de refresco disponible en `3840x2160` (p. ej. `240.02 Hz` en ASUS ROG PG27UCWM, fallback `120 Hz`). Si tu brazo vertical gira en sentido opuesto, cambia `RIGHT_MONITOR_TRANSFORM="1"` en `~/.config/akit4-dotfiles/local.conf` y ejecuta `monitor-detect.sh`.
 
 ---
 
 ## Fases del instalador (`scripts/install/`)
 
-1. **`01-drivers.sh`:** detecta el kernel en ejecución (`linux-zen`, `linux`, `linux-cachyos`, etc.), instala sus `-headers`, `nvidia-open-dkms`, `nvidia-utils`, PipeWire/WirePlumber, BlueZ, `ntfs-3g`, `openssh` y `/etc/modprobe.d/nvidia.conf`.
+1. **`01-drivers.sh`:** detecta el kernel en ejecución (`linux-zen`, `linux`, `linux-arch`, etc.), instala sus `-headers`, `nvidia-open-dkms`, `nvidia-utils`, PipeWire/WirePlumber, BlueZ, `ntfs-3g`, `openssh` y `/etc/modprobe.d/nvidia.conf`.
 2. **`02-desktop.sh`:** `paru-bin` (si falta), `hyprland`, `quickshell`, `awww`, `rofi`, `mako`, `hyprlock`, `hypridle`, `kitty`, `grim`, `slurp`, `wl-clipboard`, `cliphist`, `unzip`, `yazi`, `thunar`, `papirus-icon-theme`, fuentes (`JetBrainsMono Nerd Font`, `Inter`, `Noto Sans CJK`) y **SDDM OLED** (`DisplayServer=x11` para estabilidad NVIDIA 4K) o **Ly**.
 3. **`03-apps.sh`:** `firefox`, `discord`, `spotify-launcher`, `obsidian`, `unzip` + `spicetify-cli` opcional y wrapper + `.desktop` de **Orca**. *(Orca se instala copiando su AppImage oficial en `~/.local/share/orca/orca.AppImage` con `chmod +x`, no mediante `pacman -S`; la fase 03 intenta descargarlo automáticamente si hay red).*
 4. **`04-ctf-tools.sh`:** kit CTF nativo ligero (`nmap`, `wireshark-qt`, `ffuf`, `gobuster`, `feroxbuster`, `burpsuite`, `sqlmap`, `metasploit`, `john`, `hashcat`, `hydra`, `gdb`, `radare2`, `binwalk`).
-5. **`05-dotfiles.sh`:** backup con timestamp en `~/.local/state/cachyos-dotfiles-backups/`, symlinks de configs y scripts, añade de forma idempotente `export PATH="$HOME/.local/bin:$PATH"` a `~/.bashrc`, activa pestañas fijas en Thunar + timer de auto-borrado de capturas >7 días, crea `local.conf` y aplica el tema inicial.
+5. **`05-dotfiles.sh`:** backup con timestamp en `~/.local/state/akit4-dotfiles-backups/`, symlinks de configs y scripts, añade de forma idempotente `export PATH="$HOME/.local/bin:$PATH"` a `~/.bashrc`, activa pestañas fijas en Thunar + timer de auto-borrado de capturas >7 días, crea `local.conf` y aplica el tema inicial.
 
 ---
 
@@ -134,7 +134,7 @@ cd ~/akit4-dotfiles
 
 - **Rollback:** `./rollback.sh --list` / `./rollback.sh --dry-run` / `./rollback.sh` restaura el backup anterior sin pérdida de archivos.
 - **Dual-boot seguro:** ningún script toca, monta ni formatea discos/particiones de Windows 11 / BitLocker.
-- **Repositorio público limpio:** nunca guardes IPs privadas, nombres de host personales, tokens ni claves SSH en archivos versionados; usa siempre `~/.config/cachyos-dotfiles/local.conf` y `~/.ssh/config`.
+- **Repositorio público limpio:** nunca guardes IPs privadas, nombres de host personales, tokens ni claves SSH en archivos versionados; usa siempre `~/.config/akit4-dotfiles/local.conf` y `~/.ssh/config`.
 
 ---
 

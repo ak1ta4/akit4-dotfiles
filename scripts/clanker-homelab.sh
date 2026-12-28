@@ -2,7 +2,7 @@
 # =============================================================================
 # Clanker IA — Optional Homelab Snapshot Reader (SSH + 60s Cache)
 # =============================================================================
-# Parameterized entirely via ~/.config/cachyos-dotfiles/local.conf.
+# Parameterized entirely via ~/.config/akit4-dotfiles/local.conf.
 # Returns clean JSON even when unconfigured or offline.
 # Usage:
 #   clanker-homelab.sh           Read snapshot (respects HOMELAB_CACHE_TTL)
@@ -18,7 +18,7 @@ source "$SCRIPT_DIR/lib/common.sh"
 ensure_runtime_dirs
 load_local_conf
 
-CACHE_FILE="$CACHY_CACHE_DIR/homelab-snapshot.json"
+CACHE_FILE="$AKIT4_CACHE_DIR/homelab-snapshot.json"
 TTL="${HOMELAB_CACHE_TTL:-60}"
 TIMEOUT="${HOMELAB_SSH_TIMEOUT:-4}"
 FORCE=0

@@ -50,7 +50,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "cachyos-tray-menu"
+    WlrLayershell.namespace: "akit4-tray-menu"
 
     HyprlandFocusGrab {
         windows: [ trayWin ]

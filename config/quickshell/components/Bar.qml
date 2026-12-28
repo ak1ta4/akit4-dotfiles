@@ -42,7 +42,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Top
-    WlrLayershell.namespace: "cachyos-oled-bar"
+    WlrLayershell.namespace: "akit4-oled-bar"
 
     // Floating OLED glass islands — strictly flat top row (NO notch), primary 4K monitor only
     Item {

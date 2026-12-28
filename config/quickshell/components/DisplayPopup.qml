@@ -33,7 +33,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "cachyos-display-popup"
+    WlrLayershell.namespace: "akit4-display-popup"
 
     HyprlandFocusGrab {
         windows: [ dispWin ]

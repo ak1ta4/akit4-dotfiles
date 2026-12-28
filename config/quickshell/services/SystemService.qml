@@ -9,7 +9,7 @@ QtObject {
 
     readonly property string homeDir: Quickshell.env("HOME") || ""
     readonly property string binDir: homeDir + "/.local/bin"
-    readonly property string primaryMonitorFile: homeDir + "/.cache/cachyos-dotfiles/primary-monitor"
+    readonly property string primaryMonitorFile: homeDir + "/.cache/akit4-dotfiles/primary-monitor"
 
     // Primary monitor connector detected by scripts/monitor-detect.sh
     property string primaryMonitorName: ""

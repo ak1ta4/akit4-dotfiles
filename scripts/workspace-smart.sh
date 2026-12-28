@@ -25,7 +25,7 @@ fi
 target_ws="$slot"
 
 if [[ "${WORKSPACES_PER_MONITOR:-true}" == "true" ]] && (( slot >= 1 && slot <= 4 )); then
-    roles_file="$CACHY_CACHE_DIR/monitor-roles.json"
+    roles_file="$AKIT4_CACHE_DIR/monitor-roles.json"
     if [[ -f "$roles_file" ]] && command -v jq >/dev/null 2>&1; then
         focused_mon="$(hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' | head -n 1 || true)"
         mon_left="$(jq -r '.left // empty' "$roles_file")"

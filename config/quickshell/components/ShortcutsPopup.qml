@@ -33,7 +33,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "cachyos-shortcuts-popup"
+    WlrLayershell.namespace: "akit4-shortcuts-popup"
 
     HyprlandFocusGrab {
         windows: [ helpWin ]

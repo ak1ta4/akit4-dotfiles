@@ -16,8 +16,8 @@ source "$SCRIPT_DIR/lib/common.sh"
 
 ensure_runtime_dirs
 
-STORE="$CACHY_CACHE_DIR/display-settings.json"
-ROLES_FILE="$CACHY_CACHE_DIR/monitor-roles.json"
+STORE="$AKIT4_CACHE_DIR/display-settings.json"
+ROLES_FILE="$AKIT4_CACHE_DIR/monitor-roles.json"
 
 if ! command -v jq >/dev/null 2>&1; then
     printf '{"sec_pct":45,"monitors":[]}\n'

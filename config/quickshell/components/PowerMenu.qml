@@ -33,7 +33,7 @@ PanelWindow {
     color: "transparent"
 
     WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "cachyos-power-menu"
+    WlrLayershell.namespace: "akit4-power-menu"
 
     readonly property var actions: [
         { label: "Bloquear",   key: "Lock",    cmd: ["hyprlock"],                  danger: false },
