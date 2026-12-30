@@ -191,7 +191,7 @@ PanelWindow {
                                     if (c.indexOf("discord") !== -1) return "󰙯";
                                     if (c.indexOf("spotify") !== -1) return "󰓇";
                                     if (c.indexOf("steam") !== -1) return "󰓓";
-                                    if (c.indexOf("orca") !== -1 || c.indexOf("code") !== -1) return "󰨞";
+                                    if (c.indexOf("code") !== -1 || c.indexOf("cursor") !== -1) return "󰨞";
                                     return "󰖯";
                                 }
                                 color: Theme.accent

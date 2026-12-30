@@ -37,6 +37,7 @@ PanelWindow {
         try {
             const entry = DesktopEntries.heuristicLookup(c);
             if (entry && entry.icon && entry.icon.length > 0) {
+                if (entry.icon.startsWith("/")) return "file://" + entry.icon;
                 const p = Quickshell.iconPath(entry.icon, true);
                 if (p && p.length > 0) return p;
             }
@@ -55,7 +56,7 @@ PanelWindow {
         if (c.indexOf("kitty") !== -1 || c.indexOf("alacritty") !== -1 || c.indexOf("foot") !== -1) return "󰆍";
         if (c.indexOf("discord") !== -1 || c.indexOf("vesktop") !== -1) return "󰙯";
         if (c.indexOf("spotify") !== -1) return "󰓇";
-        if (c.indexOf("code") !== -1 || c.indexOf("orca") !== -1 || c.indexOf("cursor") !== -1) return "󰨞";
+        if (c.indexOf("code") !== -1 || c.indexOf("cursor") !== -1) return "󰨞";
         if (c.indexOf("thunar") !== -1 || c.indexOf("dolphin") !== -1 || c.indexOf("nautilus") !== -1) return "󰉋";
         if (c.indexOf("obsidian") !== -1) return "󱓧";
         if (c.indexOf("steam") !== -1) return "󰓓";
