@@ -14,8 +14,9 @@ QtObject {
     // Primary monitor connector detected by scripts/monitor-detect.sh
     property string primaryMonitorName: ""
 
-    // Active window title
+    // Active window title & class (for real app icon in Bar)
     property string activeWindowTitle: ""
+    property string activeWindowClass: ""
 
     // GPU telemetry (scripts/clanker-gpu.sh)
     property bool gpuAvailable: false
@@ -301,8 +302,10 @@ QtObject {
                     const t = (obj.title || "").trim();
                     const c = (obj.class || "").trim();
                     svc.activeWindowTitle = t.length > 0 ? t : c;
+                    svc.activeWindowClass = c;
                 } catch (e) {
                     svc.activeWindowTitle = "";
+                    svc.activeWindowClass = "";
                 }
             }
         }

@@ -139,11 +139,38 @@ PanelWindow {
                         }
                         spacing: 6
 
-                        Text {
-                            text: "󰖯"
-                            color: Theme.accent
-                            font.family: Theme.fontMono
-                            font.pixelSize: 12
+                        Item {
+                            implicitWidth: 15
+                            implicitHeight: 15
+                            Layout.alignment: Qt.AlignVCenter
+
+                            readonly property string appIconPath: {
+                                const cls = SystemService.activeWindowClass || "";
+                                if (!cls) return "";
+                                const entry = DesktopEntries.heuristicLookup(cls);
+                                if (entry && entry.icon) {
+                                    return Quickshell.iconPath(entry.icon, true) || "";
+                                }
+                                return Quickshell.iconPath(cls.toLowerCase(), true) || "";
+                            }
+
+                            Image {
+                                id: activeAppImg
+                                anchors.fill: parent
+                                source: parent.appIconPath
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                visible: status === Image.Ready
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: activeAppImg.status !== Image.Ready
+                                text: "󰖯"
+                                color: Theme.accent
+                                font.family: Theme.fontMono
+                                font.pixelSize: 12
+                            }
                         }
 
                         Text {
