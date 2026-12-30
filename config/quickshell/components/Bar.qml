@@ -9,14 +9,13 @@ PanelWindow {
     id: bar
 
     property var targetScreen: null
-    property bool clankerOpen: false
-    property bool calendarOpen: false
+    property bool hubOpen: false
+    property string hubTab: "resumen"
     property bool powerOpen: false
     property bool shortcutsOpen: false
     property bool displayOpen: false
 
-    signal clankerRequested()
-    signal calendarRequested()
+    signal hubRequested(string tab)
     signal powerRequested()
     signal shortcutsRequested()
     signal displayRequested()
@@ -101,62 +100,6 @@ PanelWindow {
                     }
                 }
 
-                // Keybinds Cheatsheet Button
-                Rectangle {
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    radius: 10
-                    color: bar.shortcutsOpen ? Theme.accentDim : (helpBtnMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
-                    border.width: 1
-                    border.color: bar.shortcutsOpen ? Theme.accent : "transparent"
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰌌"
-                        color: bar.shortcutsOpen ? Theme.accentSoft : Theme.inkMuted
-                        font.family: Theme.fontMono
-                        font.pixelSize: 13
-                    }
-
-                    MouseArea {
-                        id: helpBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.shortcutsRequested()
-                    }
-                }
-
-                // 1-Click Theme Switcher Button
-                Rectangle {
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    radius: 10
-                    color: themeBtnMouse.containsMouse ? Theme.accentDim : Theme.surfaceAlt
-                    border.width: 1
-                    border.color: themeBtnMouse.containsMouse ? Theme.accent : "transparent"
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    Text {
-                        anchors.centerIn: parent
-                        text: "󰏘"
-                        color: Theme.accent
-                        font.family: Theme.fontMono
-                        font.pixelSize: 13
-                    }
-
-                    MouseArea {
-                        id: themeBtnMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: Theme.cycleNext()
-                    }
-                }
-
                 // Subtle separator
                 Rectangle {
                     width: 1
@@ -192,7 +135,7 @@ PanelWindow {
                         anchors {
                             fill: parent
                             leftMargin: 8
-                            rightMargin: 4
+                            rightMargin: 8
                         }
                         spacing: 6
 
@@ -214,50 +157,11 @@ PanelWindow {
 
                             Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
                         }
-
-                        // Subtle Windows-style minimize button ('—') for the active window
-                        Rectangle {
-                            implicitWidth: 20
-                            implicitHeight: 18
-                            radius: 6
-                            z: 2
-                            color: minBtnMouse.containsMouse ? Theme.accentDim : "transparent"
-                            border.width: 1
-                            border.color: minBtnMouse.containsMouse ? Theme.accent : "transparent"
-
-                            Text {
-                                anchors.centerIn: parent
-                                text: "─"
-                                color: minBtnMouse.containsMouse ? Theme.accentSoft : Theme.inkMuted
-                                font.family: Theme.fontMono
-                                font.pixelSize: 11
-                                font.bold: true
-                            }
-
-                            MouseArea {
-                                id: minBtnMouse
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                cursorShape: Qt.PointingHandCursor
-                                onClicked: {
-                                    Quickshell.execDetached([
-                                        "hyprctl", "eval",
-                                        "hl.dispatch(hl.dsp.window.move({ workspace = '99', silent = true }))"
-                                    ]);
-                                }
-                            }
-                        }
                     }
 
                     MouseArea {
                         id: winMouse
-                        anchors {
-                            top: parent.top
-                            bottom: parent.bottom
-                            left: parent.left
-                            right: parent.right
-                            rightMargin: 24
-                        }
+                        anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
                         onClicked: Quickshell.execDetached(["qs", "ipc", "call", "alttab", "next"])
@@ -266,18 +170,18 @@ PanelWindow {
             }
         }
 
-        // === CENTER ISLAND: Clock + Date (click toggles CalendarPopup) ===
+        // === CENTER ISLAND: Live Media + Clock + Date + Reminders (click toggles MadoHub) ===
         Rectangle {
             id: clockPill
             anchors.centerIn: parent
             implicitWidth: clockRow.implicitWidth + 26
             implicitHeight: 36
             radius: 14
-            color: bar.calendarOpen
+            color: (bar.hubOpen && bar.hubTab === "resumen")
                 ? Theme.accentDim
                 : (clockMouse.containsMouse ? Theme.surfaceHover : Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90))
             border.width: 1
-            border.color: bar.calendarOpen ? Theme.accent : (clockMouse.containsMouse ? Theme.borderActive : Theme.border)
+            border.color: bar.hubOpen ? Theme.accent : (clockMouse.containsMouse ? Theme.borderActive : Theme.border)
 
             Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
             Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -296,31 +200,54 @@ PanelWindow {
                 }
             }
 
-            // Crisp accent hairline on bottom of center island
-            Rectangle {
-                anchors {
-                    horizontalCenter: parent.horizontalCenter
-                    bottom: parent.bottom
-                }
-                width: parent.width * 0.48
-                height: 2
-                radius: 1
-                color: Theme.accent
-                opacity: 0.85
-
-                Behavior on color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            }
-
             RowLayout {
                 id: clockRow
                 anchors.centerIn: parent
                 spacing: 8
 
-                Text {
-                    text: "󰥔"
-                    color: Theme.accent
-                    font.family: Theme.fontMono
-                    font.pixelSize: 13
+                // Live Media Ticker with mini album art (Mado-style — visible when music/video is active)
+                RowLayout {
+                    visible: SystemService.mediaAvailable && SystemService.mediaTitle.length > 0
+                    spacing: 6
+
+                    Rectangle {
+                        implicitWidth: 20
+                        implicitHeight: 20
+                        radius: 5
+                        color: Theme.surfaceAlt
+                        border.width: 1
+                        border.color: Theme.border
+                        clip: true
+                        Layout.alignment: Qt.AlignVCenter
+
+                        Image {
+                            id: miniArt
+                            anchors.fill: parent
+                            source: SystemService.mediaArt
+                            fillMode: Image.PreserveAspectCrop
+                            smooth: true
+                            visible: status === Image.Ready
+                        }
+
+                        Text {
+                            anchors.centerIn: parent
+                            visible: miniArt.status !== Image.Ready
+                            text: SystemService.mediaPlaying ? "󰎆" : "󰏤"
+                            color: Theme.accentSoft
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                        }
+                    }
+
+                    Text {
+                        text: SystemService.mediaTitle
+                        color: Theme.inkMuted
+                        font.family: Theme.fontSans
+                        font.pixelSize: 11
+                        elide: Text.ElideRight
+                        Layout.maximumWidth: 165
+                        Layout.alignment: Qt.AlignVCenter
+                    }
                 }
 
                 Text {
@@ -329,13 +256,6 @@ PanelWindow {
                     font.family: Theme.fontMono
                     font.pixelSize: 13
                     font.bold: true
-                }
-
-                Rectangle {
-                    width: 4
-                    height: 4
-                    radius: 2
-                    color: Theme.accentSoft
                 }
 
                 Text {
@@ -383,7 +303,7 @@ PanelWindow {
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: bar.calendarRequested()
+                onClicked: bar.hubRequested("resumen")
             }
         }
 
@@ -547,6 +467,8 @@ PanelWindow {
                         cursorShape: Qt.PointingHandCursor
                         onClicked: mouse => {
                             if (mouse.button === Qt.LeftButton) {
+                                bar.hubRequested("audio");
+                            } else if (mouse.button === Qt.MiddleButton) {
                                 SystemService.audioCommand("mute");
                             } else {
                                 SystemService.audioCommand("cycle");
@@ -562,18 +484,18 @@ PanelWindow {
                     }
                 }
 
-                // Live AI Quota Pill (5h & Weekly usage % directly on the bar; click toggles IA & GPU)
+                // Live Antigravity AI Quota Pill (5h & 7d; click opens MadoHub -> IA)
                 Rectangle {
                     id: quotaPill
                     visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0
                     implicitWidth: quotaRow.implicitWidth + 16
                     implicitHeight: 26
                     radius: 10
-                    color: bar.clankerOpen ? Theme.accentDim : (quotaMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (quotaMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
                     border.width: 1
-                    border.color: bar.clankerOpen
+                    border.color: (bar.hubOpen && bar.hubTab === "ia")
                         ? Theme.accent
-                        : ((SystemService.quota5hPct >= 90 || SystemService.quotaWeeklyPct >= 90) ? Theme.danger : "transparent")
+                        : (quotaMouse.containsMouse ? Theme.borderActive : Theme.border)
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -581,13 +503,12 @@ PanelWindow {
                     RowLayout {
                         id: quotaRow
                         anchors.centerIn: parent
-                        spacing: 6
+                        spacing: 5
 
-                        Text {
-                            text: "󰚩"
+                        GeminiIcon {
+                            size: 13
                             color: Theme.accent
-                            font.family: Theme.fontMono
-                            font.pixelSize: 12
+                            Layout.alignment: Qt.AlignVCenter
                         }
 
                         Text {
@@ -598,6 +519,7 @@ PanelWindow {
                             font.family: Theme.fontMono
                             font.pixelSize: 11
                             font.bold: SystemService.quota5hPct >= 70
+                            Layout.alignment: Qt.AlignVCenter
                         }
 
                         Text {
@@ -605,6 +527,7 @@ PanelWindow {
                             color: Theme.inkDim
                             font.family: Theme.fontMono
                             font.pixelSize: 11
+                            Layout.alignment: Qt.AlignVCenter
                         }
 
                         Text {
@@ -615,6 +538,7 @@ PanelWindow {
                             font.family: Theme.fontMono
                             font.pixelSize: 11
                             font.bold: SystemService.quotaWeeklyPct >= 70
+                            Layout.alignment: Qt.AlignVCenter
                         }
                     }
 
@@ -623,69 +547,126 @@ PanelWindow {
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.clankerRequested()
+                        onClicked: bar.hubRequested("ia")
                     }
                 }
 
-                // Clanker IA Pill (Live GPU VRAM/Temp + Tintero state)
+                // Live OpenCode Go Quota Pill (5h/7d/30d; click opens MadoHub -> IA)
                 Rectangle {
-                    id: clankerPill
-                    implicitWidth: clankerRow.implicitWidth + 16
+                    visible: SystemService.opencode5hPct >= 0 && SystemService.opencode7dPct >= 0
+                    implicitWidth: ocRow.implicitWidth + 16
                     implicitHeight: 26
                     radius: 10
-                    color: bar.clankerOpen ? Theme.accentDim : (clankerMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (ocMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
                     border.width: 1
-                    border.color: bar.clankerOpen ? Theme.accent : "transparent"
+                    border.color: (bar.hubOpen && bar.hubTab === "ia")
+                        ? Theme.accent
+                        : (ocMouse.containsMouse ? Theme.borderActive : Theme.border)
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
                     RowLayout {
-                        id: clankerRow
+                        id: ocRow
                         anchors.centerIn: parent
-                        spacing: 6
-
-                        Rectangle {
-                            width: 6
-                            height: 6
-                            radius: 3
-                            color: SystemService.tinteroActive
-                                ? Theme.ok
-                                : (SystemService.gpuAvailable ? Theme.accent : Theme.inkDim)
-
-                            Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                        }
+                        spacing: 5
 
                         Text {
-                            text: "󰍛"
+                            text: "󰚩"
                             color: Theme.accentSoft
                             font.family: Theme.fontMono
                             font.pixelSize: 12
+                            verticalAlignment: Text.AlignVCenter
+                            Layout.alignment: Qt.AlignVCenter
                         }
 
                         Text {
-                            text: {
-                                if (!SystemService.gpuAvailable) return "IA";
-                                const vramGb = (SystemService.gpuVramUsedMb / 1024).toFixed(1);
-                                const tag = SystemService.tinteroActive ? " · AI" : "";
-                                return vramGb + "G · " + SystemService.gpuTempC + "°C" + tag;
-                            }
-                            color: Theme.ink
+                            text: "5h " + SystemService.opencode5hPct + "%"
+                            color: SystemService.opencode5hPct >= 90 ? Theme.danger : Theme.ink
                             font.family: Theme.fontMono
                             font.pixelSize: 11
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            text: "·"
+                            color: Theme.inkDim
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            text: "7d " + SystemService.opencode7dPct + "%"
+                            color: SystemService.opencode7dPct >= 90 ? Theme.danger : Theme.inkMuted
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: SystemService.opencode30dPct >= 0
+                            text: "·"
+                            color: Theme.inkDim
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            Layout.alignment: Qt.AlignVCenter
+                        }
+
+                        Text {
+                            visible: SystemService.opencode30dPct >= 0
+                            text: "30d " + SystemService.opencode30dPct + "%"
+                            color: SystemService.opencode30dPct >= 90
+                                ? Theme.danger
+                                : (SystemService.opencode30dPct >= 75 ? Theme.warn : Theme.inkMuted)
+                            font.family: Theme.fontMono
+                            font.pixelSize: 11
+                            font.bold: SystemService.opencode30dPct >= 90
+                            Layout.alignment: Qt.AlignVCenter
                         }
                     }
 
                     MouseArea {
-                        id: clankerMouse
+                        id: ocMouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.clankerRequested()
+                        onClicked: bar.hubRequested("ia")
                     }
                 }
 
-                // System Tray (renders only when items exist)
+                // Peripheral Batteries (mouse / keyboard — visible when reported by upower/sysfs)
+                Repeater {
+                    model: SystemService.batteries
+                    delegate: Rectangle {
+                        required property var modelData
+                        implicitWidth: batRow.implicitWidth + 12
+                        implicitHeight: 26
+                        radius: 10
+                        color: Theme.surfaceAlt
+                        border.width: 1
+                        border.color: Theme.border
+                        RowLayout {
+                            id: batRow
+                            anchors.centerIn: parent
+                            spacing: 4
+                            Text {
+                                text: modelData.kind === "mouse" ? "󰍽" : (modelData.kind === "keyboard" ? "󰌌" : "󰁹")
+                                color: modelData.pct <= 20 ? Theme.danger : Theme.accentSoft
+                                font.family: Theme.fontMono
+                                font.pixelSize: 12
+                            }
+                            Text {
+                                text: modelData.pct + "%"
+                                color: modelData.pct <= 20 ? Theme.danger : Theme.ink
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                            }
+                        }
+                    }
+                }
+
+                // Direct System Tray (clean, no drawer)
                 RowLayout {
                     visible: trayRepeater.count > 0
                     spacing: 4

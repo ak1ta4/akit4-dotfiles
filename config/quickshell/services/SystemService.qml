@@ -64,8 +64,69 @@ QtObject {
     // Mado-style Reminders & Media (Center Island Hub)
     property var reminders: []
     property int pendingReminders: 0
+    property bool mediaAvailable: false
     property string mediaTitle: ""
+    property string mediaArtist: ""
+    property string mediaArt: ""
+    property string mediaPlayer: ""
     property bool mediaPlaying: false
+
+    // Mado Weather (Open-Meteo cached)
+    property bool weatherOk: false
+    property string weatherCity: "Madrid"
+    property int weatherTemp: 0
+    property int weatherFeels: 0
+    property int weatherHumidity: 0
+    property int weatherMin: 0
+    property int weatherMax: 0
+    property string weatherDesc: ""
+    property string weatherIcon: "󰖐"
+
+    // Mado System Telemetry (CPU, RAM, Disks, Uptime, Batteries)
+    property string cpuModel: "CPU"
+    property int cpuPct: 0
+    property int cpuThreads: 1
+    property real ramUsedGb: 0.0
+    property real ramTotalGb: 0.0
+    property int ramPct: 0
+    property string uptimeStr: "0 min"
+    property var disks: []
+    property var batteries: []
+
+    // Mado Audio Mixer (PipeWire sinks & per-app sink-inputs)
+    property string audioMasterDesc: "Audio"
+    property var audioSinks: []
+    property var audioApps: []
+
+    // Mado Network Extended
+    property string netIface: ""
+    property string netTitle: "Ethernet"
+    property string netIp: ""
+    property string netSpeed: ""
+    property string netRx: "0.0 KB/s"
+    property string netTx: "0.0 KB/s"
+    property bool tailscaleUp: false
+    property string tailscaleIp: ""
+
+    // Mado Game Mode & Tray Pins
+    property bool gameModeEnabled: false
+    property var trayPins: ["spotify", "discord", "steam"]
+
+    function trayKeyFor(item) {
+        if (!item) return "";
+        const raw = (item.id || item.title || item.tooltipTitle || "").toLowerCase();
+        if (raw.indexOf("orca") !== -1) return "orca";
+        if (raw.indexOf("spotify") !== -1) return "spotify";
+        if (raw.indexOf("discord") !== -1) return "discord";
+        if (raw.indexOf("steam") !== -1) return "steam";
+        return raw.replace(/[^a-z0-9_-]/g, "");
+    }
+
+    function isTrayPinned(item) {
+        const k = trayKeyFor(item);
+        if (!k) return false;
+        return trayPins.indexOf(k) !== -1;
+    }
 
     // Audio (scripts/clanker-audio.sh)
     property bool audioAvailable: false
@@ -384,17 +445,147 @@ QtObject {
     }
 
     property Process _mediaProc: Process {
-        command: ["sh", "-c", "status=$(playerctl status 2>/dev/null || echo Stopped); title=$(playerctl metadata --format '{{artist}} - {{title}}' 2>/dev/null || playerctl metadata title 2>/dev/null || true); printf '%s|%s\n' \"$status\" \"$title\""]
+        command: [svc.binDir + "/mado-media.sh", "status"]
         running: false
         stdout: SplitParser {
             onRead: data => {
-                if (!data) return;
-                const idx = data.indexOf("|");
-                if (idx === -1) return;
-                const st = data.slice(0, idx).trim();
-                const tt = data.slice(idx + 1).trim().replace(/^-\s*/, "").replace(/\s*-$/, "");
-                svc.mediaPlaying = (st === "Playing");
-                svc.mediaTitle = (st === "Playing" || st === "Paused") ? tt : "";
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    svc.mediaAvailable = !!obj.available;
+                    svc.mediaPlaying = !!obj.playing;
+                    svc.mediaTitle = String(obj.title || "");
+                    svc.mediaArtist = String(obj.artist || "");
+                    svc.mediaArt = String(obj.art || "");
+                    svc.mediaPlayer = String(obj.player || "");
+                } catch (e) {}
+            }
+        }
+    }
+
+    property Process _weatherProc: Process {
+        command: [svc.binDir + "/mado-weather.sh"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    svc.weatherOk = !!obj.ok;
+                    svc.weatherCity = String(obj.city || "Madrid");
+                    svc.weatherTemp = Number(obj.temp || 0);
+                    svc.weatherFeels = Number(obj.feels || 0);
+                    svc.weatherHumidity = Number(obj.humidity || 0);
+                    svc.weatherMin = Number(obj.min || 0);
+                    svc.weatherMax = Number(obj.max || 0);
+                    svc.weatherDesc = String(obj.desc || "");
+                    svc.weatherIcon = String(obj.icon || "󰖐");
+                } catch (e) {}
+            }
+        }
+    }
+
+    property Process _sysProc: Process {
+        command: [svc.binDir + "/mado-system.sh"]
+        running: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    svc.cpuModel = String(obj.cpu_model || "CPU");
+                    svc.cpuPct = Number(obj.cpu_pct || 0);
+                    svc.cpuThreads = Number(obj.cpu_threads || 1);
+                    svc.ramUsedGb = Number(obj.ram_used_gb || 0);
+                    svc.ramTotalGb = Number(obj.ram_total_gb || 0);
+                    svc.ramPct = Number(obj.ram_pct || 0);
+                    svc.uptimeStr = String(obj.uptime || "0 min");
+                    if (Array.isArray(obj.disks)) svc.disks = obj.disks;
+                    if (Array.isArray(obj.batteries)) svc.batteries = obj.batteries;
+                } catch (e) {}
+            }
+        }
+    }
+
+    function applyAudioMixerJson(data) {
+        if (!data || data.trim().length === 0) return;
+        try {
+            const obj = JSON.parse(data);
+            svc.audioMasterDesc = String(obj.master_desc || svc.audioSink || "Audio");
+            if (obj.master_vol !== undefined) svc.audioVolume = Number(obj.master_vol);
+            if (obj.master_muted !== undefined) svc.audioMuted = !!obj.master_muted;
+            if (Array.isArray(obj.sinks)) svc.audioSinks = obj.sinks;
+            if (Array.isArray(obj.apps)) svc.audioApps = obj.apps;
+        } catch (e) {}
+    }
+
+    property Process _mixerProc: Process {
+        command: [svc.binDir + "/mado-audio-mixer.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => svc.applyAudioMixerJson(data)
+        }
+    }
+
+    property Process _mixerActionProc: Process {
+        command: [svc.binDir + "/mado-audio-mixer.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            splitMarker: ""
+            onRead: data => svc.applyAudioMixerJson(data)
+        }
+    }
+
+    property Process _madoNetProc: Process {
+        command: [svc.binDir + "/mado-net.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    svc.netOnline = !!obj.online;
+                    svc.netKind = String(obj.kind || "none");
+                    svc.netIface = String(obj.iface || "");
+                    svc.netTitle = String(obj.title || "Desconectado");
+                    svc.netLabel = svc.netKind === "ethernet" ? "ETH" : svc.netTitle;
+                    svc.netIp = String(obj.ip || "");
+                    svc.netSpeed = String(obj.speed || "");
+                    svc.netRx = String(obj.rx || "0.0 KB/s");
+                    svc.netTx = String(obj.tx || "0.0 KB/s");
+                    svc.tailscaleUp = !!obj.tailscale_up;
+                    svc.tailscaleIp = String(obj.tailscale_ip || "");
+                } catch (e) {}
+            }
+        }
+    }
+
+    property Process _gameModeProc: Process {
+        command: [svc.binDir + "/mado-gamemode.sh", "status"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    svc.gameModeEnabled = !!obj.enabled;
+                } catch (e) {}
+            }
+        }
+    }
+
+    property Process _trayPinsProc: Process {
+        command: [svc.binDir + "/mado-tray-pins.sh", "get"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const arr = JSON.parse(data);
+                    if (Array.isArray(arr)) svc.trayPins = arr;
+                } catch (e) {}
             }
         }
     }
@@ -497,8 +688,108 @@ QtObject {
     }
 
     function mediaCommand(verb) {
-        Quickshell.execDetached(["playerctl", verb]);
-        if (!_mediaProc.running) _mediaProc.running = true;
+        _mediaProc.running = false;
+        _mediaProc.command = [svc.binDir + "/mado-media.sh", String(verb)];
+        _mediaProc.running = true;
+    }
+
+    function refreshSystem() {
+        if (!_sysProc.running) _sysProc.running = true;
+    }
+
+    function refreshWeather(force) {
+        if (!_weatherProc.running) {
+            _weatherProc.command = force
+                ? [svc.binDir + "/mado-weather.sh", "--force"]
+                : [svc.binDir + "/mado-weather.sh"];
+            _weatherProc.running = true;
+        }
+    }
+
+    function refreshAudioMixer() {
+        if (!_mixerProc.running) _mixerProc.running = true;
+    }
+
+    function setAudioSink(sinkName) {
+        _mixerActionProc.running = false;
+        _mixerActionProc.command = [svc.binDir + "/mado-audio-mixer.sh", "set-sink", String(sinkName)];
+        _mixerActionProc.running = true;
+    }
+
+    function setAudioMaster(vol) {
+        const v = Math.max(0, Math.min(100, Math.round(vol)));
+        svc.audioVolume = v;
+        _mixerActionProc.running = false;
+        _mixerActionProc.command = [svc.binDir + "/mado-audio-mixer.sh", "set-master", String(v)];
+        _mixerActionProc.running = true;
+    }
+
+    function setAppVolume(appId, vol) {
+        const v = Math.max(0, Math.min(150, Math.round(vol)));
+        _mixerActionProc.running = false;
+        _mixerActionProc.command = [svc.binDir + "/mado-audio-mixer.sh", "set-app", String(appId), String(v)];
+        _mixerActionProc.running = true;
+    }
+
+    function muteApp(appId) {
+        _mixerActionProc.running = false;
+        _mixerActionProc.command = [svc.binDir + "/mado-audio-mixer.sh", "mute-app", String(appId)];
+        _mixerActionProc.running = true;
+    }
+
+    function refreshMadoNet() {
+        if (!_madoNetProc.running) {
+            _madoNetProc.command = [svc.binDir + "/mado-net.sh", "status"];
+            _madoNetProc.running = true;
+        }
+    }
+
+    function toggleTailscale() {
+        _madoNetProc.running = false;
+        _madoNetProc.command = [svc.binDir + "/mado-net.sh", "tailscale-toggle"];
+        _madoNetProc.running = true;
+    }
+
+    function toggleGameMode() {
+        _gameModeProc.running = false;
+        _gameModeProc.command = [svc.binDir + "/mado-gamemode.sh", "toggle"];
+        _gameModeProc.running = true;
+    }
+
+    function toggleTrayPin(item) {
+        const k = trayKeyFor(item);
+        if (!k) return;
+        _trayPinsProc.running = false;
+        _trayPinsProc.command = [svc.binDir + "/mado-tray-pins.sh", "toggle", k];
+        _trayPinsProc.running = true;
+    }
+
+    function refreshMadoHub(tab) {
+        if (tab === "resumen") {
+            refreshReminders();
+            refreshWeather(false);
+            if (!_mediaProc.running) {
+                _mediaProc.command = [svc.binDir + "/mado-media.sh", "status"];
+                _mediaProc.running = true;
+            }
+        } else if (tab === "ia") {
+            refreshQuota(false);
+            refreshOpencode(false);
+        } else if (tab === "ialocal") {
+            refreshGpu();
+            refreshTintero();
+        } else if (tab === "sistema") {
+            refreshSystem();
+            refreshGpu();
+        } else if (tab === "audio") {
+            refreshAudioMixer();
+        } else if (tab === "red") {
+            refreshMadoNet();
+        } else if (tab === "mado") {
+            _gameModeProc.running = false;
+            _gameModeProc.command = [svc.binDir + "/mado-gamemode.sh", "status"];
+            _gameModeProc.running = true;
+        }
     }
 
     function refreshQuota(force) {
@@ -611,7 +902,10 @@ QtObject {
             svc.refreshGpu();
             svc.refreshTintero();
             if (!_audioProc.running) _audioProc.running = true;
-            if (!_mediaProc.running) _mediaProc.running = true;
+            if (!_mediaProc.running) {
+                _mediaProc.command = [svc.binDir + "/mado-media.sh", "status"];
+                _mediaProc.running = true;
+            }
             svc.refreshActiveWindow();
         }
     }
@@ -623,7 +917,8 @@ QtObject {
         onTriggered: {
             svc.refreshTintero();
             svc.refreshQuota(false);
-            if (!_netProc.running) _netProc.running = true;
+            svc.refreshSystem();
+            svc.refreshMadoNet();
         }
     }
 
@@ -634,6 +929,8 @@ QtObject {
         onTriggered: {
             svc.refreshOpencode(false);
             svc.refreshQuota(false);
+            svc.refreshWeather(false);
+            svc.refreshReminders();
         }
     }
 
@@ -645,9 +942,13 @@ QtObject {
         refreshQuota(false);
         refreshOpencode(false);
         refreshReminders();
+        refreshSystem();
+        refreshWeather(false);
+        refreshMadoNet();
         _audioProc.running = true;
         _brightProc.running = true;
         _mediaProc.running = true;
-        _netProc.running = true;
+        _gameModeProc.running = true;
+        _trayPinsProc.running = true;
     }
 }

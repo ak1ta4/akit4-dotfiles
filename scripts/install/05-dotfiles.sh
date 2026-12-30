@@ -77,6 +77,7 @@ link_item "$AKIT4_REPO_ROOT/config/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-3.0/s
 link_item "$AKIT4_REPO_ROOT/config/gtk-3.0/settings.ini" "$CONFIG_HOME/gtk-4.0/settings.ini"
 link_item "$AKIT4_REPO_ROOT/config/Xresources"       "$HOME/.Xresources"
 link_item "$AKIT4_REPO_ROOT/config/xsettingsd"       "$CONFIG_HOME/xsettingsd"
+link_item "$AKIT4_REPO_ROOT/config/fontconfig/fonts.conf" "$CONFIG_HOME/fontconfig/fonts.conf"
 link_item "$AKIT4_REPO_ROOT/config/spotify-launcher.conf" "$CONFIG_HOME/spotify-launcher.conf"
 link_item "$AKIT4_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/electron-flags.conf"
 link_item "$AKIT4_REPO_ROOT/config/electron-flags.conf"   "$CONFIG_HOME/discord-flags.conf"
@@ -109,6 +110,12 @@ helper_scripts=(
     clanker-audio.sh
     clanker-brightness.sh
     clanker-net.sh
+    mado-system.sh
+    mado-weather.sh
+    mado-media.sh
+    mado-audio-mixer.sh
+    mado-net.sh
+    mado-gamemode.sh
 )
 
 for sc in "${helper_scripts[@]}"; do

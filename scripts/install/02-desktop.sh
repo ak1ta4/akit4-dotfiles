@@ -89,6 +89,9 @@ optional_pkgs=(
     starship
     fastfetch
     ttf-jetbrains-mono-nerd
+    ttf-nerd-fonts-symbols
+    ttf-dejavu
+    noto-fonts
     noto-fonts-cjk
     noto-fonts-emoji
     inter-font

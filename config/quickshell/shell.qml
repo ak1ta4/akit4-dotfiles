@@ -8,8 +8,8 @@ import "./components"
 ShellRoot {
     id: root
 
-    property bool clankerOpen: false
-    property bool calendarOpen: false
+    property bool hubOpen: false
+    property string hubTab: "resumen"
     property bool powerOpen: false
     property bool shortcutsOpen: false
     property bool displayOpen: false
@@ -26,7 +26,7 @@ ShellRoot {
         function onRawEvent(event) {
             const n = event.name || "";
             if (n === "workspace") {
-                if (root.clankerOpen || root.calendarOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen || root.trayMenuOpen || root.clipboardOpen) {
+                if (root.hubOpen || root.powerOpen || root.shortcutsOpen || root.displayOpen || root.trayMenuOpen || root.clipboardOpen) {
                     root.closeAllPopups();
                 }
             }
@@ -34,13 +34,22 @@ ShellRoot {
     }
 
     function closeAllPopups() {
-        clankerOpen = false;
-        calendarOpen = false;
+        hubOpen = false;
         powerOpen = false;
         shortcutsOpen = false;
         displayOpen = false;
         trayMenuOpen = false;
         clipboardOpen = false;
+    }
+
+    function toggleHub(tab) {
+        const targetTab = tab || "resumen";
+        const closing = hubOpen && hubTab === targetTab;
+        closeAllPopups();
+        if (!closing) {
+            hubTab = targetTab;
+            hubOpen = true;
+        }
     }
 
     function toggleClipboard() {
@@ -57,21 +66,6 @@ ShellRoot {
             trayMenuTitle = title || "";
             trayMenuOpen = true;
         }
-    }
-
-    function toggleClanker() {
-        const next = !clankerOpen;
-        closeAllPopups();
-        clankerOpen = next;
-        if (next) {
-            SystemService.refreshAllClanker(false);
-        }
-    }
-
-    function toggleCalendar() {
-        const next = !calendarOpen;
-        closeAllPopups();
-        calendarOpen = next;
     }
 
     function togglePower() {
@@ -97,12 +91,25 @@ ShellRoot {
 
     // IPC endpoints used by scripts/clanker-toggle.sh, scripts/theme-apply.sh & keybinds
     IpcHandler {
-        target: "clanker"
+        target: "mado"
         function toggle(): void {
-            root.toggleClanker();
+            root.toggleHub("resumen");
+        }
+        function openTab(tab: string): void {
+            root.toggleHub(tab);
         }
         function close(): void {
-            root.clankerOpen = false;
+            root.hubOpen = false;
+        }
+    }
+
+    IpcHandler {
+        target: "clanker"
+        function toggle(): void {
+            root.toggleHub("ialocal");
+        }
+        function close(): void {
+            root.hubOpen = false;
         }
     }
 
@@ -152,34 +159,30 @@ ShellRoot {
     // 120 Hz click-through per-monitor brightness & warm-filter overlay
     ScreenDimmer {}
 
-    // Flat OLED top bar — strictly on primary 4K monitor only (NO notch)
+    // Flat OLED top bar — strictly on primary 4K monitor only (Mado-inspired 3-island bar)
     Bar {
         targetScreen: root.primaryScreen
-        clankerOpen: root.clankerOpen
-        calendarOpen: root.calendarOpen
+        hubOpen: root.hubOpen
+        hubTab: root.hubTab
         powerOpen: root.powerOpen
         shortcutsOpen: root.shortcutsOpen
         displayOpen: root.displayOpen
-        onClankerRequested: root.toggleClanker()
-        onCalendarRequested: root.toggleCalendar()
+        onHubRequested: tab => root.toggleHub(tab)
         onPowerRequested: root.togglePower()
         onShortcutsRequested: root.toggleShortcuts()
         onDisplayRequested: root.toggleDisplay()
         onTrayMenuRequested: (handle, title) => root.openTrayMenu(handle, title)
     }
 
-    // Animated Clanker IA dropdown
-    ClankerPanel {
+    // Unified 7-Tab Mado OLED Control Center (Resumen, IA, IA Local, Sistema, Audio, Red, Mado)
+    MadoHub {
         targetScreen: root.primaryScreen
-        shown: root.clankerOpen
-        onCloseRequested: root.clankerOpen = false
-    }
-
-    // Compact animated calendar dropdown
-    CalendarPopup {
-        targetScreen: root.primaryScreen
-        shown: root.calendarOpen
-        onCloseRequested: root.calendarOpen = false
+        shown: root.hubOpen
+        activeTab: root.hubTab
+        onActiveTabChanged: root.hubTab = activeTab
+        onCloseRequested: root.hubOpen = false
+        onDisplayRequested: root.toggleDisplay()
+        onShortcutsRequested: root.toggleShortcuts()
     }
 
     // Keybinds cheatsheet dropdown
@@ -196,11 +199,12 @@ ShellRoot {
         onCloseRequested: root.displayOpen = false
     }
 
-    // Compact power menu dropdown
+    // Mado-style power menu dropdown
     PowerMenu {
         targetScreen: root.primaryScreen
         shown: root.powerOpen
         onCloseRequested: root.powerOpen = false
+        onSettingsRequested: root.toggleHub("mado")
     }
 
     // OLED-themed SystemTray context menu dropdown
