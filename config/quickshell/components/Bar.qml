@@ -140,18 +140,36 @@ PanelWindow {
                         spacing: 6
 
                         Item {
-                            implicitWidth: 15
-                            implicitHeight: 15
+                            implicitWidth: 16
+                            implicitHeight: 16
                             Layout.alignment: Qt.AlignVCenter
 
                             readonly property string appIconPath: {
-                                const cls = SystemService.activeWindowClass || "";
+                                const cls = (SystemService.activeWindowClass || "").trim();
                                 if (!cls) return "";
-                                const entry = DesktopEntries.heuristicLookup(cls);
-                                if (entry && entry.icon) {
-                                    return Quickshell.iconPath(entry.icon, true) || "";
-                                }
-                                return Quickshell.iconPath(cls.toLowerCase(), true) || "";
+                                const low = cls.toLowerCase();
+                                try {
+                                    const entry = DesktopEntries.heuristicLookup(cls);
+                                    if (entry && entry.icon) {
+                                        if (entry.icon.startsWith("/")) return "file://" + entry.icon;
+                                        const p = Quickshell.iconPath(entry.icon, true);
+                                        if (p && p.length > 0) return p;
+                                    }
+                                    const direct = Quickshell.iconPath(low, true);
+                                    if (direct && direct.length > 0) return direct;
+                                } catch (e) {}
+                                // Fallback: reuse real SystemTray icon if app is in tray (e.g. Orca AppImage)
+                                try {
+                                    const items = SystemTray.items.values || [];
+                                    for (let i = 0; i < items.length; i++) {
+                                        const it = items[i];
+                                        const hay = ((it.id || "") + " " + (it.title || "") + " " + (it.tooltipTitle || "")).toLowerCase();
+                                        if (hay.indexOf(low) !== -1 && it.icon) {
+                                            return it.icon;
+                                        }
+                                    }
+                                } catch (e) {}
+                                return "";
                             }
 
                             Image {
@@ -166,7 +184,16 @@ PanelWindow {
                             Text {
                                 anchors.centerIn: parent
                                 visible: activeAppImg.status !== Image.Ready
-                                text: "󰖯"
+                                text: {
+                                    const c = (SystemService.activeWindowClass || "").toLowerCase();
+                                    if (c.indexOf("firefox") !== -1) return "󰈹";
+                                    if (c.indexOf("kitty") !== -1) return "󰆍";
+                                    if (c.indexOf("discord") !== -1) return "󰙯";
+                                    if (c.indexOf("spotify") !== -1) return "󰓇";
+                                    if (c.indexOf("steam") !== -1) return "󰓓";
+                                    if (c.indexOf("orca") !== -1 || c.indexOf("code") !== -1) return "󰨞";
+                                    return "󰖯";
+                                }
                                 color: Theme.accent
                                 font.family: Theme.fontMono
                                 font.pixelSize: 12
