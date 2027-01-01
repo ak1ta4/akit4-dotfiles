@@ -105,6 +105,7 @@ helper_scripts=(
     clanker-gpu.sh
     clanker-tintero.sh
     clanker-opencode.sh
+    clanker-codex.sh
     clanker-reminders.sh
     clanker-quota.sh
     clanker-audio.sh

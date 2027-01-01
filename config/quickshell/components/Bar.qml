@@ -506,150 +506,244 @@ PanelWindow {
                     }
                 }
 
-                // Live Antigravity AI Quota Pill (5h & 7d; click opens MadoHub -> IA)
+                // AI quotas for Antigravity, OpenCode Go and Codex
                 Rectangle {
-                    id: quotaPill
-                    visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0
-                    implicitWidth: quotaRow.implicitWidth + 16
+                    id: aiQuotaPill
+                    readonly property int logoSize: 10
+                    readonly property int logoVerticalOffset: -1
+                    readonly property bool hasAgy: SystemService.quota5hPct >= 0 || SystemService.quotaWeeklyPct >= 0
+                    readonly property bool hasOc: SystemService.opencode5hPct >= 0 || SystemService.opencode7dPct >= 0 || SystemService.opencode30dPct >= 0
+                    readonly property bool hasCodex: SystemService.codex5hPct >= 0 || SystemService.codex7dPct >= 0
+                    visible: hasAgy || hasOc || hasCodex
+                    implicitWidth: aiQuotaRow.implicitWidth + 16
                     implicitHeight: 26
                     radius: 10
-                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (quotaMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (aiQuotaMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
                     border.width: 1
                     border.color: (bar.hubOpen && bar.hubTab === "ia")
                         ? Theme.accent
-                        : (quotaMouse.containsMouse ? Theme.borderActive : Theme.border)
+                        : (aiQuotaMouse.containsMouse ? Theme.borderActive : Theme.border)
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
 
-                    RowLayout {
-                        id: quotaRow
+                    Row {
+                        id: aiQuotaRow
                         anchors.centerIn: parent
-                        spacing: 5
+                        spacing: 7
 
-                        GeminiIcon {
-                            size: 13
-                            color: Theme.accent
-                            Layout.alignment: Qt.AlignVCenter
+                        // Antigravity group
+                        Row {
+                            visible: aiQuotaPill.hasAgy
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+
+                            Image {
+                                source: Qt.resolvedUrl("../assets/antigravity-logo.png")
+                                width: aiQuotaPill.logoSize
+                                height: aiQuotaPill.logoSize
+                                sourceSize: Qt.size(24, 24)
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                mipmap: true
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: aiQuotaPill.logoVerticalOffset
+                            }
+
+                            Text {
+                                visible: SystemService.quota5hPct >= 0
+                                text: "5h"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.quota5hPct >= 0
+                                text: SystemService.quota5hPct + "%"
+                                color: SystemService.quota5hPct >= 90 ? Theme.danger : (SystemService.quota5hPct >= 70 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Item { width: 2; height: 1; visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0 }
+
+                            Text {
+                                visible: SystemService.quotaWeeklyPct >= 0
+                                text: "7d"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.quotaWeeklyPct >= 0
+                                text: SystemService.quotaWeeklyPct + "%"
+                                color: SystemService.quotaWeeklyPct >= 90 ? Theme.danger : (SystemService.quotaWeeklyPct >= 70 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
 
-                        Text {
-                            text: "5h " + SystemService.quota5hPct + "%"
-                            color: SystemService.quota5hPct >= 90
-                                ? Theme.danger
-                                : (SystemService.quota5hPct >= 70 ? Theme.warn : Theme.ink)
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            font.bold: SystemService.quota5hPct >= 70
-                            Layout.alignment: Qt.AlignVCenter
+                        // Separator between Antigravity and OpenCode Go
+                        Rectangle {
+                            visible: aiQuotaPill.hasAgy && aiQuotaPill.hasOc
+                            width: 1
+                            height: 12
+                            color: Theme.border
+                            anchors.verticalCenter: parent.verticalCenter
                         }
 
-                        Text {
-                            text: "·"
-                            color: Theme.inkDim
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            Layout.alignment: Qt.AlignVCenter
+                        // OpenCode Go group
+                        Row {
+                            visible: aiQuotaPill.hasOc
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+
+                            Image {
+                                source: Qt.resolvedUrl("../assets/opencode-go-logo.png")
+                                width: aiQuotaPill.logoSize
+                                height: aiQuotaPill.logoSize
+                                sourceSize: Qt.size(24, 24)
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                mipmap: true
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: aiQuotaPill.logoVerticalOffset
+                            }
+
+                            Text {
+                                visible: SystemService.opencode5hPct >= 0
+                                text: "5h"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.opencode5hPct >= 0
+                                text: SystemService.opencode5hPct + "%"
+                                color: SystemService.opencode5hPct >= 90 ? Theme.danger : (SystemService.opencode5hPct >= 70 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Item { width: 2; height: 1; visible: SystemService.opencode5hPct >= 0 && SystemService.opencode7dPct >= 0 }
+
+                            Text {
+                                visible: SystemService.opencode7dPct >= 0
+                                text: "7d"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.opencode7dPct >= 0
+                                text: SystemService.opencode7dPct + "%"
+                                color: SystemService.opencode7dPct >= 90 ? Theme.danger : (SystemService.opencode7dPct >= 70 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Item { width: 2; height: 1; visible: SystemService.opencode30dPct >= 0 }
+
+                            Text {
+                                visible: SystemService.opencode30dPct >= 0
+                                text: "30d"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.opencode30dPct >= 0
+                                text: SystemService.opencode30dPct + "%"
+                                color: SystemService.opencode30dPct >= 90 ? Theme.danger : (SystemService.opencode30dPct >= 75 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
 
-                        Text {
-                            text: "7d " + SystemService.quotaWeeklyPct + "%"
-                            color: SystemService.quotaWeeklyPct >= 90
-                                ? Theme.danger
-                                : (SystemService.quotaWeeklyPct >= 70 ? Theme.warn : Theme.inkMuted)
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            font.bold: SystemService.quotaWeeklyPct >= 70
-                            Layout.alignment: Qt.AlignVCenter
+                        // Separator before Codex
+                        Rectangle {
+                            visible: (aiQuotaPill.hasAgy || aiQuotaPill.hasOc) && aiQuotaPill.hasCodex
+                            width: 1
+                            height: 12
+                            color: Theme.border
+                            anchors.verticalCenter: parent.verticalCenter
+                        }
+
+                        // Codex (ChatGPT Plan) group
+                        Row {
+                            visible: aiQuotaPill.hasCodex
+                            anchors.verticalCenter: parent.verticalCenter
+                            spacing: 4
+
+                            Image {
+                                source: Qt.resolvedUrl("../assets/codex-logo.png")
+                                width: aiQuotaPill.logoSize
+                                height: aiQuotaPill.logoSize
+                                sourceSize: Qt.size(24, 24)
+                                fillMode: Image.PreserveAspectFit
+                                smooth: true
+                                mipmap: true
+                                anchors.verticalCenter: parent.verticalCenter
+                                anchors.verticalCenterOffset: aiQuotaPill.logoVerticalOffset
+                            }
+
+                            Text {
+                                visible: SystemService.codex5hPct >= 0
+                                text: "5h"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.codex5hPct >= 0
+                                text: SystemService.codex5hPct + "%"
+                                color: SystemService.codex5hPct >= 90 ? Theme.danger : (SystemService.codex5hPct >= 70 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+
+                            Item { width: 2; height: 1; visible: SystemService.codex5hPct >= 0 && SystemService.codex7dPct >= 0 }
+
+                            Text {
+                                visible: SystemService.codex7dPct >= 0
+                                text: "7d"
+                                color: Theme.inkMuted
+                                font.family: Theme.fontSans
+                                font.pixelSize: 10
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
+                            Text {
+                                visible: SystemService.codex7dPct >= 0
+                                text: SystemService.codex7dPct + "%"
+                                color: SystemService.codex7dPct >= 90 ? Theme.danger : (SystemService.codex7dPct >= 70 ? Theme.warn : Theme.ink)
+                                font.family: Theme.fontMono
+                                font.pixelSize: 11
+                                font.bold: true
+                                anchors.verticalCenter: parent.verticalCenter
+                            }
                         }
                     }
 
                     MouseArea {
-                        id: quotaMouse
-                        anchors.fill: parent
-                        hoverEnabled: true
-                        cursorShape: Qt.PointingHandCursor
-                        onClicked: bar.hubRequested("ia")
-                    }
-                }
-
-                // Live OpenCode Go Quota Pill (5h/7d/30d; click opens MadoHub -> IA)
-                Rectangle {
-                    visible: SystemService.opencode5hPct >= 0 && SystemService.opencode7dPct >= 0
-                    implicitWidth: ocRow.implicitWidth + 16
-                    implicitHeight: 26
-                    radius: 10
-                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (ocMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
-                    border.width: 1
-                    border.color: (bar.hubOpen && bar.hubTab === "ia")
-                        ? Theme.accent
-                        : (ocMouse.containsMouse ? Theme.borderActive : Theme.border)
-
-                    Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-                    Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
-
-                    RowLayout {
-                        id: ocRow
-                        anchors.centerIn: parent
-                        spacing: 5
-
-                        Text {
-                            text: "󰚩"
-                            color: Theme.accentSoft
-                            font.family: Theme.fontMono
-                            font.pixelSize: 12
-                            verticalAlignment: Text.AlignVCenter
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        Text {
-                            text: "5h " + SystemService.opencode5hPct + "%"
-                            color: SystemService.opencode5hPct >= 90 ? Theme.danger : Theme.ink
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        Text {
-                            text: "·"
-                            color: Theme.inkDim
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        Text {
-                            text: "7d " + SystemService.opencode7dPct + "%"
-                            color: SystemService.opencode7dPct >= 90 ? Theme.danger : Theme.inkMuted
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        Text {
-                            visible: SystemService.opencode30dPct >= 0
-                            text: "·"
-                            color: Theme.inkDim
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-
-                        Text {
-                            visible: SystemService.opencode30dPct >= 0
-                            text: "30d " + SystemService.opencode30dPct + "%"
-                            color: SystemService.opencode30dPct >= 90
-                                ? Theme.danger
-                                : (SystemService.opencode30dPct >= 75 ? Theme.warn : Theme.inkMuted)
-                            font.family: Theme.fontMono
-                            font.pixelSize: 11
-                            font.bold: SystemService.opencode30dPct >= 90
-                            Layout.alignment: Qt.AlignVCenter
-                        }
-                    }
-
-                    MouseArea {
-                        id: ocMouse
+                        id: aiQuotaMouse
                         anchors.fill: parent
                         hoverEnabled: true
                         cursorShape: Qt.PointingHandCursor

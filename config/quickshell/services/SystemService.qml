@@ -62,6 +62,18 @@ QtObject {
     property int opencode7dPct: -1
     property int opencode30dPct: -1
 
+    // Codex (ChatGPT Plan) Quota (scripts/clanker-codex.sh)
+    property bool codexConfigured: false
+    property bool codexOk: false
+    property bool codexCached: false
+    property string codexPlan: ""
+    property string codexSummary: "Ejecuta 'codex login' para activar"
+    property int codex5hPct: -1
+    property int codex7dPct: -1
+    property string codex5hReset: ""
+    property string codex7dReset: ""
+    property var codexWindows: []
+
     // Mado-style Reminders & Media (Center Island Hub)
     property var reminders: []
     property int pendingReminders: 0
@@ -429,6 +441,29 @@ QtObject {
         }
     }
 
+    property Process _codexProc: Process {
+        command: [svc.binDir + "/clanker-codex.sh"]
+        running: false
+        stdout: SplitParser {
+            onRead: data => {
+                if (!data || data.trim().length === 0) return;
+                try {
+                    const obj = JSON.parse(data);
+                    svc.codexConfigured = !!obj.configured;
+                    svc.codexOk = !!obj.ok;
+                    svc.codexCached = !!obj.cached;
+                    svc.codexPlan = String(obj.plan || "");
+                    svc.codexSummary = String(obj.summary || "");
+                    svc.codex5hPct = (obj.pct_5h !== undefined && obj.pct_5h !== null) ? Number(obj.pct_5h) : -1;
+                    svc.codex7dPct = (obj.pct_7d !== undefined && obj.pct_7d !== null) ? Number(obj.pct_7d) : -1;
+                    svc.codex5hReset = String(obj.reset_5h || "");
+                    svc.codex7dReset = String(obj.reset_7d || "");
+                    svc.codexWindows = Array.isArray(obj.windows) ? obj.windows : [];
+                } catch (e) {}
+            }
+        }
+    }
+
     property Process _remindersProc: Process {
         command: [svc.binDir + "/clanker-reminders.sh", "list"]
         running: false
@@ -678,6 +713,15 @@ QtObject {
         }
     }
 
+    function refreshCodex(force) {
+        if (!_codexProc.running) {
+            _codexProc.command = force
+                ? [svc.binDir + "/clanker-codex.sh", "--force"]
+                : [svc.binDir + "/clanker-codex.sh"];
+            _codexProc.running = true;
+        }
+    }
+
     function refreshReminders() {
         if (!_remindersProc.running) _remindersProc.running = true;
     }
@@ -809,6 +853,7 @@ QtObject {
         refreshTintero();
         refreshQuota(!!force);
         refreshOpencode(!!force);
+        refreshCodex(!!force);
     }
 
     function audioCommand(verb) {
@@ -932,6 +977,7 @@ QtObject {
         onTriggered: {
             svc.refreshOpencode(false);
             svc.refreshQuota(false);
+            svc.refreshCodex(false);
             svc.refreshWeather(false);
             svc.refreshReminders();
         }
@@ -944,6 +990,7 @@ QtObject {
         refreshTintero();
         refreshQuota(false);
         refreshOpencode(false);
+        refreshCodex(false);
         refreshReminders();
         refreshSystem();
         refreshWeather(false);
