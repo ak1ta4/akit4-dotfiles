@@ -47,6 +47,7 @@ PanelWindow {
             items: [
                 { k: "Super / Alt + F2",         d: "Lanzador de apps (Rofi)" },
                 { k: "Alt + Tab / Super + Tab",  d: "Selector visual de ventanas" },
+                { k: "Ctrl + 1 … 9",             d: "Cambiar de pestaña en Firefox" },
                 { k: "Ctrl + Alt + T / Super + ↵", d: "Abrir terminal (Kitty)" },
                 { k: "Super + E / Shift + E",    d: "Yazi / Thunar" },
                 { k: "Ctrl + Q / Alt + F4",      d: "Cerrar ventana activa" },

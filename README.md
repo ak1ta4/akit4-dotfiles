@@ -69,6 +69,7 @@ cd ~/akit4-dotfiles
 | :--- | :--- |
 | `Super` / `Alt + F2` | Lanzador de apps Rofi (siempre en monitor primario; clic fuera cierra) |
 | `Alt + Tab` / `Super + Tab` | Selector visual de ventanas estilo Windows (mantén `Alt`, cicla con `Tab`, suelta `Alt`) |
+| `Ctrl + 1 … 9` | Cambiar de pestaña en Firefox (`Alt + 1 … 9` queda solo para el resto de apps) |
 | `Ctrl + Alt + T` / `Super + Enter` | Abrir terminal (`kitty`) |
 | `Super + E` / `Super + Shift + E` | Gestor de archivos en terminal (`yazi`) / GUI (`thunar`) |
 | `Super + V` | Historial del portapapeles estilo Win+V (`cliphist` + Rofi) |

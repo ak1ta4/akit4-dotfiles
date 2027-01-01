@@ -409,6 +409,35 @@ hl.bind("ALT + Escape",        run("qs ipc call alttab cancel"))
 hl.bind("SUPER + Tab",         run("qs ipc call alttab next"))
 hl.bind("SUPER + SHIFT + Tab", run("qs ipc call alttab prev"))
 
+-- Firefox tabs: Firefox en Linux usa Alt+1..9 por defecto; exponer Ctrl+1..9
+-- Ctrl+1..9 cambia de pestaña en Firefox sin robar el atajo al resto de apps.
+local function active_is_firefox()
+    local win = hl.get_active_window()
+    if not win then
+        return false
+    end
+    local class = string.lower(tostring(win.class or win.initial_class or ""))
+    return class:find("firefox", 1, true) ~= nil
+end
+
+local function send_shortcut(mods, key)
+    hl.dispatch(hl.dsp.send_shortcut({ mods = mods, key = key }))
+end
+
+for i = 1, 9 do
+    local key = tostring(i)
+    hl.bind("CTRL + " .. key, function()
+        if active_is_firefox() then
+            send_shortcut("ALT", key)
+        end
+    end, { non_consuming = true })
+    hl.bind("ALT + " .. key, function()
+        if not active_is_firefox() then
+            send_shortcut("ALT", key)
+        end
+    end)
+end
+
 -- Mado Hub (Resumen) & Clanker IA Local & Shortcuts Cheatsheet (Quickshell IPC)
 hl.bind("SUPER + space",     run("sh -c 'qs ipc call mado toggle >/dev/null 2>&1 || quickshell ipc call mado toggle >/dev/null 2>&1 || true'"))
 hl.bind("SUPER + SHIFT + i", run(scripts .. "/clanker-toggle.sh"))
