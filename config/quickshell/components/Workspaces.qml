@@ -33,11 +33,15 @@ RowLayout {
 
             visible: shouldShow
             implicitWidth: isActive ? 34 : 26
-            implicitHeight: 24
-            radius: 12
-            color: isActive ? Theme.accent : (wsMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+            implicitHeight: 26
+            radius: 8
+            color: isActive
+                ? Theme.accent
+                : (wsMouse.containsMouse ? Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.10) : (occupied ? Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05) : "transparent"))
             border.width: 1
-            border.color: isActive ? Theme.accentSoft : (occupied ? Theme.borderActive : "transparent")
+            border.color: isActive
+                ? "transparent"
+                : (wsMouse.containsMouse ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.55) : (occupied ? Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.26) : "transparent"))
 
             Behavior on implicitWidth {
                 NumberAnimation { duration: 180; easing.type: Easing.OutExpo }

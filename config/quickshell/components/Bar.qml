@@ -36,9 +36,21 @@ PanelWindow {
         right: 12
     }
 
-    implicitHeight: 38
-    exclusiveZone: 38
+    implicitHeight: 42
+    exclusiveZone: 40
     color: "transparent"
+
+    // Shared OLED bar tokens (even logical sizes align cleanly at 1.5x 4K scaling)
+    readonly property int islandHeight: 38
+    readonly property int islandRadius: 14
+    readonly property int pillHeight: 26
+    readonly property int pillRadius: 8
+    readonly property color islandBg: Qt.rgba(Theme.surface.r, Theme.surface.g, Theme.surface.b, 0.94)
+    readonly property color islandBorder: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.11)
+    readonly property color dividerColor: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.12)
+    readonly property color pillBg: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.05)
+    readonly property color pillBgHover: Qt.rgba(Theme.ink.r, Theme.ink.g, Theme.ink.b, 0.10)
+    readonly property color subtleAccentBorder: Qt.rgba(Theme.accent.r, Theme.accent.g, Theme.accent.b, 0.45)
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.namespace: "akit4-oled-bar"
@@ -54,13 +66,14 @@ PanelWindow {
                 left: parent.left
                 verticalCenter: parent.verticalCenter
             }
-            implicitWidth: leftSection.implicitWidth + 14
-            implicitHeight: 36
-            radius: 14
-            color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90)
+            implicitWidth: leftSection.implicitWidth + 12
+            implicitHeight: bar.islandHeight
+            radius: bar.islandRadius
+            color: bar.islandBg
             border.width: 1
-            border.color: Theme.border
+            border.color: bar.islandBorder
 
+            Behavior on color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
             Behavior on border.color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
             RowLayout {
@@ -71,11 +84,11 @@ PanelWindow {
                 // Clickable Launcher Pill (Akita kanji — opens Rofi Apps on primary monitor)
                 Rectangle {
                     implicitWidth: 38
-                    implicitHeight: 26
-                    radius: 11
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
                     color: launcherMouse.containsMouse ? Theme.accent : Theme.accentDim
                     border.width: 1
-                    border.color: Theme.accent
+                    border.color: launcherMouse.containsMouse ? Theme.accent : bar.subtleAccentBorder
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -104,7 +117,7 @@ PanelWindow {
                 Rectangle {
                     width: 1
                     height: 16
-                    color: Theme.border
+                    color: bar.dividerColor
                 }
 
                 Workspaces {}
@@ -114,18 +127,18 @@ PanelWindow {
                     visible: SystemService.activeWindowTitle.length > 0
                     width: 1
                     height: 16
-                    color: Theme.border
+                    color: bar.dividerColor
                 }
 
-                // Active Window Pill (click title = Alt+Tab, click '—' = minimize active window)
+                // Active Window Pill (click title = Alt+Tab)
                 Rectangle {
                     visible: SystemService.activeWindowTitle.length > 0
                     implicitWidth: Math.min(340, winRow.implicitWidth + 16)
-                    implicitHeight: 26
-                    radius: 10
-                    color: winMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
+                    color: winMouse.containsMouse ? bar.pillBgHover : bar.pillBg
                     border.width: 1
-                    border.color: winMouse.containsMouse ? Theme.accent : "transparent"
+                    border.color: winMouse.containsMouse ? bar.subtleAccentBorder : "transparent"
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -224,18 +237,18 @@ PanelWindow {
             }
         }
 
-        // === CENTER ISLAND: Live Media + Clock + Date + Reminders (click toggles MadoHub) ===
+        // === CENTER ISLAND: Live Media + Clock + Date (click toggles MadoHub) ===
         Rectangle {
             id: clockPill
             anchors.centerIn: parent
-            implicitWidth: clockRow.implicitWidth + 26
-            implicitHeight: 36
-            radius: 14
+            implicitWidth: clockRow.implicitWidth + 24
+            implicitHeight: bar.islandHeight
+            radius: bar.islandRadius
             color: (bar.hubOpen && bar.hubTab === "resumen")
                 ? Theme.accentDim
-                : (clockMouse.containsMouse ? Theme.surfaceHover : Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90))
+                : (clockMouse.containsMouse ? Theme.surfaceHover : bar.islandBg)
             border.width: 1
-            border.color: bar.hubOpen ? Theme.accent : (clockMouse.containsMouse ? Theme.borderActive : Theme.border)
+            border.color: bar.hubOpen ? Theme.accent : (clockMouse.containsMouse ? bar.subtleAccentBorder : bar.islandBorder)
 
             Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
             Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -261,16 +274,26 @@ PanelWindow {
 
                 // Live Media Ticker with mini album art (Mado-style — visible when music/video is active)
                 RowLayout {
-                    visible: SystemService.mediaAvailable && SystemService.mediaTitle.length > 0
+                    id: mediaTicker
+                    readonly property string titleLine: {
+                        for (const line of SystemService.mediaTitle.split(/[\r\n\u0085\u2028\u2029]+/)) {
+                            const trimmed = line.trim();
+                            if (trimmed.length > 0)
+                                return trimmed;
+                        }
+                        return "";
+                    }
+
+                    visible: SystemService.mediaAvailable && titleLine.length > 0
                     spacing: 6
 
                     Rectangle {
                         implicitWidth: 20
                         implicitHeight: 20
-                        radius: 5
-                        color: Theme.surfaceAlt
+                        radius: 6
+                        color: bar.pillBg
                         border.width: 1
-                        border.color: Theme.border
+                        border.color: bar.islandBorder
                         clip: true
                         Layout.alignment: Qt.AlignVCenter
 
@@ -294,7 +317,10 @@ PanelWindow {
                     }
 
                     Text {
-                        text: SystemService.mediaTitle
+                        text: mediaTicker.titleLine
+                        textFormat: Text.PlainText
+                        wrapMode: Text.NoWrap
+                        clip: true
                         color: Theme.inkMuted
                         font.family: Theme.fontSans
                         font.pixelSize: 11
@@ -329,20 +355,21 @@ PanelWindow {
             }
         }
 
-        // === RIGHT ISLAND: Brightness + Audio + Clanker IA + Tray + Shortcuts + Theme + Power ===
+        // === RIGHT ISLAND: Brightness + Audio + AI Quotas + Tray + Power ===
         Rectangle {
             id: rightIsland
             anchors {
                 right: parent.right
                 verticalCenter: parent.verticalCenter
             }
-            implicitWidth: rightSection.implicitWidth + 14
-            implicitHeight: 36
-            radius: 14
-            color: Qt.rgba(Theme.bg.r, Theme.bg.g, Theme.bg.b, 0.90)
+            implicitWidth: rightSection.implicitWidth + 12
+            implicitHeight: bar.islandHeight
+            radius: bar.islandRadius
+            color: bar.islandBg
             border.width: 1
-            border.color: Theme.border
+            border.color: bar.islandBorder
 
+            Behavior on color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
             Behavior on border.color { ColorAnimation { duration: 220; easing.type: Easing.OutCubic } }
 
             RowLayout {
@@ -354,8 +381,8 @@ PanelWindow {
                 Rectangle {
                     visible: SystemService.isRecording
                     implicitWidth: recRow.implicitWidth + 14
-                    implicitHeight: 26
-                    radius: 10
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
                     color: recMouse.containsMouse ? Theme.danger : Qt.rgba(Theme.danger.r, Theme.danger.g, Theme.danger.b, 0.22)
                     border.width: 1
                     border.color: Theme.danger
@@ -401,11 +428,11 @@ PanelWindow {
                 Rectangle {
                     id: brightPill
                     implicitWidth: brightRow.implicitWidth + 14
-                    implicitHeight: 26
-                    radius: 10
-                    color: bar.displayOpen ? Theme.accentDim : (brightMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
+                    color: bar.displayOpen ? Theme.accentDim : (brightMouse.containsMouse ? bar.pillBgHover : bar.pillBg)
                     border.width: 1
-                    border.color: bar.displayOpen ? Theme.accent : (brightMouse.containsMouse ? Theme.borderActive : "transparent")
+                    border.color: bar.displayOpen ? Theme.accent : (brightMouse.containsMouse ? bar.subtleAccentBorder : "transparent")
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -450,11 +477,11 @@ PanelWindow {
                 Rectangle {
                     id: audioPill
                     implicitWidth: audioRow.implicitWidth + 14
-                    implicitHeight: 26
-                    radius: 10
-                    color: audioMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
+                    color: audioMouse.containsMouse ? bar.pillBgHover : bar.pillBg
                     border.width: 1
-                    border.color: audioMouse.containsMouse ? Theme.borderActive : "transparent"
+                    border.color: audioMouse.containsMouse ? bar.subtleAccentBorder : "transparent"
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -509,20 +536,21 @@ PanelWindow {
                 // AI quotas for Antigravity, OpenCode Go and Codex
                 Rectangle {
                     id: aiQuotaPill
-                    readonly property int logoSize: 10
-                    readonly property int logoVerticalOffset: -1
+                    readonly property int logoSize: 12
+                    readonly property int logoVerticalOffset: 0
+                    readonly property color labelColor: Qt.rgba(Theme.inkMuted.r, Theme.inkMuted.g, Theme.inkMuted.b, 0.80)
                     readonly property bool hasAgy: SystemService.quota5hPct >= 0 || SystemService.quotaWeeklyPct >= 0
                     readonly property bool hasOc: SystemService.opencode5hPct >= 0 || SystemService.opencode7dPct >= 0 || SystemService.opencode30dPct >= 0
                     readonly property bool hasCodex: SystemService.codex5hPct >= 0 || SystemService.codex7dPct >= 0
                     visible: hasAgy || hasOc || hasCodex
-                    implicitWidth: aiQuotaRow.implicitWidth + 16
-                    implicitHeight: 26
-                    radius: 10
-                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (aiQuotaMouse.containsMouse ? Theme.surfaceHover : Theme.surfaceAlt)
+                    implicitWidth: aiQuotaRow.implicitWidth + 18
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
+                    color: (bar.hubOpen && bar.hubTab === "ia") ? Theme.accentDim : (aiQuotaMouse.containsMouse ? bar.pillBgHover : bar.pillBg)
                     border.width: 1
                     border.color: (bar.hubOpen && bar.hubTab === "ia")
                         ? Theme.accent
-                        : (aiQuotaMouse.containsMouse ? Theme.borderActive : Theme.border)
+                        : (aiQuotaMouse.containsMouse ? bar.subtleAccentBorder : "transparent")
 
                     Behavior on color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
                     Behavior on border.color { ColorAnimation { duration: 150; easing.type: Easing.OutCubic } }
@@ -530,7 +558,7 @@ PanelWindow {
                     Row {
                         id: aiQuotaRow
                         anchors.centerIn: parent
-                        spacing: 7
+                        spacing: 9
 
                         // Antigravity group
                         Row {
@@ -542,7 +570,7 @@ PanelWindow {
                                 source: Qt.resolvedUrl("../assets/antigravity-logo.png")
                                 width: aiQuotaPill.logoSize
                                 height: aiQuotaPill.logoSize
-                                sourceSize: Qt.size(24, 24)
+                                sourceSize: Qt.size(36, 36)
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 mipmap: true
@@ -553,7 +581,7 @@ PanelWindow {
                             Text {
                                 visible: SystemService.quota5hPct >= 0
                                 text: "5h"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -568,12 +596,12 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
-                            Item { width: 2; height: 1; visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0 }
+                            Item { width: 3; height: 1; visible: SystemService.quota5hPct >= 0 && SystemService.quotaWeeklyPct >= 0 }
 
                             Text {
                                 visible: SystemService.quotaWeeklyPct >= 0
                                 text: "7d"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -594,7 +622,7 @@ PanelWindow {
                             visible: aiQuotaPill.hasAgy && aiQuotaPill.hasOc
                             width: 1
                             height: 12
-                            color: Theme.border
+                            color: bar.dividerColor
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -608,7 +636,7 @@ PanelWindow {
                                 source: Qt.resolvedUrl("../assets/opencode-go-logo.png")
                                 width: aiQuotaPill.logoSize
                                 height: aiQuotaPill.logoSize
-                                sourceSize: Qt.size(24, 24)
+                                sourceSize: Qt.size(36, 36)
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 mipmap: true
@@ -619,7 +647,7 @@ PanelWindow {
                             Text {
                                 visible: SystemService.opencode5hPct >= 0
                                 text: "5h"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -634,12 +662,12 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
-                            Item { width: 2; height: 1; visible: SystemService.opencode5hPct >= 0 && SystemService.opencode7dPct >= 0 }
+                            Item { width: 3; height: 1; visible: SystemService.opencode5hPct >= 0 && SystemService.opencode7dPct >= 0 }
 
                             Text {
                                 visible: SystemService.opencode7dPct >= 0
                                 text: "7d"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -654,12 +682,12 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
-                            Item { width: 2; height: 1; visible: SystemService.opencode30dPct >= 0 }
+                            Item { width: 3; height: 1; visible: SystemService.opencode30dPct >= 0 }
 
                             Text {
                                 visible: SystemService.opencode30dPct >= 0
                                 text: "30d"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -680,7 +708,7 @@ PanelWindow {
                             visible: (aiQuotaPill.hasAgy || aiQuotaPill.hasOc) && aiQuotaPill.hasCodex
                             width: 1
                             height: 12
-                            color: Theme.border
+                            color: bar.dividerColor
                             anchors.verticalCenter: parent.verticalCenter
                         }
 
@@ -694,7 +722,7 @@ PanelWindow {
                                 source: Qt.resolvedUrl("../assets/codex-logo.png")
                                 width: aiQuotaPill.logoSize
                                 height: aiQuotaPill.logoSize
-                                sourceSize: Qt.size(24, 24)
+                                sourceSize: Qt.size(36, 36)
                                 fillMode: Image.PreserveAspectFit
                                 smooth: true
                                 mipmap: true
@@ -705,7 +733,7 @@ PanelWindow {
                             Text {
                                 visible: SystemService.codex5hPct >= 0
                                 text: "5h"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -720,12 +748,12 @@ PanelWindow {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
 
-                            Item { width: 2; height: 1; visible: SystemService.codex5hPct >= 0 && SystemService.codex7dPct >= 0 }
+                            Item { width: 3; height: 1; visible: SystemService.codex5hPct >= 0 && SystemService.codex7dPct >= 0 }
 
                             Text {
                                 visible: SystemService.codex7dPct >= 0
                                 text: "7d"
-                                color: Theme.inkMuted
+                                color: aiQuotaPill.labelColor
                                 font.family: Theme.fontSans
                                 font.pixelSize: 10
                                 anchors.verticalCenter: parent.verticalCenter
@@ -757,11 +785,11 @@ PanelWindow {
                     delegate: Rectangle {
                         required property var modelData
                         implicitWidth: batRow.implicitWidth + 12
-                        implicitHeight: 26
-                        radius: 10
-                        color: Theme.surfaceAlt
+                        implicitHeight: bar.pillHeight
+                        radius: bar.pillRadius
+                        color: bar.pillBg
                         border.width: 1
-                        border.color: Theme.border
+                        border.color: "transparent"
                         RowLayout {
                             id: batRow
                             anchors.centerIn: parent
@@ -794,10 +822,10 @@ PanelWindow {
                         delegate: Rectangle {
                             id: trayItem
                             required property var modelData
-                            implicitWidth: 24
-                            implicitHeight: 24
-                            radius: 8
-                            color: trayMouse.containsMouse ? Theme.surfaceHover : "transparent"
+                            implicitWidth: bar.pillHeight
+                            implicitHeight: bar.pillHeight
+                            radius: bar.pillRadius
+                            color: trayMouse.containsMouse ? bar.pillBgHover : "transparent"
 
                             Image {
                                 anchors.centerIn: parent
@@ -837,15 +865,15 @@ PanelWindow {
                 Rectangle {
                     width: 1
                     height: 16
-                    color: Theme.border
+                    color: bar.dividerColor
                 }
 
                 // Power Menu Button
                 Rectangle {
-                    implicitWidth: 26
-                    implicitHeight: 26
-                    radius: 10
-                    color: bar.powerOpen ? Theme.danger : (powerBtnMouse.containsMouse ? Theme.accentDim : Theme.surfaceAlt)
+                    implicitWidth: bar.pillHeight
+                    implicitHeight: bar.pillHeight
+                    radius: bar.pillRadius
+                    color: bar.powerOpen ? Theme.danger : (powerBtnMouse.containsMouse ? Theme.accentDim : bar.pillBg)
                     border.width: 1
                     border.color: bar.powerOpen || powerBtnMouse.containsMouse ? Theme.danger : "transparent"
 
